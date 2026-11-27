@@ -1,0 +1,729 @@
+PAGE 1
+CSA222 · MODERN COMPUTER ARCHITECTURE
+Lecture 17
+The Memory Wall
+DRAM, the speed gap, and the principle of 
+locality
+Why the most advanced chips on Earth now spend about half 
+their transistors simply remembering things.
+Brijesh Shukla · Newton School of Technology
+Photo: TSMC, Taichung — Wikimedia Commons
+
+PAGE 2
+CSA222 · Modern Computer Architecture · Lecture 17 02
+Imagine it is 2022.
+One earthquake. One blockade.
+And most of the world’s newest computing power 
+could stop — overnight.
+~90%
+of the world’s most advanced chips are 
+made by one company
+1
+island: Taiwan, about 36,000 km² — 
+roughly the size of Kerala
+One company. One island. The new oil.
+Map: Wikimedia Commons (TUBS)
+Every iPhone. Every PlayStation 5. Almost every AI chip 
+that trains a ChatGPT-style model. Made here.
+
+PAGE 3
+TSMC: the most important company you have never heard of
+Taiwan Semiconductor Manufacturing Company — it designs nothing. It only builds other people’s chips.
+CSA222 · Modern Computer Architecture · Lecture 17 03
+TSMC fab, Taichung · Wikimedia Commons
+THEY DESIGN
+designs
+(files)
+BUILDS
+the chips
+YOU USE
+iPhones · PS5 · AI GPUs · 
+laptops
+The “foundry” model: one company specialises in the hardest, most expensive part — 
+manufacturing — and serves everyone else.
+A modern chip factory (a “fab”) costs over 20 billion dollars. Almost nobody can afford one — so almost everybody uses TSMC.
+
+PAGE 4
+The man who built it: Morris Chang
+Born in China, educated in America, rejected by the top of his company — then invited to build an industry.
+CSA222 · Modern Computer Architecture · Lecture 17 04
+1951 — MIT student
+2021 — aged 90
+1931 Born in Ningbo, China. A childhood of war and moving cities.
+1949 Leaves for the USA as China’s civil war ends. Studies at MIT — fails 
+the PhD qualifying exam twice.
+1958 Joins Texas Instruments. Rises to run its worldwide chip business. 
+Earns a PhD from Stanford (1964) on the side.
+1983 His path to the top at TI is blocked. He leaves.
+1985 Taiwan’s Premier invites him: “Come and build us a chip industry.”
+1987 Founds TSMC — the world’s first company that ONLY manufactures 
+chips for others.
+TSMC was set up in 1987 with Taiwan’s government and Philips as its backers. Chang led it until he retired in 2018, aged 86.
+
+PAGE 5
+The machine behind the machines: ASML’s EUV scanner
+To carve today’s transistors you need light of 13.5 nm wavelength. Only one company on Earth can make the machine.
+CSA222 · Modern Computer Architecture · Lecture 17 05
+Veldhoven,
+the Netherlands
+An EUV lithography tool · Wikimedia Commons
+13.5 nm
+wavelength of the light 
+(visible light: 400–700 nm)
+~150 t
+weight — about the size of a 
+bus
+$200–400 M
+per machine (the newest 
+“High-NA” model is the 
+costliest)
+100,000+
+parts; shipped in about 40 
+containers
+50,000 /s
+tin droplets, each hit by a 
+laser to make the light
+Built by a continent
+Mirrors: Zeiss, Germany. So smooth that, 
+blown up to the size of Germany, the biggest 
+bump would be under a millimetre.
+ 
+Laser: Trumpf, Germany.
+ 
+Light source: Cymer, San Diego (owned by 
+ASML).
+ 
+Tin: droplets ~25 micrometres wide, 
+vaporised into plasma hotter than the Sun’s 
+surface.
+No EUV machine has ever been allowed to ship to China. Without them, no one can make the most advanced chips.
+
+PAGE 6
+One supply chain, four choke points
+Break any link and the most advanced computing in the world stops improving.
+CSA222 · Modern Computer Architecture · Lecture 17 06
+GERMANY
+ZEISS
+TRUMPF
+Zeiss optics · Trumpf lasers
+NETHERLANDS
+builds every EUV machine
+TAIWAN
+manufactures the chips
+USA
+designs the chips
+Since 2019 the Netherlands has refused export licences for EUV 
+machines to China, under pressure from the USA.
+Any single failure — a war, an earthquake, an export ban — 
+freezes the cutting edge for everyone.
+And all of this effort serves one goal: keep cramming more transistors onto a chip. That goal has a name.
+
+PAGE 7
+Moore’s Law: the most successful prediction in engineering
+Gordon Moore, 1965: the number of transistors on a chip keeps doubling, at roughly the same cost.
+CSA222 · Modern Computer Architecture · Lecture 17 07
+Gordon Moore (1929–2023)
+Photo: Wikimedia Commons
+co-founded Intel in 1968
+Chart: Our World in Data (CC BY 4.0), via Wikimedia Commons
+1965 (at Fairchild): doubling 
+every year.
+ 
+1975 revised: doubling about 
+every 2 years.
+ 
+The y-axis is logarithmic: 
+each grid line is 10× the one 
+below. A straight line on it 
+means steady doubling.
+For about 50 years, the industry made this prediction come true — and it gave us smartphones, GPS, the internet and AI.
+
+PAGE 8
+From 2,300 to 208,000,000,000
+Two chips, 53 years apart.
+CSA222 · Modern Computer Architecture · Lecture 17 08
+1971 · Intel 4004
+2,300 transistors
+×  90 million
+ 2024 · Nvidia B200
+208 billion
+transistors — two dies of 104 billion each, made by 
+TSMC
+But physics is catching up. The thinnest parts of a transistor are now 
+just a few nanometres — a few dozen atoms.
+“3 nm” is a product name, not a measurement. Each new 
+generation is slower to arrive and far more expensive.
+And here is the dirty secret: where did all those billions of extra transistors actually go?
+
+PAGE 9
+Where did the transistors go? Mostly into cache.
+Let us count, for one real chip: AMD’s 8-core Zen 2 chiplet (2019), made by TSMC.
+CSA222 · Modern Computer Architecture · Lecture 17 09
+Cache Size Storage transistors (6 per bit) Total
+L3 cache 32 MB 32 × 2² ⁰ × 8 bits × 6 transistors ≈ 1.61 billion
+L2 caches 8 × 512 KB = 4 MB 4 × 2² ⁰ × 8 × 6 ≈ 0.20 billion
+L1 caches 8 × 64 KB = 512 KB 0.5 × 2² ⁰ × 8 × 6 ≈ 0.03 billion
+The chiplet has about 3.9 billion transistors in total:
+cache storage ≈ 1.84 billion (≈ 47%) cores, logic, wiring, cache tags…
+6 transistors per bit: that is how 
+one cell of fast “SRAM” cache 
+memory is built. We will see the 
+circuit shortly.
+Why spend half a chip on memory? That gap has a name: the memory wall. Cache is the band-aid that 
+keeps Moore’s Law useful. Today we study the wall, why it exists, and 
+why cache works at all.
+Counting only the 6 transistors per stored bit — the real share is higher once tags and control logic are included.
+Because the cores can compute far faster than main memory can 
+deliver data. Without cache they would sit idle most of the time.
+
+
+PAGE 10
+01
+The memory wall
+Processors got thousands of times faster. Main memory did not. The gap between them is 
+the defining problem of modern computer design.
+CSA222 · Modern Computer Architecture · Lecture 17 11
+
+PAGE 11
+The memory wall, in one graph
+Performance relative to 1980, on a logarithmic axis. The vertical distance between the lines is the wall.
+CSA222 · Modern Computer Architecture · Lecture 17 12
+the gap: ~400×
+×1.52 / year
+processors, 1986–2000
+×1.07 / year
+DRAM latency, the whole time
+Coined in 1995 by William Wulf and Sally 
+McKee in a paper called “Hitting the Memory 
+Wall: Implications of the Obvious”. 
+Model rates from Hennessy & Patterson, Computer 
+Architecture: A Quantitative Approach.
+On a log axis a constant vertical gap is a constant RATIO. A growing gap means the ratio itself keeps growing.
+
+PAGE 12
+How big is the gap, in cycles?
+A clock cycle is one tick of the CPU’s clock — one pipeline step.
+CSA222 · Modern Computer Architecture · Lecture 17 13
+0.25 ns
+one clock cycle at 4 GHz
+~80–100 ns
+one trip to main memory (DRAM)
+~320–400
+cycles spent waiting for a single load 
+that misses every cache
+What the pipeline could have done instead: a modern core 
+can start about 4 instructions per cycle. 400 cycles × 4 = up 
+to 1,600 instructions — all lost, waiting for one number.
+An analogy: you are a chef who can chop one onion per 
+second. Every time an ingredient is missing, someone has 
+to drive to a warehouse — and you stand still for six 
+minutes.
+Pipelining, forwarding, branch prediction — all of last month’s work is wasted if the CPU is waiting for memory.
+
+PAGE 13
+The latency ladder
+Typical access times on a modern desktop CPU. Right column: stretch time so that 1 ns becomes 1 second.
+CSA222 · Modern Computer Architecture · Lecture 17 14
+Level Time At 4 GHz If 1 ns were 1 second…
+Register ~0.25 ns ~1 cycle ¼ second
+L1 cache ~1 ns ~4 cycles 1 second
+L2 cache ~3–4 ns ~14 cycles 4 seconds
+L3 cache ~10–12 ns ~45 cycles 12 seconds
+DRAM (main memory) ~80–100 ns ~350 cycles 1.5 minutes
+SSD ~50–100 µs ~300,000 cycles ~1 day
+Hard disk ~5–10 ms ~30 million cycles ~3 months
+bar length on a log scale
+L1 → DRAM: about 100× slower. If a hit takes one second, a trip to DRAM takes a minute and a half.
+
+PAGE 14
+Why this is THE problem of modern design
+The memory wall shapes nearly every decision a chip designer makes.
+CSA222 · Modern Computer Architecture · Lecture 17 15
+Amdahl strikes again
+If a program spends 80% of its time waiting for memory, a core 
+twice as fast makes it only about 1.1× faster.
+More cores, more hunger
+Eight cores share the same memory chips. More cores multiply 
+the demand on the slowest part.
+Transistors become memory
+That is why half of the Zen 2 chiplet is cache. Designers trade logic 
+for memory close to the core.
+Software matters too
+The SAME code can be 19× slower just from the order it touches 
+memory. You will see it today.
+Amdahl check: 20% compute sped up 2×, 80% memory untouched → 1 ÷ (0.8 + 0.2 ÷ 2) = 1.11×.
+
+PAGE 15
+02
+Why DRAM is slow
+It is not lazy engineering. It is physics: a DRAM bit is a tiny bucket of charge that leaks — and 
+reading it is a slow, careful ritual.
+CSA222 · Modern Computer Architecture · Lecture 17 16
+
+PAGE 16
+Two ways to store one bit
+SRAM (used for cache) and DRAM (used for main memory). The circuit decides speed, size and cost.
+CSA222 · Modern Computer Architecture · Lecture 17 17
+SRAM: 6 transistors
+word line (row select)
+bit line bit line (inverted)
+T T
+Q not Q
+two inverters feeding each other (4 transistors) + 2 access transistors T
+Holds its value as long as power is on. Fast (≈1 ns) — but 6 transistors 
+per bit makes it big and expensive.
+DRAM: 1 transistor + 1 capacitor
+word line (row select)
+bit line
+T
+capacitor: a tiny bucket of charge = 1 
+bit
+Tiny and cheap — billions per chip. But the charge leaks away, so every 
+row must be refreshed every 64 ms, and reading it is slow and destroys 
+it.
+SRAM → caches: a few MB, right next to the cores. DRAM → main memory: 8–32 GB, on separate chips on the motherboard.
+Per bit, DRAM needs one transistor; SRAM needs six. That is why your laptop has 16 GB of DRAM but only a few MB of cache.
+
+PAGE 17
+Inside a DRAM chip: a grid of cells
+Real chips have tens of thousands of rows. Each row holds thousands of bits (8,192 per row in a typical DDR4 chip).
+CSA222 · Modern Computer Architecture · Lecture 17 18
+Row
+decoder
+row
+address
+Sense amps
+= row buffer
+Column multiplexercolumn address
+data out
+each square = one 1T1C cell
+Row decoder: turns the row address into ONE 
+active word line.
+ 
+Sense amplifiers: one per column. They detect 
+the tiny charge on each bit line and amplify it 
+to a clean 0 or 1. Together they hold a whole 
+row: the row buffer.
+ 
+Column multiplexer: picks the few bits you 
+actually asked for out of the row buffer.
+A read is always: open a whole row → pick a column → close the row. Three steps, three delays.
+
+PAGE 18
+Step 1: ACTIVATE — copy a whole row into the sense amplifiers
+Delay name: tRCD (row-to-column delay). This is the slow step.
+CSA222 · Modern Computer Architecture · Lecture 17 19
+Row
+decoder
+row
+address
+Sense amps
+= row buffer
+Column multiplexercolumn address
+data out
+each square = one 1T1C cell
+What happens: the row decoder raises word line 
+3. Every cell in that row dumps its charge onto its 
+bit line.
+ 
+Why it is slow: each capacitor holds only a few 
+femtofarads of charge — a tiny nudge on a long 
+wire. The sense amplifiers need time to detect it 
+and drive it to a full 0 or 1.
+ 
+Destructive: reading drains the capacitors, so the 
+sense amplifiers also write the row back.
+Big upside: after this step, ALL 8,192 bits of the row sit in fast sense amplifiers. Remember that for locality.
+
+PAGE 19
+Step 2: READ — pick the column you asked for
+Delay name: CL or tCAS (column access latency). Fast, because the row is already latched.
+CSA222 · Modern Computer Architecture · Lecture 17 20
+Row
+decoder
+row
+address
+Sense amps
+= row buffer
+Column multiplexercolumn address
+data out
+each square = one 1T1C cell
+What happens: the column multiplexer selects 
+column 9 from the row buffer and sends it out.
+ 
+Row buffer hit: want column 10 next? Same 
+row is still open — only the column step is paid 
+again. Very cheap.
+ 
+Row buffer miss: want a different row? You 
+must first close this one (step 3), then activate 
+the new one (step 1). Expensive.
+Reading addresses that are next to each other is cheap even INSIDE the DRAM chip. Hardware loves neighbours.
+
+PAGE 20
+So why does the CPU wait ~100 ns, not 20 ns?
+Because the DRAM chip is only the last stop on a long journey.
+CSA222 · Modern Computer Architecture · Lecture 17 22
+Core
+load issued
+L1
+miss ~1 ns
+L2
+miss ~4 ns
+L3
+miss ~12 ns
+On-chip network
+cross the chip
+Memory controller
+queue, schedule
+DRAM chip
+20–35 ns
+the data travels all the way back — and is copied into L3, L2 and L1 on the way
+Every layer adds time: look up three caches and find nothing, 
+cross the chip, wait in the controller’s queue behind other 
+requests, then the DRAM ritual, then the trip back. Total: ~80–100 
+ns.
+And the caches checked first are not wasted work: in real 
+programs, the vast majority of loads stop at L1. Only the rare ones 
+make the whole trip. The rest of today explains why.
+Latency = the sum of every step on the path. Speeding up just the DRAM chip would not fix it.
+
+PAGE 21
+Fast, big, cheap — pick two
+No single memory technology is all three. So computers use a hierarchy of them.
+CSA222 · Modern Computer Architecture · Lecture 17 23
+Registers bytes  ·  < 1 ns
+L1 cache (SRAM) ~64 KB per core  ·  ~1 ns
+L2 cache (SRAM) ~0.5–2 MB per core  ·  ~4 ns
+L3 cache (SRAM) ~16–64 MB shared  ·  ~12 ns
+Main memory (DRAM) 8–64 GB  ·  ~100 ns
+SSD / disk TBs  ·  µs – ms
+Going down: bigger, 
+cheaper per byte, slower. 
+ 
+The trick: keep a LITTLE 
+fast memory near the 
+core, holding exactly the 
+data the program is 
+about to need. Then it 
+feels as fast as the top 
+and as big as the bottom.
+This only works if we can guess what the program will need next. Amazingly, we can. The reason is locality.
+
+PAGE 22
+03
+The principle of locality
+Programs do not touch memory at random. They reuse what they just used, and they use 
+what is next to it.
+CSA222 · Modern Computer Architecture · Lecture 17 24
+
+PAGE 23
+Two kinds of locality
+An observation about real programs — not a law of nature, but true almost everywhere.
+CSA222 · Modern Computer Architecture · Lecture 17 25
+Temporal locality
+locality in TIME
+If you used an address recently, you will probably use the 
+SAME address again soon.
+Examples: loop counters, running totals, a function called in a loop, 
+the top of the stack
+Spatial locality
+locality in SPACE
+If you used an address, you will probably use NEARBY 
+addresses soon.
+Examples: walking through an array, a struct’s fields, instructions 
+running one after another
+Addresses touched by: for (i = 0; i < 6; i++) sum += a[i]; 
+sum a[0] sum a[1] sum a[2] sum a[3] sum a[4]
+Same address again and again = temporal (green). Next address each time = spatial (blue). One tiny loop shows both.
+
+PAGE 24
+Temporal locality: keep what you just used
+Recently used → likely to be used again. So keep it close.
+CSA222 · Modern Computer Architecture · Lecture 17 26
+int sum = 0; 
+for (int i = 0; i < N; i++) { 
+    sum = sum + price[item[i]]; 
+}
+i and sum are touched in every single iteration. A small price[] table is hit 
+again and again.
+What the cache does: the first time sum is used, it is fetched 
+from DRAM (slow). After that it stays in L1.
+ 
+Result: with N = 1,000,000, sum is fetched from DRAM once 
+and found in L1 the other 999,999 times.
+The test: “Will I touch this SAME address again soon?”  
+ 
+Where it comes from: loops. Programs spend most of their time in loops, and a loop by definition repeats the same instructions on the 
+same variables.
+Temporal locality is why a cache of a few kilobytes can serve most of a program that uses gigabytes.
+
+PAGE 25
+Spatial locality: fetch the neighbours too
+Caches never fetch one byte. They fetch a whole 64-byte block, called a cache line.
+CSA222 · Modern Computer Architecture · Lecture 17 27
+for (int i = 0; i < N; i++) 
+    sum += a[i];   // int = 4 bytes 
+One 64-byte cache line = 16 ints:
+a[0]
+MISS
+a[1]
+hit
+a[2]
+hit
+a[3]
+hit
+a[4]
+hit
+a[5]
+hit
+a[6]
+hit
+a[7]
+hit
+a[8]
+hit
+a[9]
+hit
+a[10]
+hit
+a[11]
+hit
+a[12]
+hit
+a[13]
+hit
+a[14]
+hit
+a[15]
+hit
+addresses 1000, 1004, 1008, … 1060 — all in one line
+1 miss + 15 hits = 93.75% hit rate for a simple scan — with zero reuse. Pure 
+spatial locality.
+Why 64 bytes? Remember the DRAM row buffer: once a row is 
+open, neighbouring columns are cheap. Fetching a whole line uses 
+that.
+The test: “Will I touch NEARBY addresses soon?” Arrays, structs, 
+and the instructions of your program (they run one after another) 
+all say yes.
+Spatial locality is why caches move data in lines — and why walking memory in order is so fast.
+
+PAGE 26
+Same work, 19× apart: row order vs column order
+C stores a 2-D array one row after another (“row-major”). The loop order decides whether you walk memory in order.
+CSA222 · Modern Computer Architecture · Lecture 17 28
+int A[4][4] as you picture it
+0,0 0,1 0,2 0,3
+1,0 1,1 1,2 1,3
+2,0 2,1 2,2 2,3
+3,0 3,1 3,2 3,3
+and as it actually sits in memory
+0,0 0,1 0,2 0,3 1,0 1,1 1,2 1,3 2,0 2,1 2,2 2,3 3,0 3,1 3,2 3,3
+row order: 0,0 → 0,1 → 0,2 … steps of 4 bytes
+column order: 0,0 → 1,0 → 2,0 … jumps a whole row each step
+for (i..) for (j..) sum += A[i][j];   // rows 
+for (j..) for (i..) sum += A[i][j];   // columns 
+Measured, 4096 × 4096 ints (64 MB): 
+row order 0.011 s   ·   column order 0.20 s 
+Row order: each 64-byte line gives 16 useful ints. 1 miss per 16 
+elements.
+Column order: each step jumps 4096 × 4 = 16 KB. Every access lands 
+in a different line — almost every access is a miss.
+Try it: compile locality.c and run it on your laptop. Same additions, same answer — only the order differs.
+
+PAGE 27
+04
+How caches use locality
+A small, fast memory that keeps recently used lines. Locality makes it right most of the time.
+CSA222 · Modern Computer Architecture · Lecture 17 31
+
+PAGE 28
+The cache idea
+Check the small, fast memory first. Only on a miss, go further away.
+CSA222 · Modern Computer Architecture · Lecture 17 32
+CPU core
+request
+L1
+~4 cycles
+miss
+hit? → return
+L2
+~14 cycles
+miss
+hit? → return
+L3
+~45 cycles
+miss
+hit? → return
+DRAM
+~350 cycles
+always has it
+data flows back to the core — and a copy of its whole line is kept in each level it passes
+Hit: the data is in this level. Return it. A hit in L1 costs about 4 
+cycles — and in real programs, that is where most loads end.
+Miss: the data is not here. Ask the next level. When the data 
+comes back, copy its whole line into this level too, so the NEXT 
+access (temporal) and the neighbours (spatial) hit.
+A cache stores copies. The real data always also lives further down in DRAM.
+
+PAGE 29
+Measuring a cache: hit rate and AMAT
+One formula answers the question “is this cache working?”
+CSA222 · Modern Computer Architecture · Lecture 17 33
+AMAT  =  Hit time  +  Miss rate  ×  Miss penalty
+Hit time
+time to check this cache and get the data 
+when it IS there. Paid on every access.
+Miss rate
+fraction of accesses that miss = 1 − hit rate. 
+95% hits → 5% misses.
+Miss penalty
+EXTRA time to fetch from the next level 
+when it is NOT there. Huge for DRAM.
+AMAT = Average Memory Access Time. Read it as: “every access pays the hit time; the unlucky fraction also pays the trip further down.”
+Because the miss penalty is so large, even a small miss rate dominates the average.
+
+PAGE 30
+AMAT warm-up (activity)
+L1: 4-cycle hit time, 95% hit rate. DRAM: 200 cycles. What is the average?
+CSA222 · Modern Computer Architecture · Lecture 17 34
+Hit time     = 4 
+Miss rate    = 1 − 0.95 = 0.05 
+Miss penalty = 200 
+AMAT = 4 + 0.05 × 200 = 4 + 10 = 14 cycles 
+200
+no cache: every access 
+goes to DRAM
+14
+with a 95% L1
+6
+with a 99% L1: 4 + 0.01 × 
+200
+Look at the 14: only 4 cycles come from hits; 10 come from 
+the 5% of misses. The rare case costs more than the common 
+case.
+So 95% → 99% matters enormously: 4 more percentage 
+points of hits cut the average from 14 to 6 cycles — more than 
+2× faster memory, from the same DRAM.
+Hit rate is everything. And hit rate comes from locality.
+
+PAGE 31
+Why there is an L2: AMAT with two levels
+The miss penalty of L1 is not always DRAM — it is the AMAT of everything below it.
+CSA222 · Modern Computer Architecture · Lecture 17 35
+L1: hit 4 cycles,  hit rate 95% 
+L2: hit 12 cycles, hits 80% of what L1 misses 
+DRAM: 200 cycles 
+AMAT = 4 + 0.05 × (12 + 0.20 × 200) 
+     = 4 + 0.05 × 52  =  6.6 cycles 
+14 → 6.6 cycles by adding one middle level — 
+without making L1 bigger or slower. 
+ 
+The bracket (12 + 0.20 × 200) is “the AMAT of L2”: it 
+becomes L1’s miss penalty.
+Why not just make L1 huge? A bigger memory has longer wires 
+and takes longer to search. L1 must answer in ~4 cycles, so it 
+must stay small.
+So designers stack levels: tiny and very fast, then bigger and a 
+bit slower, then bigger still. Each level catches most of what the 
+one above it missed.
+L1 → L2 → L3: each level is a cache for the level below it.
+
+PAGE 32
+Next lecture: where does a line go?
+When a new line arrives, which slot in the cache does it take? Three answers.
+CSA222 · Modern Computer Architecture · Lecture 17 36
+1
+Direct-mapped
+Each memory line has exactly ONE slot it 
+can use. Simple and fast — but two busy 
+lines that share a slot keep evicting each 
+other.
+N
+Set-associative
+Each line may use any of N slots in its set 
+(e.g. 8). The usual choice in real CPUs.
+∞
+Fully associative
+A line can go in ANY slot. Fewest 
+conflicts, but every slot must be checked 
+on every access. Only for small caches.
+Next time we build each one, split addresses into tag, index and offset, and compute hit rates by hand.
+
+PAGE 33
+CSA222 · Modern Computer Architecture · Lecture 17 37
+Back to the hook: cache is the band-aid
+AMD 3D V-Cache (2022)
+ 
+The Ryzen 7 5800X3D stacks an extra 64 MB of SRAM cache 
+directly ON TOP of the processor die — 96 MB of L3 in total.
+ 
+Same cores, same clock. The only change is more cache — 
+and many games run noticeably faster.
+~400×
+how far processor speed pulled ahead of 
+DRAM latency since 1980
+≈ ½
+of a Zen 2 chiplet’s transistors are cache 
+storage
+19× slower: same matrix, wrong loop order
+Moore gave us billions of transistors. The memory wall decided how we had to spend them.
+
+PAGE 34
+Common mistakes
+The slips that cost marks — and what is actually true.
+CSA222 · Modern Computer Architecture · Lecture 17 38
+“The memory wall is about RAM size.”
+It is about SPEED: the growing gap between how fast CPUs 
+compute and how fast DRAM responds.
+Swapping temporal and spatial.
+Temporal = the SAME address again soon. Spatial = NEARBY 
+addresses soon.
+“A cache fetches the byte you asked for.”
+It fetches the whole 64-byte line. That is how spatial locality pays 
+off.
+“CL16 is slower than CL8.”
+Convert to time. CL16 at 1600 MHz = 10 ns = CL8 at 800 MHz.
+Ignoring the miss penalty in AMAT.
+A 5% miss rate × 200 cycles = 10 cycles — more than the 4-cycle 
+hit time.
+“A bigger L1 is always better.”
+Bigger is slower to search. That is exactly why there are L2 and L3.
+
+PAGE 35
+Key takeaways
+Six sentences that cover the lecture.
+CSA222 · Modern Computer Architecture · Lecture 17 39
+01 Processor speed grew far faster than DRAM latency (≈52%/yr vs ≈7%/yr for years). The growing gap is the memory wall: a DRAM access now costs hundreds of cycles.
+02 SRAM uses 6 transistors per bit (fast, big, expensive); DRAM uses 1 transistor + 1 capacitor (dense, cheap, slow, must be refreshed).
+03 A DRAM read is activate (tRCD) → column read (CL) → precharge (tRP). Reads within an already-open row are cheap.
+04 Temporal locality: the same address is reused soon. Spatial locality: nearby addresses are used soon. Real programs have lots of both.
+05 Caches keep recently used 64-byte lines close to the core. Most accesses hit; only misses travel to DRAM.
+06 AMAT = hit time + miss rate × miss penalty. Small changes in hit rate make big changes in speed — that is why we build L1, L2 and L3.
+
+PAGE 36
+Practice
+Do these before next lecture. Answers in the notes.
+CSA222 · Modern Computer Architecture · Lecture 17 40
+1 Cycles to time
+A DDR4-2666 module (1333 MHz clock) is sold as CL19. What is 
+CL in nanoseconds? Compare with DDR4-3200 CL16.
+2 AMAT
+L1 hit time 2 cycles, 90% hit rate, DRAM 150 cycles. AMAT? 
+What hit rate is needed for AMAT = 5?
+3 Line math
+A loop reads a double array (8 bytes each) in order. With 
+64-byte lines, what is the hit rate?
+4 Explain it
+Why does summing a 2-D array column by column run so much 
+slower than row by row in C? Use the words line, miss and 
+stride.
+Bonus: run locality.c on your laptop. Then change N to 512 and explain why the gap shrinks.
+
+PAGE 37
+END OF LECTURE 17
+Compute is cheap.
+Memory is far away.
+Next: building caches — direct-mapped, set-associative and fully 
+associative — and splitting an address into tag, index and offset.
+CSA222 · Modern Computer Architecture · Lecture 17 41

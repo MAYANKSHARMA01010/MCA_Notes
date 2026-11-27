@@ -1,0 +1,682 @@
+PAGE 1
+CSA222 · MODERN COMPUTER ARCHITECTURE
+Lecture 19
+Evict, Write,
+Measure
+Replacement policies, write policies and multi-level 
+AMAT
+Who gets thrown out of a full cache? When does memory find out 
+about a write? And how fast is a whole hierarchy, really?
+Brijesh Shukla · Newton School of Technology
+L1
+≈ 5 cycles
+L2
+≈ 15 cycles
+L3
+tens of cycles
+DRAM
+hundreds of cycles
+CPU
+
+PAGE 2
+Three decisions every cache must make
+Last lecture: where a block may live. Today: what the cache does when things get busy.
+CSA222 · Modern Computer Architecture · Lecture 19 03
+CACHE  (amber = one full set)1  Who leaves?
+A new block arrives and its set is full. 
+Which block do we throw out?
+2  When does memory hear?
+The CPU writes to the cache. Do we tell 
+memory now, or later?
+3  What does it all cost?
+With L1, L2, L3 and DRAM stacked up, what is the average 
+time per access?
+01  Replacement 02  Write policies 03  Write misses 04  Multi-level AMAT
+
+PAGE 3
+01
+Replacement policies
+A set is full and a new block must come in. One block has to leave. The rule that picks it can 
+make or break the hit rate.
+CSA222 · Modern Computer Architecture · Lecture 19 04
+
+PAGE 4
+The eviction problem
+A 4-way set is full. Block E has just missed and must come in. Who goes?
+CSA222 · Modern Computer Architecture · Lecture 19 05
+THE SET (4 ways)
+A
+way 0
+B
+way 1
+C
+way 2
+D
+way 3
+E
+new
+THE FUTURE (what the program will ask for next)
+E
+t+1
+A
+t+2
+C
+t+3
+A
+t+4
+B
+t+5
+E
+t+6
+C
+t+7
+A
+t+8
+D
+t+9
+time →
+Evict A: A is needed again at t+2 → a miss 
+we caused ourselves. Bad.
+Evict C: C is needed at t+3 → another 
+self-made miss.
+Evict D: D is not needed until t+9 — the 
+furthest away. The best choice.
+The whole game: throw out the block we will need least. Every replacement policy is just a different way of guessing that — without 
+seeing the future.
+A bad choice does not lose data — it costs a future miss that did not need to happen.
+
+PAGE 5
+The perfect policy: evict the block needed furthest in the future
+Bélády’s optimal policy (OPT), IBM, 1966. Provably the fewest possible misses.
+CSA222 · Modern Computer Architecture · Lecture 19 06
+cache now holds
+A next use: t+1
+C next use: t+2
+B next use: t+4
+D next use: t+8
+A
+t+1
+C
+t+2
+A
+t+3
+B
+t+4
+E
+t+5
+C
+t+6
+A
+t+7
+D
+t+8
+evict D
+Why it is perfect: any other choice throws out 
+something needed sooner.
+Why nobody builds it: it needs to know the 
+future. A real CPU only knows the past.
+What it is for: a ruler. Simulate OPT on a trace 
+to find the best possible score, then see how 
+close real policies get.
+Every practical policy tries to guess the future from the past. OPT is the answer key.
+
+PAGE 6
+LRU: evict the least recently used
+Guess the future from the past: whatever has been ignored longest is probably needed least.
+CSA222 · Modern Computer Architecture · Lecture 19 07
+KEEP THE SET IN ORDER OF LAST USE
+start
+D
+B
+C
+A
+access C (hit)
+C
+D
+B
+A
+access E (miss)
+E
+C
+D
+B
+A  thrown out
+most 
+recent
+least 
+recent
+The rule
+On every access, move that block to the top. On a miss, throw 
+out the block at the bottom. 
+Based on temporal locality: what you used recently, you will 
+probably use again.
+The catch: remembering the order
+2-way: 1 bit per set (which one was used last).
+4-way: 4! = 24 possible orders → 5 bits.
+8-way: 40,320 orders → 16 bits, updated on every single access. 
+So real chips use pseudo-LRU.
+LRU updates on EVERY access — hits included. That is what makes it smart, and what makes it expensive.
+
+PAGE 7
+FIFO and Random: the cheap alternatives
+Two policies that do not watch how blocks are used — and are much cheaper because of it.
+CSA222 · Modern Computer Architecture · Lecture 19 08
+FIFO — first in, first out
+Evict the block that arrived earliest, like a queue. A hit changes nothing.
+A B C D
+pointer: next victim = way 1
+Cost: one small counter per set (2 bits for 4 ways). It moves only on a miss. 
+Weakness: it can throw out a block that is used all the time, just because it 
+arrived early. And it can suffer Bélády’s anomaly.
+Random
+Pick any block. A tiny pseudo-random counter chooses the way.
+A B C D
+?
+Cost: almost nothing — no per-set history at all. 
+Why it is not silly: with many ways, the chance of hitting the one block you 
+need next is small. And no access pattern can systematically fool it.
+LRU watches every access. FIFO watches only arrivals. Random watches nothing. Cost and cleverness go together.
+
+PAGE 8
+Replacement policies side by side
+Cleverness costs bits and logic in every set of the cache.
+CSA222 · Modern Computer Architecture · Lecture 19 12
+Policy Evicts Remembers per set (4-way) Used where
+OPT block used furthest in future the future (impossible) theory only
+LRU least recently used full order: 5 bits small sets
+FIFO oldest arrival pointer: 2 bits simple designs
+Random any block nothing cheap / large sets
+Remember: the policy only matters when a set is full. A direct-mapped cache has nothing to choose.
+The best policy depends on the program. LRU is the usual winner; OPT is the yardstick; FIFO and Random trade a little hit rate for cheap hardware.
+
+PAGE 9
+02
+Write policies
+Reading only copies data. Writing creates a disagreement: the cache has the new value, 
+memory still has the old one.
+CSA222 · Modern Computer Architecture · Lecture 19 13
+
+PAGE 10
+You have met this problem before: “Safely Remove Hardware”
+Why could pulling out a USB drive lose a file you had already “saved”?
+CSA222 · Modern Computer Architecture · Lecture 19 14
+You click Save Computer’s RAMdata lands here first (fast)
+copied later
+USB drive
+(slow)
+Pull it out now → the new data never arrives.
+Better performance WRITE-BACK
+Windows keeps writes in RAM and copies them to the drive later. Fast — 
+but you MUST use “Safely Remove”, which pushes all waiting writes out 
+first.
+Quick removal WRITE-THROUGH
+Windows does not hold writes back; each one goes to the drive right 
+away. Slower — but you can pull the drive out at any time.
+Since Windows 10 version 1809 (2018), the default for USB drives is Quick removal. Microsoft picked safety over speed.
+Same question inside every CPU, a billion times faster: when the cache is written, when does memory find out?
+
+PAGE 11
+The problem: two copies that disagree
+The CPU runs  x = 7;  — and x lives in a cached line.
+CSA222 · Modern Computer Architecture · Lecture 19 15
+CPU
+x = 7; 
+CACHE
+x = 7 
+new value
+? now or later ? MEMORY (DRAM)
+x = 5 
+old value
+Answer 1: Write-through
+Update memory on every write, right now. The two copies 
+always agree.
+Answer 2: Write-back
+Update only the cache; set the dirty bit. Memory is updated 
+later, when the line is evicted.
+Reads never cause this problem — they only copy. Every write policy exists because of writes.
+
+PAGE 12
+Write-through — and the write buffer that makes it usable
+Every store goes to the cache AND to memory. To avoid waiting for slow memory, stores wait in a small queue.
+CSA222 · Modern Computer Architecture · Lecture 19 16
+CPU
+store
+CACHE
+updated
+WRITE BUFFER (4 entries)
+x=7 y=2 z=9
+drains in the 
+background
+MEMORY
+slow — ~100s of cycles
+Good
+• memory is always up to date
+• no dirty bit needed
+• evicting a line is free: just drop it
+Bad
+• every store becomes a memory write
+• writing the same variable 100 times = 100 
+memory writes
+The buffer’s trick
+The CPU drops the store into the queue and 
+carries on. It only stalls if stores arrive faster 
+than memory can drain them and the buffer 
+fills up.
+The buffer hides the waiting, not the traffic: every store still reaches memory eventually.
+
+PAGE 13
+Write-back: update memory only when the line leaves
+Stores change only the cache and set the dirty bit. Memory gets the whole line once, at eviction.
+CSA222 · Modern Computer Architecture · Lecture 19 17
+A TIMELINE: FIVE STORES TO THE SAME LINE, THEN AN EVICTION
+store x=1 
+x = 1 
+D = 1
+x = 0 (stale) 
+store x=2 
+x = 2 
+D = 1
+x = 0 (stale) 
+store x=3 
+x = 3 
+D = 1
+x = 0 (stale) 
+store x=4 
+x = 4 
+D = 1
+x = 0 (stale) 
+store x=5 
+x = 5 
+D = 1
+x = 0 (stale) 
+line evicted
+gone
+x = 5 ✓
+cache line
+memory
+5 stores → 1 memory write (64 B)
+Good: stores run at cache speed; repeated writes 
+to a line collapse into one memory write.
+Bad: memory is stale for a while; evicting a dirty 
+line costs a write-back first.
+Needs: a dirty bit per line. A clean line (D = 0) can 
+still be dropped for free.
+Modern CPU caches are write-back: most stores hit the same few lines over and over.
+
+PAGE 14
+Write-through vs write-back
+The trade: simple and always consistent, versus fast and frugal with memory traffic.
+CSA222 · Modern Computer Architecture · Lecture 19 19
+ Write-through Write-back
+On a store (hit) write cache AND memory write cache only, set D = 1
+Memory traffic one write per store one line per dirty eviction
+Memory up to date? always not until eviction
+Dirty bit not needed needed
+Evicting a line just drop it write it back first if dirty
+Helper hardware write buffer write buffer for evictions
+Typical home simple systems, some small L1s nearly all modern CPU caches
+Neither is wrong. The right choice depends on how often data is written again before it leaves the cache.
+
+PAGE 15
+03
+Write misses
+One more decision: the CPU writes to an address that is NOT in the cache. Do we bring the 
+line in first?
+CSA222 · Modern Computer Architecture · Lecture 19 20
+
+PAGE 16
+The write-miss question
+A store misses. Two possible answers — each is a bet about the future.
+CSA222 · Modern Computer Architecture · Lecture 19 21
+store to x — MISS
+WRITE-ALLOCATE
+1  fetch x’s line from memory
+2  put it in the cache
+3  do the store in the cache (a hit now)
+Bet: you will touch this line again soon. Then the fetch pays for itself.
+Pairs with write-back
+NO-WRITE-ALLOCATE
+1  send the store straight to memory
+2  leave the cache unchanged
+Bet: you will not touch it again. Then fetching it would waste time and 
+evict something useful.
+Pairs with write-through
+This choice is separate from write-through vs write-back — but two combinations make sense together.
+
+PAGE 17
+The whole store path, as a flowchart
+Follow one store from the CPU. Left column: write-back + write-allocate. Right: write-through + no-write-allocate.
+CSA222 · Modern Computer Architecture · Lecture 19 22
+WRITE-BACK + WRITE-ALLOCATE
+store to x
+hit?
+yes
+write cache,
+set D = 1
+no
+victim
+dirty?
+yes
+write victim
+line to memory no
+fetch x’s line
+from memory now it is a hit
+WRITE-THROUGH + NO-WRITE-ALLOCATE
+store to x
+hit?
+yes
+write cache
+(update it)
+no
+leave the cache
+alone
+write to memory
+(via write buffer)
+every store ends here
+No fetch on a write miss, and no dirty bits — memory always has the latest 
+value.
+
+PAGE 18
+04
+Multi-level AMAT
+Real chips stack L1, L2 and L3 in front of DRAM. How fast is the whole stack — and how do 
+we calculate it in an exam?
+CSA222 · Modern Computer Architecture · Lecture 19 26
+
+PAGE 19
+Why three levels?
+One cache cannot be both tiny-and-fast and huge. So each level catches what the one above it missed.
+CSA222 · Modern Computer Architecture · Lecture 19 27
+CPU core
+L1 48 KB data per core≈ 5 cycles
+L2 1.25 MB per core≈ 15 cycles
+L3 30 MB, shared by all corestens of cycles
+DRAM 16–64 GB≈ 70–100 ns: hundreds of cycles
+Intel Core, 12th gen (performance core) — 
+approximate
+Each level is a compromise
+ 
+Smaller → faster to search, 
+closer to the core. 
+Bigger → catches more, but 
+slower. 
+A miss in L1 usually costs 
+only an L2 trip — not a 
+DRAM trip.
+Going down, each level is many times bigger and several times slower. The question: what is the AVERAGE cost of one access?
+
+PAGE 20
+Warm-up: one level of cache
+From Lecture 17: AMAT = hit time + miss rate × miss penalty.
+CSA222 · Modern Computer Architecture · Lecture 19 28
+AMAT  =  hit time  +  miss rate  ×  miss penalty
+Every access pays the hit time (we always check the cache first). Only the misses pay the extra trip.
+GIVEN
+• hit time 1 cycle
+• miss rate 5%
+• penalty 100 cycles
+1 + 0.05 × 100 
+= 1 + 5 
+= 6 cycles 
+GIVEN
+• 2 GHz clock
+• hit time 2 cycles
+• miss rate 4%
+• penalty 60 ns
+cycle = 0.5 ns 
+hit = 2 × 0.5 = 1 ns 
+1 + 0.04 × 60 = 3.4 ns 
+= 3.4 ÷ 0.5 = 6.8 cyc 
+Exam trap: mixed units. Convert everything to ns OR everything to cycles before you add. cycle time = 1 ÷ clock rate: 2 GHz → 0.5 ns, 4 GHz → 
+0.25 ns.
+Miss rate 5% sounds tiny — but it took AMAT from 1 cycle to 6. Misses dominate.
+
+PAGE 21
+Follow 10,000 accesses down the hierarchy
+Each level only sees the accesses the level above it missed. This picture is the key to every multi-level numerical.
+CSA222 · Modern Computer Architecture · Lecture 19 29
+CPU
+10,000
+accesses
+L1
+10,000 in
+9,600 hit
+L2
+400 in
+300 hit
+DRAM
+100 in
+all served
+10,000 400 misses 100 misses
+L1 miss rate
+400 ÷ 10,000 = 4% 
+of all accesses
+L2 LOCAL miss rate
+100 ÷ 400 = 25% 
+of the accesses that reach L2
+L2 GLOBAL miss rate
+100 ÷ 10,000 = 1% 
+of ALL accesses = 4% × 25%
+Exam language: “L2 hit rate is 75%” almost always means LOCAL — 75% of the accesses that reach L2. Global = local × the miss rates of every level 
+above.
+Local miss rates make L2 look bad (25%). Global makes it look great (1%). Both are true — know which one a question gives you.
+
+PAGE 22
+The two-level formula — two ways to write it
+An L1 miss does not pay DRAM. It pays the AMAT of everything below L1.
+CSA222 · Modern Computer Architecture · Lecture 19 30
+AMAT = HT₁ + MR₁ × ( HT₂ + MR₂(local) × P_DRAM )
+Nested form: the bracket is “the miss penalty of L1”, which is just the AMAT of L2.
+N7 · the funnel from the last slide
+GIVEN
+• L1: hit 1 cycle, miss 4%
+• L2: hit 10 cycles, local miss 25%
+• DRAM: 150 cycles
+L2 part: 10 + 0.25 × 150 
+        = 10 + 37.5 = 47.5 
+AMAT = 1 + 0.04 × 47.5 
+     = 1 + 1.9 
+     = 2.9 cycles 
+
+PAGE 23
+What does an L2 actually buy?
+L1: 4 cycles, 95% hit. L2: 12 cycles, 80% local hit. DRAM: 200 cycles.
+CSA222 · Modern Computer Architecture · Lecture 19 31
+Without L2
+AMAT = 4 + 0.05 × 200 
+     = 4 + 10 = 14 cycles 
+With L2
+4 + 0.05 × (12 + 0.20 × 200) 
+= 4 + 0.05 × 52 = 6.6 cycles 
+WHERE THE CYCLES GO (per access, on average)
+no L2 L1 hit time: 4 DRAM: 0.05 × 200 = 10 14
+with L2 L1: 4 DRAM 2.0 6.6
+L2: 0.05 × 12 = 0.6
+More than 2× faster on average, because L2 stops 80% of L1’s misses 
+from reaching DRAM. Only 1% of accesses reach DRAM: 0.05 × 0.20 = 0.01.
+Read the bars: after adding L2, the L1 hit time is now the biggest piece. That changes what is worth improving next.
+
+PAGE 24
+Three levels — work from the inside out
+L1: 4 cycles, 5% miss. L2: 12 cycles, 20% local miss. L3: 40 cycles, 50% local miss. DRAM: 200 cycles.
+CSA222 · Modern Computer Architecture · Lecture 19 32
+AMAT = 4 + 0.05 × [ … ] 
+step 3:  4 + 0.05 × 40 = 6 cycles 
+L2 part = 12 + 0.20 × ( … ) 
+step 2:  12 + 0.20 × 140 = 40 
+L3 part = 40 + 0.50 × 200 
+step 1:  40 + 100 = 140 1 start here
+6 cycles
+on average — versus 200 for DRAM alone.
+ 
+Fraction that goes all the way to DRAM:
+0.05 × 0.20 × 0.50 = 0.5% 
+Rule: each level’s miss penalty is the whole bracket to its right. Solve the innermost bracket first, then substitute outward.
+
+PAGE 25
+A bigger L1, or a faster one?
+Two designs. Behind L1, every miss costs P cycles. Which gives the lower AMAT?
+CSA222 · Modern Computer Architecture · Lecture 19 33
+ Design A Design B
+L1 size 32 KB 64 KB
+L1 hit time 1 cycle 2 cycles
+L1 miss rate 6% 4%
+Case 1: P = 20 cycles
+A: 1 + 0.06 × 20 = 2.2   ← winner 
+B: 2 + 0.04 × 20 = 2.8 
+Case 2: P = 100 cycles
+A: 1 + 0.06 × 100 = 7.0 
+B: 2 + 0.04 × 100 = 6.0   ← winner 
+Break-even: 1 + 0.06P = 2 + 0.04P → P = 50 
+Bigger is not automatically better. A cheap miss favours the fast L1; an expensive miss favours the big one.
+
+PAGE 26
+Work backwards from a target
+Exams love these: the AMAT is given, and you must find a miss rate.
+CSA222 · Modern Computer Architecture · Lecture 19 34
+(a) one level
+GIVEN
+• hit time 1 cycle, miss penalty 50 cycles
+• target: AMAT ≤ 2 cycles. Required L1 hit rate?
+1 + m × 50 ≤ 2 
+m × 50 ≤ 1 
+m ≤ 1/50 = 0.02 
+miss rate ≤ 2%  →  hit rate ≥ 98% 
+(b) two levels
+GIVEN
+• L1: 1 cycle, 5% miss · L2: 10 cycles · DRAM: 200
+• target: AMAT ≤ 2. Max L2 local miss rate?
+1 + 0.05 × (10 + m × 200) ≤ 2 
+0.05 × (10 + 200m) ≤ 1 
+10 + 200m ≤ 20  →  200m ≤ 10 
+m ≤ 0.05  →  L2 local miss ≤ 5% 
+Method: write the AMAT formula with a letter for the unknown, set it ≤ the target, and peel off one operation at a time — exactly like school 
+algebra.
+Sanity check: plug your answer back in. 1 + 0.05 × (10 + 0.05 × 200) = 1 + 0.05 × 20 = 2 ✓
+
+PAGE 27
+Dirty victims cost extra
+If the victim line is dirty, it must be written back before the new line can be fetched.
+CSA222 · Modern Computer Architecture · Lecture 19 36
+GIVEN
+• L1 hit 1 cycle, miss rate 5%
+• fetching a line from L2: 20 cycles
+• 40% of victims are dirty: write-back 20 cycles
+• no write buffer
+one miss, two cases
+clean victim (60%) fetch 20
+dirty victim (40%) write back 20 fetch 20
+penalty = 20 + 0.40 × 20 = 28 
+AMAT = 1 + 0.05 × 28 
+     = 1 + 1.4 = 2.4 cycles 
+With a write buffer: the dirty line is parked in the buffer and the fetch 
+starts at once. Penalty back to 20: 
+AMAT = 1 + 0.05 × 20 = 2.0 cycles 
+Pattern: effective penalty = fetch + (fraction dirty) × write-back. Only the dirty fraction pays the extra trip — clean lines are dropped for free.
+This is why write-back caches also have a write buffer: to keep dirty evictions off the critical path.
+
+PAGE 28
+Why the L1 miss rate is so precious
+Numerical 8’s system (AMAT 6.6). Improve one thing at a time by the “same” amount. Which helps most?
+CSA222 · Modern Computer Architecture · Lecture 19 37
+Change Working AMAT Gain
+baseline 4 + 0.05 × (12 + 0.20 × 200) 6.60 —
+L1 hit rate 95% → 97% 4 + 0.03 × (12 + 0.20 × 200) 5.56 −1.04
+L2 hit rate 80% → 82% 4 + 0.05 × (12 + 0.18 × 200) 6.40 −0.20
+L2 hit time 12 → 10 cycles 4 + 0.05 × (10 + 0.20 × 200) 6.50 −0.10
+L1 hit time 4 → 3 cycles 3 + 0.05 × (12 + 0.20 × 200) 5.60 −1.00
+L1’s miss rate multiplies everything below it. Two points of L1 hit rate 
+beat two points of L2 hit rate by 5×.
+And L1’s hit time is paid on every access. One cycle off L1 hit time is 
+worth as much as the big miss-rate gain.
+L1 must be fast AND hit a lot — that is why it is small and why designers fight over every cycle of it.
+
+PAGE 29
+Common mistakes
+The slips that cost marks.
+CSA222 · Modern Computer Architecture · Lecture 19 38
+Local vs global miss rate
+“L2 misses 20%” is usually local. Multiply by the L1 miss rate to 
+get the fraction of all accesses.
+Solving left to right
+Nested AMAT is solved inside-out: DRAM first, then L3, then L2, 
+then L1.
+Mixing ns and cycles
+Convert everything to one unit first. cycle time = 1 ÷ clock rate.
+“Write-back updates memory on a store”
+Only at eviction, and only if the line is dirty. Write-THROUGH 
+updates on every store.
+Mixing up the two write decisions
+Through/back = WHEN memory is updated on a hit. 
+Allocate/no-allocate = what happens on a write MISS.
+“More slots can never hurt”
+True for LRU and OPT. FIFO can get more misses with more slots 
+(Bélády’s anomaly).
+Draw the funnel or the grid first. Most marks are lost by skipping the picture.
+
+PAGE 30
+Exam cheat sheet
+Everything from today on one page.
+CSA222 · Modern Computer Architecture · Lecture 19 39
+One level AMAT = HT + MR × P 
+Two levels AMAT = HT ₁ + MR ₁ × (HT ₂ + MR ₂ × P) 
+Three levels HT₁ + MR ₁ × [HT ₂ + MR ₂ × (HT ₃ + MR ₃ × P)] 
+Global miss rate MR₁ × MR ₂ × … (local rates multiplied) 
+Stalls per instruction accesses/instr × MR × P 
+CPI with misses base CPI + stalls per instruction 
+Dirty write-back P_eff = fetch + (dirty %) × write-back 
+Decision Usual choice
+Replacement pseudo-LRU
+Write hit write-back (+ dirty bit)
+Write miss write-allocate
+Helper write buffer
+Levels L1 + L2 per core, shared L3
+Two pairings: write-back + write-allocate (the modern 
+default) and write-through + no-write-allocate (the 
+simple combination).
+HT = hit time, MR = miss rate (local unless stated), P = penalty of the last level (usually DRAM).
+
+PAGE 31
+Key takeaways
+Six sentences that cover the lecture.
+CSA222 · Modern Computer Architecture · Lecture 19 40
+01 When a set is full, the replacement policy picks the victim. OPT (evict the block needed furthest ahead) is perfect but needs the future; LRU, FIFO and Random are practical guesses.
+02 LRU and OPT never get worse with more space. FIFO can (Bélády’s anomaly). Real chips use pseudo-LRU because exact LRU is costly.
+03 Write-through sends every store to memory (simple, heavy traffic; a write buffer hides the waiting). Write-back writes only the cache and sets the dirty bit; memory is updated at eviction.
+04 On a write miss, write-allocate fetches the line first; no-write-allocate writes straight to memory. Usual pairs: WB + allocate, WT + no-allocate.
+05 Multi-level AMAT nests: HT₁ + MR₁ × (HT₂ + MR₂ × P). Solve inside-out, keep units consistent, and know local from global miss rates.
+06 Misses add stall cycles to CPI. L1’s miss rate multiplies everything below it, and its hit time is paid on every access.
+
+PAGE 32
+Practice
+Exam-style. Answers in the notes.
+CSA222 · Modern Computer Architecture · Lecture 19 41
+1 Replacement
+Trace 7 0 1 2 0 3 0 4, fully associative, 3 slots. Count misses for FIFO, 
+LRU and OPT.
+2 Write policies
+Direct-mapped, 2 lines: R0, W0, W2, W2, R0, W1. Count hits, 
+memory reads and memory writes for WB + allocate and for WT + 
+no-allocate.
+3 Three-level AMAT
+L1 1 cycle, 3% miss; L2 8 cycles, 30% local miss; L3 30 cycles, 40% 
+local miss; DRAM 200. Find AMAT and the % of accesses reaching 
+DRAM.
+4 CPI
+Base CPI 1.2, 1.4 accesses per instruction, L1 miss 3%, penalty 80 
+cycles. Find CPI. Then add an L2 (12 cycles, 20% local miss): new CPI 
+and speedup?
+Draw the picture first: a grid for replacement, a table for writes, a funnel for AMAT.
+
+PAGE 33
+END OF LECTURE 19
+Evict wisely.
+Write lazily.
+Measure honestly.
+Next: virtual memory — how every program gets its own private address 
+space, and the small, fast cache (the TLB) that makes it affordable.
+L1
+L2
+L3
+DRAM
+CSA222 · Modern Computer Architecture · Lecture 19 42

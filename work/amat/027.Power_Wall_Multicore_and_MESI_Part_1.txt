@@ -1,0 +1,243 @@
+PAGE 1
+C S A 2 2 2  ·  M O D E R N  C O M P U T E R  A R C H I T E C T U R E
+Lecture 21
+Too Hot to
+Go Faster
+The power wall, multicore, and how cores agree on 
+memory (MESI)
+Why your laptop has many cores at 3–4 GHz instead of one core at 10 
+GHz, and the new problem that decision created.
+Brijesh Shukla · Newton School of Technology
+Four cores on one chip: AMD quad-core Opteron die (2007). Image: AMD, via Wikimedia Commons.
+
+PAGE 2
+3
+Translation
+Split the address. Look up one row. Glue it back. On every load, every store, every 
+instruction.
+CSA222 · Modern Computer Architecture · Lecture 20 19
+
+PAGE 3
+Split the address: page number + offset
+32-bit address, 4 KB pages. Like coach + berth: high bits say WHICH page, low bits say WHERE inside it.
+CSA222 · Modern Computer Architecture · Lecture 20 20
+VPN  (virtual page number)
+31 12
+which page  (the coach)
+offset
+11 0
+which byte inside it  (the berth)
+Offset: 12 bits
+4 KB page = 4096 bytes = 2¹² bytes. 12 bits can name every byte inside 
+one page: 0 to 4095.
+VPN: the rest, 20 bits
+32 − 12 = 20 bits. So there are 2²⁰ ≈ 1 million pages in the address 
+space.
+Hex shortcut: 12 bits = 3 hex digits. With 4 KB pages, the LAST 3 HEX DIGITS are the offset.   0x00404064  →  page 0x00404, offset 
+0x064
+offset bits = log₂(page size)        VPN bits = address bits − offset bits
+
+PAGE 4
+Why the offset never changes
+A page is placed into a frame as one whole block. Nothing inside it moves.
+CSA222 · Modern Computer Architecture · Lecture 20 21
+virtual page 0x404
+0x000
+0x800
+0xFFF
+4096 bytes
+physical frame 0x11d422
+0x000
+0x800
+0xFFF
+4096 bytes
+the whole 4 KB block is placed into the frame
+x lives here: byte 0x064 (100 bytes in) still byte 0x064
+Only the page number changes:
+ 
+0x00404 064 
+  ↓       ↓ 
+0x11d422 064 
+Translation = swap the top, keep the bottom. That is the entire job.
+
+PAGE 5
+Translate 0x2ABC
+The hex way. Use the page table from the previous slide.
+CSA222 · Modern Computer Architecture · Lecture 20 23
+GIVEN 
+• 16-bit virtual address
+• 4 KB pages → 12-bit offset = last 3 hex digits
+• Page table: 0→0x3, 1→0x5, 2→0x7, 3→0x0
+VA 2 A B C
+VPN = 0x2 offset = 0xABC
+in binary:  0010  1010 1011 1100 
+Look up:  page_table[0x2] = 0x7 
+PA 7 A B C PA = 0x7ABC Notice: ABC appears in both answers. Only the 
+first digit changed, 2 became 7. With 4 KB 
+pages: swap the front, keep the last three hex 
+digits.
+Check the pattern: 0x1234 → 0x5234 (previous slide), 0x2ABC → 0x7ABC (this slide).
+
+PAGE 6
+A full page table
+Five accesses. One works normally, then three more kinds of answer.
+CSA222 · Modern Computer Architecture · Lecture 20 25
+16-bit VA, 4 KB pages
+VPN PFN V W
+0 0x3 1 1
+1 0x7 1 1
+2 — 0 —
+3 0x0 1 1
+4 0x9 1 0
+W = 0 means read-only
+access VPN offset look up result
+(a) read 0x0ABC 0 ABC PFN 0x3 PA = 0x3ABC 
+(b) read 0x1F00 1 F00 PFN 0x7 PA = 0x7F00 
+(c) read 0x2010 2 010 V = 0 PAGE FAULT → OS 
+(d) read 0x3004 3 004 PFN 0x0 PA = 0x0004 
+(e) WRITE 0x4123 4 123 W = 0 PROTECTION FAULT 
+(d) is a trap: frame 0 is a real frame. 
+"0x0004" is a perfectly fine answer.
+Three kinds of answer: a physical address (V = 1, allowed); a page fault (V = 0, the OS must bring the page in); 
+a protection fault (the page exists but this access is forbidden, e.g. writing a read-only page → segmentation 
+fault).
+
+PAGE 7
+How big is a page table?
+The question every exam asks: bits first, then entries, then bytes.
+CSA222 · Modern Computer Architecture · Lecture 20 26
+GIVEN 
+• 32-bit virtual address
+• 4 KB pages
+• 4-byte page-table entries
+VPN: 20 bits
+31 12
+offset: 12
+11 0
+WORKING 
+offset bits = log ₂(4096)        = 12 
+VPN bits    = 32 − 12           = 20 
+entries     = 2² ⁰               = 1,048,576 
+table size  = 2² ⁰ × 4 bytes     = 4 MB 
+4 MB for EVERY program
+ 
+even "hello world", which uses a handful of pages. 200 
+programs running → 800 MB of RAM spent on tables 
+alone.
+Remember this problem. Part 3 ends with the fix (multi-level page tables).
+
+PAGE 8
+The problem: a huge table, almost all empty
+Look at how a real program uses its address space.
+CSA222 · Modern Computer Architecture · Lecture 20 29
+stack
+unused
+(every row: V = 0)
+heap
+data
+code
+0xFFFFFFFF
+0x00000000
+32-bit program, 4 GB address space
+32-bit: 4 MB of table per program
+A million rows, even for hello world (Numerical 4).
+64-bit: 512 GB of table per program
+48-bit addresses, 4 KB pages → 2³⁶ rows × 8 bytes = 2³⁹ bytes = 512 GB. More than the RAM 
+of almost any computer. Impossible.
+But look at the program on the left
+Almost every row says V = 0, "nothing here". We are storing millions of empty rows.
+Fix: do not store the empty parts. Give the page table itself a table.
+
+PAGE 9
+4
+The TLB: making translation fast
+Translation happens on every access. So we cache the translations themselves.
+CSA222 · Modern Computer Architecture · Lecture 20 32
+
+PAGE 10
+The hidden cost: every access becomes two, or five
+The page table lives in RAM. Reading it is itself a memory access, before the real one.
+CSA222 · Modern Computer Architecture · Lecture 20 33
+No translation (dream) data 100 ns
+One-level page table table data 200 ns  (2× slower)
+x86-64: four-level table L1 L2 L3 L4 data 500 ns  (5× slower)
+one RAM access ≈ 100 ns
+Every instruction fetch, every load, every store pays this. Lecture 17's memory wall, multiplied by five. Translation must become 
+almost free, or virtual memory is unusable.
+
+PAGE 11
+The commuter's trick
+You do not read the coach board every day. You remember.
+CSA222 · Modern Computer Architecture · Lecture 20 34
+A daily commuter
+"B3 always stops near the tea stall." He walks straight 
+there. He reads the board only on a new train.
+TLB: Translation Lookaside Buffer
+A tiny, very fast memory inside the CPU holding recent 
+translations, page → frame. Check it first; read the page table 
+only if it is not there.
+Why a tiny TLB is enough: one 4 KB page holds 1024 ints. Walk through an int array:
+…
+a[0]: TLB miss, walk the table once a[1] … a[1023]: TLB hits
+1 slow lookup, then 1023 free ones: 99.9% hits. Locality again (Lecture 17), this time for translations.
+
+PAGE 12
+The full journey of one address
+Three outcomes, wildly different costs. Do not mix them up.
+CSA222 · Modern Computer Architecture · Lecture 20 36
+CPU gives a virtual address In the TLB?
+yes
+Physical address ready (~1 cycle) Get the data: caches, then RAM
+no: TLB miss
+Walk the page table in RAM (tens 
+to hundreds of cycles)
+V = 1?
+yes
+Copy the entry into the TLB
+retry: now a hit
+no
+PAGE FAULT: trap to the OS (Part 5)
+Cost of each outcome
+ 
+TLB hit
+about 1 cycle
+ 
+TLB miss
+tens to hundreds of cycles
+ 
+Page fault
+millions of cycles
+
+PAGE 13
+Effective access time with a TLB
+Same idea as AMAT in Lecture 19: a weighted average of the two paths.
+CSA222 · Modern Computer Architecture · Lecture 20 37
+TLB hit
+probability h t m  (the data) = t + m 
+TLB miss
+probability 1 − h t m  (page table) m  (the data) = t + 2m 
+EAT  =  h × (t + m)  +  (1 − h) × (t + 2m) 
+t time to search the TLB (paid on BOTH paths: we always check it first)
+m one main-memory access
+h TLB hit ratio, e.g. 0.98
+Assumes a one-level page table and no page 
+faults. With a k-level table, a miss costs t + (k + 
+1) × m.
+Common mistake: forgetting t on the miss path. You always search the TLB first, hit or miss.
+
+PAGE 14
+How much does a TLB help?
+Classic exam numbers. Compute, then compare.
+CSA222 · Modern Computer Architecture · Lecture 20 38
+GIVEN 
+• TLB search t = 20 ns
+• Memory access m = 100 ns
+• One-level page table, no page faults
+h = 0.80:  0.80 × 120 + 0.20 × 220 = 96 + 44  = 140 ns 
+h = 0.98:  0.98 × 120 + 0.02 × 220 = 117.6 + 4.4 = 122 ns 
+no TLB:    every access = m + m        = 200 ns 
+ideal (no translation) 100 ns
+no TLB 200 ns
+TLB, h = 80% 140 ns
+TLB, h = 98% 122 ns
+At 98% hits, translation adds just 22% on top of the ideal 100 ns, instead of 100%.
