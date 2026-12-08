@@ -1,0 +1,353 @@
+
+--- PAGE 1 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+1
+MCA / CONTEST 2 / FOCUSED PRACTICE
+AMAT & conversions
+36 questions - question booklet
+Q01-Q18: all distinct AMAT and directly related conversion/line-utilisation numerical blocks found in the two relevant lecture
+PDFs. Both worked examples and end-of-lecture questions are included. Repeated examples are merged with both
+locations noted.
+Q19-Q24: relevant AMAT, cache-performance and conversion problems from the existing 36-question Contest 2 practice
+set. Their original question numbers are cited.
+Q25-Q36: 12 new hard problems covering three/four levels, mixed clocks and time units, inverse targets, cumulative versus
+incremental latency, global versus local rates, write-backs and CPU-time conversion.
+Sources: Lecture/023.The_Memory_Wall_DRAM_and_Locality.pdf;
+Lecture/025.Replacement_Write_Policies_and_Multilevel_AMAT.pdf;
+Practice/Questions/001.Contest_2_Numerical_Questions.pdf. Source page numbers below mean actual PDF pages, not
+printed slide numbers.
+Pehle yeh rules yaad rakho
+Clock(ns)=1/f(GHz); cycles=time(ns) x f(GHz). DRAM CAS(ns)=CL x1000 / actual DRAM clock(MHz). DDR transfer-rate
+labels actual clock se different ho sakte hain.
+One level: A=H1+m1P. Three levels: A=H1+m1[H2+m2(H3+m3P)]. Four levels: A=H1+m1[H2+m2{H3+m3(H4+m4P)}].
+Inside se outside solve karo.
+Every lookup time is incremental unless a question explicitly says TOTAL/cumulative. Miss penalty is EXTRA. Nested
+expressions use LOCAL miss rates. Global DRAM fraction is the product of all local miss rates.
+All penalties add serially unless explicit overlap/hiding is given. Base CPI that includes hits must not pay lookup time again.
+TLB effective access time (EAT) is a separate model and is not mixed into this AMAT sheet.
+Answers show mathematical expected times; fractional average CPU cycles are allowed. A hardware question requiring
+whole-cycle rounding must say so. Data-transfer bandwidth is decimal bytes/ns or GB/s as specified.
+
+
+--- PAGE 2 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+2
+01 / FROM LECTURE PDFs
+DDR clock and CAS conversion
+Source: Lecture 023: Memory Wall, PDF page 36
+DDR4-2666 uses a 1333 MHz clock and CL19. DDR4-3200 uses a 1600 MHz clock and CL16. Find each
+CAS latency in ns and compare. Treat the given clock values as authoritative.
+02 / FROM LECTURE PDFs
+Different CL values, equal time
+Source: Lecture 023: Memory Wall, PDF page 34
+Compare CL16 at an actual DRAM clock of 1600 MHz with CL8 at 800 MHz. Give CAS latency in ns and
+CPU cycles at 4 GHz.
+
+
+--- PAGE 3 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+3
+03 / FROM LECTURE PDFs
+L1 warm-up and hit-rate improvement
+Source: Lecture 023: Memory Wall, PDF page 30
+L1 lookup is 4 cycles, hit rate 95%, and extra DRAM penalty 200 cycles. Find AMAT. Repeat for 99% hits.
+Compare with 200-cycle uncached accesses.
+04 / FROM LECTURE PDFs
+Adding L2 to an L1 hierarchy
+Source: Lecture 023: Memory Wall, PDF page 31; Lecture 025: Replacement / Writes / AMAT, PDF page 23 (repeated
+example merged)
+L1: 4 cycles, 95% hits. L2 incremental lookup: 12 cycles, 80% local hits. Extra DRAM service: 200 cycles.
+Find AMAT with and without L2, the access-time speedup, and global DRAM-refill rate.
+
+
+--- PAGE 4 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+4
+05 / FROM LECTURE PDFs
+Solve backwards for a hit rate
+Source: Lecture 023: Memory Wall, PDF page 36
+L1 lookup takes 2 cycles, hit rate is 90%, and an extra DRAM access costs 150 cycles. Find AMAT and
+the hit rate required for AMAT=5 cycles.
+06 / FROM LECTURE PDFs
+Sequential line utilisation
+Source: Lecture 023: Memory Wall, PDF page 36
+A cold aligned array of eight-byte doubles is scanned sequentially. Lines contain 64 bytes. Assume each
+line is fully used before eviction and ignore prefetching. Find elements/line, steady miss rate and hit rate.
+
+
+--- PAGE 5 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+5
+07 / FROM LECTURE PDFs
+One-level AMAT
+Source: Lecture 025: Replacement / Writes / AMAT, PDF page 20, first example
+Cache lookup is 1 cycle, miss rate is 5%, and extra miss penalty is 100 cycles. Find AMAT.
+08 / FROM LECTURE PDFs
+Mixed ns and cycles
+Source: Lecture 025: Replacement / Writes / AMAT, PDF page 20, second example
+A CPU runs at 2 GHz. Cache lookup takes 2 cycles, miss rate is 4%, and extra miss penalty is 60 ns. Find
+AMAT in both ns and CPU cycles.
+
+
+--- PAGE 6 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+6
+09 / FROM LECTURE PDFs
+Local and global miss-rate funnel
+Source: Lecture 025: Replacement / Writes / AMAT, PDF page 21
+Of 10,000 CPU references, L1 hits on 9600. L2 receives the remaining references and hits on 300. Find
+L1 miss rate, L2 local miss rate, L2 global miss rate and references reaching DRAM.
+10 / FROM LECTURE PDFs
+Two-level numerical
+Source: Lecture 025: Replacement / Writes / AMAT, PDF page 22
+L1 lookup=1 cycle, L1 miss=4%. L2 incremental lookup=10 cycles, local miss=25%. Extra DRAM
+penalty=150 cycles. Find AMAT.
+
+
+--- PAGE 7 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+7
+11 / FROM LECTURE PDFs
+Three levels, incremental latencies
+Source: Lecture 025: Replacement / Writes / AMAT, PDF page 24
+L1: lookup 4 cycles, miss 5%. L2: lookup 12 cycles, local miss 20%. L3: lookup 40 cycles, local miss 50%.
+Extra DRAM penalty 200 cycles. Find AMAT and fraction reaching DRAM.
+12 / FROM LECTURE PDFs
+Bigger versus faster L1
+Source: Lecture 025: Replacement / Writes / AMAT, PDF page 25
+Design A: lookup 1 cycle, miss 6%. Design B: lookup 2 cycles, miss 4%. Both have extra miss penalty P
+cycles. Compare at P=20 and P=100; find break-even P.
+
+
+--- PAGE 8 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+8
+13 / FROM LECTURE PDFs
+Inverse single-level target
+Source: Lecture 025: Replacement / Writes / AMAT, PDF page 26, part a
+Lookup=1 cycle, extra miss penalty=50 cycles. What minimum hit rate keeps AMAT at most 2 cycles?
+14 / FROM LECTURE PDFs
+Inverse L2 local miss target
+Source: Lecture 025: Replacement / Writes / AMAT, PDF page 26, part b
+L1 lookup=1 cycle, L1 miss=5%. L2 lookup=10 cycles. Extra DRAM penalty=200 cycles. Find maximum
+L2 local miss rate for AMAT at most 2 cycles.
+
+
+--- PAGE 9 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+9
+15 / FROM LECTURE PDFs
+Dirty victims with and without hiding
+Source: Lecture 025: Replacement / Writes / AMAT, PDF page 27
+Lookup=1 cycle, miss=5%. Every miss fetches a line in 20 extra cycles. Of victims, 40% are dirty and
+writing one back costs 20 more cycles. Find AMAT without overlap, then with an ideal buffer that
+completely hides write-back delay.
+16 / FROM LECTURE PDFs
+Which improvement saves most?
+Source: Lecture 025: Replacement / Writes / AMAT, PDF page 28
+Baseline: L1 lookup 4 cycles, miss 5%; L2 lookup 12 cycles, local miss 20%; DRAM extra 200 cycles.
+Independently evaluate: (a) L1 hit 97%, (b) L2 local hit 82%, (c) L2 lookup 10 cycles, (d) L1 lookup 3
+cycles. Find each AMAT and reduction from baseline.
+
+
+--- PAGE 10 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+10
+17 / FROM LECTURE PDFs
+Three-level end-of-lecture practice
+Source: Lecture 025: Replacement / Writes / AMAT, PDF page 32, question 3
+L1 lookup 1 cycle, miss 3%; L2 lookup 8 cycles, local miss 30%; L3 lookup 30 cycles, local miss 40%;
+extra DRAM penalty 200 cycles. Find AMAT and percentage of CPU accesses reaching DRAM.
+18 / FROM LECTURE PDFs
+Cache stalls become CPI
+Source: Lecture 025: Replacement / Writes / AMAT, PDF page 32, question 4
+Base CPI=1.2 already includes all hit processing. There are 1.4 references/instruction, L1 miss rate 3%,
+and extra penalty 80 cycles. Find CPI. Add L2 lookup=12 cycles and local miss=20%, leaving base CPI
+unchanged. Find new CPI and runtime speedup at the same frequency.
+
+
+--- PAGE 11 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+11
+19 / EXISTING PRACTICE
+Double the clock, hit the memory wall
+Source: Existing Contest 2 practice: question 14
+A CPU has base CPI=1.2, excluding misses. There are 0.02 last-level misses per instruction, each adding
+80 ns with no overlap. The CPU clock increases from 2 to 4 GHz while base CPI and miss frequency
+remain unchanged.
+Compute stall cycles/instruction, total CPI, runtime per instruction and speedup. At 4 GHz, what
+maximum miss frequency achieves at least 1.5x speedup over the original 2 GHz system?
+20 / EXISTING PRACTICE
+When a larger block loses despite a lower miss rate
+Source: Existing Contest 2 practice: question 16
+Compare two caches. A has 64-byte lines and 1 ns hit time. B has 128-byte lines and 1.2 ns hit time.
+Each miss adds 20 ns setup plus line size/16 ns transfer time (bandwidth 16 bytes/ns).
+A fraction x of accesses belong to long aligned sequential 4-byte-integer scans; their miss rates are 1/16
+and 1/32 respectively. Other accesses always miss in either cache. Assume no cross-stream reuse or
+pollution beyond these specified rates.
+Find AMAT at x=0.8, the break-even x, and which design wins on either side. Count hit lookup time on
+misses too.
+
+
+--- PAGE 12 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+12
+21 / EXISTING PRACTICE
+Padding cures deterministic thrashing
+Source: Existing Contest 2 practice: question 20
+A cold 4 KiB direct-mapped cache has 64-byte lines. Two arrays of 256 four-byte integers begin at byte
+addresses A=0 and B=4096. The access order is A[0],B[0],A[1],B[1],...,A[255],B[255]. Other data do not
+use the cache.
+Count misses, then repeat if B is moved to 4160. Repeat the original layout with a two-way cache of the
+same data capacity and line size. With lookup 1 ns and extra miss penalty 50 ns, compute average
+access time and speedup for each fix. Explain why the shifted arrays do not evict data before its final use.
+22 / EXISTING PRACTICE
+Three levels, dirty victims, and a traffic funnel
+Source: Existing Contest 2 practice: question 23
+A serial cache hierarchy has incremental lookup times L1=1 ns, L2=4 ns, L3=12 ns. Local miss rates are
+4%,25%,40%. A DRAM refill adds 80 ns. Every L3 miss evicts a valid line; 30% of victims are dirty, and
+each dirty write-back adds another 80 ns before the refill. No write buffer or overlap.
+Find AMAT. Out of 10^6 processor accesses, give accesses reaching each level, DRAM refill count,
+write-back count and DRAM data bytes for 64-byte lines. Ignore write-back lookups/traffic at upper levels
+and count only the specified L3 victims. What AMAT results if an ideal separate write-back path
+completely hides the dirty-victim delay?
+
+
+--- PAGE 13 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+13
+23 / EXISTING PRACTICE
+Everything stalls: pipeline, hierarchy and translation
+Source: Existing Contest 2 practice: question 34
+A long run executes 10^8 instructions at 2 GHz. Base CPI=1 includes L1 hit processing but excludes all
+listed stalls. Loads are 30%, stores 10%, branches 20%. Exactly 20% of loads cause one load-use stall.
+Branch miss rate=10%, penalty=3 cycles.
+I-cache miss rate=1%; D-cache miss rate=4%. An L1 miss adds L2 lookup 10 cycles, then, on 20% of L2
+accesses, another 100 cycles for memory. Instruction-TLB miss rate is 0.2% per instruction fetch;
+data-TLB miss rate is 1% per load/store. Each TLB miss adds 80 cycles. All penalties are additive, with
+no overlap, write-backs or page faults.
+Compute CPI, IPC and runtime. Increase clock to 2.5 GHz: logic/base CPI, load-use and branch cycles
+are unchanged; L2, memory and page-walk PHYSICAL times stay fixed. Recompute runtime and actual
+speedup.
+24 / EXISTING PRACTICE
+The better AMAT design barely wins the program
+Source: Existing Contest 2 practice: question 36
+A program has 0.4 data accesses per instruction, no instruction-cache misses and no other stalls. Design
+A has a 0.4 ns clock, base CPI=1 including a one-cycle L1 hit, and data miss rate=6%. Each data miss
+adds a fixed physical 20 ns beyond the lookup.
+Design B has a 0.45 ns clock, data miss rate=3%, but every data access takes two cycles instead of one.
+Model this as an extra 0.4 cycles/instruction added to base CPI. Miss service still adds 20 ns; no overlap
+occurs.
+Compare data AMAT, CPI and total runtime per instruction. Find overall speedup and the largest B clock
+period that can tie or beat A, keeping these cycle-count assumptions and miss rates fixed.
+
+
+--- PAGE 14 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+14
+25 / NEW / HARD MULTILEVEL
+Mixed-unit three-level hierarchy
+Source: New hard problem 1
+CPU=3.2 GHz. L1 lookup=3 CPU cycles, miss=6%. L2 incremental lookup=5 ns, local miss=25%. L3
+lookup=60 CPU cycles, local miss=40%. DRAM adds 75 ns. Find AMAT in ns and cycles, global DRAM
+rate, and L2/L3/DRAM demand counts for one million CPU references.
+26 / NEW / HARD MULTILEVEL
+Four levels and a microsecond conversion
+Source: New hard problem 2
+CPU=2.5 GHz. L1 lookup=2 cycles, miss=4%. L2 lookup=8 cycles, local miss=30%. L3 lookup=12 ns,
+local miss=25%. L4 lookup=100 cycles, local miss=20%. Extra DRAM service=0.12 microseconds. Find
+AMAT in ns and CPU cycles and global DRAM rate.
+
+
+--- PAGE 15 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+15
+27 / NEW / HARD MULTILEVEL
+Inverse rate plus an impossible target
+Source: New hard problem 3
+CPU=3 GHz. L1 lookup=2 cycles, miss=5%. L2 lookup=12 cycles, local miss=20%. L3 lookup=15 ns,
+unknown local miss x. DRAM adds 90 ns. Find maximum x for AMAT<=1.25 ns and minimum L3 hit rate.
+Can any x in [0,1] achieve AMAT<=1 ns?
+28 / NEW / HARD MULTILEVEL
+Convert global miss rates into local rates
+Source: New hard problem 4
+L1 global miss rate=8%; fraction of all CPU references missing L2=2%; fraction missing L3=0.5%.
+Incremental lookup times are L1=1 ns, L2=5 ns, L3=20 ns; extra DRAM=100 ns. Find local L2/L3 miss
+rates, AMAT, and demand counts for 200,000 references.
+
+
+--- PAGE 16 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+16
+29 / NEW / HARD MULTILEVEL
+Cumulative latency is not incremental latency
+Source: New hard problem 5
+TOTAL service time measured from the original CPU request is 2 ns for an L1 hit, 8 ns for an L2 hit, 25 ns
+for an L3 hit, and 120 ns for DRAM. Local miss rates are 10%,20%,25%. Find AMAT using disjoint
+outcome probabilities, then derive equivalent incremental costs and verify.
+30 / NEW / HARD MULTILEVEL
+Frequency increase with fixed memory times
+Source: New hard problem 6
+At 4 GHz: L1 lookup=4 cycles, miss=5%; L2 lookup=12 cycles, local miss=20%; L3 lookup=40 cycles,
+local miss=40%; DRAM extra=80 ns. Increase frequency to 5 GHz. L1 still takes 4 cycles; L2/L3/DRAM
+PHYSICAL times stay fixed. Find old/new data AMAT in ns and cycles. A program has 0.4 data
+references/instruction and base CPI=1.1 including hit processing; find old/new runtime per instruction and
+speedup. No other stalls.
+
+
+--- PAGE 17 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+17
+31 / NEW / HARD MULTILEVEL
+Dirty costs at two different levels
+Source: New hard problem 7
+CPU=2 GHz. L1 lookup=2 cycles, miss=4%; L2 lookup=8 ns, local miss=25%; L3 lookup=20 ns, local
+miss=40%; DRAM refill=100 ns. Every L1 miss additionally pays an expected write-back cost: 30% of L1
+victims cost 8 ns each. Every L3 miss has a 50% dirty victim costing another 100 ns. No overlap. Upper
+write-backs create no additional lower lookups or evictions beyond these stated charges. Find AMAT and,
+per million CPU references, L1 dirty write-backs and DRAM read/write bytes for 64-byte lines.
+32 / NEW / HARD MULTILEVEL
+Block size, bandwidth and break-even
+Source: New hard problem 8
+Design A uses 64-byte lines, L1 lookup 0.5 ns, L1 miss 6%. B uses 128-byte lines, lookup 0.7 ns, miss
+4%. Both have L2 incremental lookup 4 ns/local miss 25%, L3 lookup 15 ns/local miss 40%. DRAM refill
+adds 50 ns setup plus Bline/b ns transfer, with bandwidth b bytes/ns. Find both AMATs at b=16 and the
+bandwidth where they tie. Rates are fixed as given; no write-backs.
+
+
+--- PAGE 18 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+18
+33 / NEW / HARD MULTILEVEL
+When is an added L3 worthwhile?
+Source: New hard problem 9
+L1 lookup 1 ns/miss 5%; L2 lookup 5 ns/local miss 30%; extra DRAM 100 ns. Add L3 with lookup 12
+ns/local miss 40%. Find old/new AMAT and access-time speedup. With the L3 miss rate fixed at 40%,
+find the largest L3 lookup time that ties the old design. With lookup fixed at 12 ns, find maximum local
+miss rate for new AMAT<=2 ns.
+34 / NEW / HARD MULTILEVEL
+Infer frequency and two unknown local rates
+Source: New hard problem 10
+L1 lookup is 2 CPU cycles and is measured as 0.8 ns. L2 lookup is 10 cycles; DRAM adds 100 ns. Global
+DRAM-refill rate is 1% of CPU references. Measured AMAT is 2.12 ns. Find CPU frequency, local L1 and
+L2 miss rates, and AMAT in cycles.
+
+
+--- PAGE 19 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+19
+35 / NEW / HARD MULTILEVEL
+DDR marketing rates inside an AMAT problem
+Source: New hard problem 11
+Memory A: DDR4-3200 CL16 (actual clock 1600 MHz). Memory B: DDR5-6000 CL36 (actual clock 3000
+MHz). Extra DRAM penalty is 50 ns plus CAS time; ignore bandwidth differences. A 4 GHz CPU has L1
+lookup 4 cycles/miss 5% and L2 lookup 12 cycles/local miss 20%. Find CAS time, penalty and AMAT with
+each memory in ns/cycles. Keeping B, what maximum L1 miss rate matches A's original AMAT?
+36 / NEW / HARD MULTILEVEL
+Shared lower hierarchy with separate I/D rates
+Source: New hard problem 12
+CPU=3 GHz. Data L1 lookup=3 cycles, miss=3%; instruction L1 miss=0.5%. Both use L2 incremental
+lookup 9 cycles/local miss 25%, then L3 lookup 30 cycles/local miss 40%, then extra DRAM 0.08
+microseconds. A program has 0.4 data references/instruction and base CPI=1.2 including all cache-hit
+processing. Find data AMAT, total CPI, and runtime for 10^8 instructions. Finally find maximum L2 local
+miss rate for CPI<=1.6; other values stay fixed. No overlap or other stalls.

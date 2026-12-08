@@ -1,0 +1,1421 @@
+
+--- PAGE 1 ---
+CSA222 · MODERN COMPUTER ARCHITECTURE
+LAB 12
+MIPS Assembly II:
+Memory & Arrays
+Base + offset · index vs pointer · the counted loop · reading
+input · running maximum
+90-minute hands-on lab · B.Tech CS · Year 3
+Anuj Kumar · Newton School of Technology
+lw $t1, 4($t0)
+100011 01000 01001 0000000000000100
+0x8D090004
+arr[1] = the word at base + 4
+
+
+--- PAGE 2 ---
+PLAN
+Run of show: 90 minutes, 30 of them hands-on
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+0:00
+0:14
+0:22
+0:34
+0:47
+1:21
+1:30
+0:51
+#
+Segment
+Min
+What happens
+1
+Hook + recap
+4
+Warm-up from Lab 11; why array bounds are where real programs fail
+2
+Arrays in memory
+10
+Layout, .word/.space, la + lw off($t0), sw into an array
+3
+Reaching arr[i]
+8
+Constant offset, index scaling with sll, pointer stride; why sequential is fast
+4
+The counted loop
+12
+bge + j skeleton, copy-array demo, trace table, cost per pass
+5
+Reading input
+7
+Fill an array from syscall 5; register plan for array programs
+6
+Conditions in loops
+6
+Count negatives; the running-maximum pattern
+7
+Bug hunt
+4
+Five broken array snippets
+8
+Hands-on
+30
+Access First Element, Sum of Array Elements, Maximum Element
+9
+Debrief
+6
+Reference solutions, cold calls, what Labs 13–14 borrow
+10
+Exit
+3
+Exit ticket; preview of Lab 13
+CSA222 · Modern Computer Architecture · Lab 12 — MIPS Assembly II: Memory & Arrays
+2 / 31
+
+
+--- PAGE 3 ---
+PLAN
+By minute 90 you can…
+1. Lay out an array in memory and compute address(arr[i]) = base +
+4i.
+2. Read and write elements with la + lw/sw off($t0); know that
+hardware never checks bounds.
+3. Reach arr[i] three ways: constant offset, sll index scaling,
+pointer stride.
+4. Write the counted loop (bge at the top, j at the bottom) and
+trace it in a table.
+5. Fill an array from syscall 5 into a .space buffer.
+6. Keep a running best (maximum) with a conditional update.
+Open-book lab.
+Both reference sheets stay open.
+Trace table on paper before you
+run anything.
+Portal problems today
+• Access First Element of an Array
+• Sum of Array Elements
+• Maximum Element in an Array
+Finishers: Copy, Reverse in place,
+Dot product, Index of maximum
+CSA222 · Modern Computer Architecture · Lab 12 — MIPS Assembly II: Memory & Arrays
+3 / 31
+
+
+--- PAGE 4 ---
+PLAN
+The MIPS block: Lab 11 gave the toolkit, today it meets a loop
+LAB 11 · done
+MIPS Assembly I
+Machine model, registers,
+syscalls, arithmetic, HI/LO,
+scalar memory.
+You already own
+li la move add sub
+addi mult div mfhi
+mflo and or sll srl lw
+sw syscall, la vs lw,
+4($t0)
+LAB 12 · today
+Memory and arrays
+Base + offset, index vs
+pointer, the first counted
+loop.
+Portal
+Access First Element of an
+Array · Sum of Array
+Elements · Maximum
+Element in an Array
+Unlocks
+bge, j, slt, pointer stride,
+running best
+LAB 13
+Branching, loops and
+conditional logic
+Every control-flow shape.
+Portal
+A Number Is Even or Odd ·
+Find the Sum from 0 to 9 ·
+Iterative Factorial of 5 ·
+Iterative Factorial of Any
+Number
+Unlocks
+beq bne blt bgt, andi
+parity, mult/mflo loops
+LAB 14
+Functions, stack frames
+and recursion
+Calling convention, $ra,
+$sp.
+Portal
+Recursive Factorial ·
+Recursive Fibonacci
+Unlocks
+jal jr, $ra, $sp, saved
+registers, push/pop
+CSA222 · Modern Computer Architecture · Lab 12 — MIPS Assembly II: Memory & Arrays
+4 / 31
+
+
+--- PAGE 5 ---
+PLAN
+Warm-up from Lab 11 (2 minutes, hands up)
+1. la $t0, x vs lw $t0, x: which puts the value
+in $t0?
+2. $t1 = 0x1000. What is the effective address of lw
+$t2, 4($t1)?
+3. $t0 = 3. What does sll $t1,$t0,2 leave in
+$t1?
+4. After div $t0,$t1, which instruction gives you
+the remainder?
+Why these four? Question 2 is every array access. Question 3 is every array index. Question 1 is the difference
+between the array and its first element. Question 4 comes back in Lab 13.
+CSA222 · Modern Computer Architecture · Lab 12 — MIPS Assembly II: Memory & Arrays
+5 / 31
+
+
+--- PAGE 6 ---
+1 · HOOK + RECAP
+Arrays are where programs fail: no hardware bound check
+When
+Incident
+Array view of the bug
+Scale
+2 Nov 1988
+Morris worm
+fingerd read input with gets()
+into a fixed-size buffer: no limit
+on how many bytes are stored
+Overwrote memory past the end
+of the array
+7 Apr 2014
+Heartbleed, CVE-2014-0160
+OpenSSL’s heartbeat reply
+copied a length taken from the
+request, never checked against
+the real data: a missing bounds
+check
+Up to about 64 KB of process
+memory per request; fixed in
+OpenSSL 1.0.1g
+lw $t2, 20($t0) on a 5-element array reads
+arr[5], one past the end. MIPS raises no
+exception. You get whatever bytes come next.
+The loop bound is the only guard. Today it is three
+things: the value of n, the test (bge not ble), and
+the size you gave .space. C’s arr[i] compiles to
+exactly sll, add, lw.
+CSA222 · Modern Computer Architecture · Lab 12 — MIPS Assembly II: Memory & Arrays
+6 / 31
+
+
+--- PAGE 7 ---
+2 · ARRAYS IN MEMORY
+An array is consecutive words: address(arr[i]) = base + 4i
+10
+B+0
+arr[0]
+0($t0)
+20
+B+4
+arr[1]
+4($t0)
+30
+B+8
+arr[2]
+8($t0)
+40
+B+12
+arr[3]
+12($t0)
+50
+B+16
+arr[4]
+16($t0)
+$t0
+.data
+arr:
+.word 10, 20, 30, 40, 50
+# 5 words
+buf:
+.space 40
+# 10 words, uninit
+chars:
+.byte 'a', 'b', 'c'
+# 3 bytes
+.align 2
+# next word aligned
+.text
+la
+$t0, arr
+# $t0 = B = &arr[0]
+Base register + byte offset. la gives B.
+Element i lives at B+4i because a word is 4
+bytes and memory is byte-addressable. The
+label arr is the address of element 0.
+A byte array has stride 1 (lb/sb); a word array has
+stride 4 (lw/sw). The stride is the element size.
+CSA222 · Modern Computer Architecture · Lab 12 — MIPS Assembly II: Memory & Arrays
+7 / 31
+
+
+--- PAGE 8 ---
+2 · ARRAYS IN MEMORY
+Program E: reading elements at constant offsets
+.data
+arr:
+.word 10, 20, 30, 40, 50
+nl:
+.asciiz "\n"
+.text
+.globl main
+main:
+la
+$t0, arr
+# $t0 = &arr[0]
+lw
+$a0, 0($t0)
+# arr[0] = 10
+li
+$v0, 1
+syscall
+la
+$a0, nl
+li
+$v0, 4
+syscall
+lw
+$a0, 8($t0)
+# arr[2] = 30
+li
+$v0, 1
+syscall
+li
+$v0, 10
+syscall
+Output: 10 newline 30
+i
+Offset
+Instruction
+0
+0
+lw $a0, 0($t0)
+1
+4
+lw $a0, 4($t0)
+2
+8
+lw $a0, 8($t0)
+3
+12
+lw $a0, 12($t0)
+4
+16
+lw $a0, 16($t0)
+First element = offset 0. The offset is a
+constant written into the instruction
+(I-type, 16 bits, signed). It works when the
+index is known while you write the code.
+The syscall setup overwrites $a0 and $v0, never
+$t0: the base survives.
+CSA222 · Modern Computer Architecture · Lab 12 — MIPS Assembly II: Memory & Arrays
+8 / 31
+
+
+--- PAGE 9 ---
+2 · ARRAYS IN MEMORY
+Writing into an array, and the bound nobody checks
+la
+$t0, arr
+li
+$t1, 99
+sw
+$t1, 4($t0)
+# arr[1] = 99
+lw
+$a0, 4($t0)
+# read it back
+li
+$v0, 1
+syscall
+# prints 99
+Address
+B
+B+4
+B+8
+B+12
+B+16
+before
+10
+20
+30
+40
+50
+after
+10
+99
+30
+40
+50
+Off the end. lw $t2, 20($t0) is arr[5]. It
+succeeds. It returns whatever word follows arr
+in .data. A sw there silently corrupts another
+variable.
+Only alignment is checked. lw $t2, 2($t0)
+raises an address error (not a multiple of 4).
+Reading past the end does not.
+This is why loops compare against n, and why
+.space sizes matter. Same class of bug as
+Heartbleed.
+CSA222 · Modern Computer Architecture · Lab 12 — MIPS Assembly II: Memory & Arrays
+9 / 31
+
+
+--- PAGE 10 ---
+3 · REACHING ARR[I]
+Three ways to reach arr[i]
+Method
+Code
+Instr. per element
+Use when
+1. Constant offset
+lw $t4, 8($t0)
+1
+index known at assembly time
+2. Index scaling
+sll $t5,$t3,2 ; add $t5,$t5,$t0 ; lw
+$t4,0($t5)
+3
+index sits in a register, random access
+3. Pointer stride
+lw $t4,0($t0) ; addi $t0,$t0,4
+2
+walking the array in order
+# arr[i], i in $t3
+sll
+$t5, $t3, 2
+# i*4
+add
+$t5, $t5, $t0
+# B + 4i
+lw
+$t4, 0($t5)
+# arr[i]
+Bug number one: lw $t4, 0($t3) uses the index
+as an address. For i=3 that is address 3:
+misaligned, address error. The hardware does no
+scaling: MIPS has no base + index*4 mode (x86
+and Arm do).
+CSA222 · Modern Computer Architecture · Lab 12 — MIPS Assembly II: Memory & Arrays
+10 / 31
+
+
+--- PAGE 11 ---
+3 · REACHING ARR[I]
+Index scaling, drawn: shift left by 2 multiplies by 4
+i = 3
+sll $t5,$t3,2
+offset = 12
+add $t5,$t5,$t0
+address = B+12
+arr[3] = 40
+lw 0($t5)
+i
+binary
+i ≪2
+byte offset
+0
+000
+00000
+0
+1
+001
+00100
+4
+2
+010
+01000
+8
+3
+011
+01100
+12
+4
+100
+10000
+16
+Shifting left by k multiplies by 2k: one cycle, versus a multi-cycle mult. Lab 11’s sll idiom, now doing real work.
+CSA222 · Modern Computer Architecture · Lab 12 — MIPS Assembly II: Memory & Arrays
+11 / 31
+
+
+--- PAGE 12 ---
+3 · REACHING ARR[I]
+Why sequential access is fast: one cache line holds 16 ints
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+one 64-byte cache line = 16 words (Intel and AMD cores)
+Access pattern
+What the cache sees
+Result
+Pointer stride 4 bytes (today’s loops)
+first access loads the whole line,
+next 15 hit
+cold scan: 1 miss per 16 = 93.75%
+hits
+Stride 64 bytes (every 16th word)
+every access lands in a new line
+no reuse of the line: every access is
+a miss
+Spatial locality is the reason the arrays in this lab
+are cheap to walk in order. The memory-hierarchy
+module quantifies it (AMAT, miss rates).
+In Lab 12 you only choose the order of access.
+Row-by-row vs column-by-column over a 2-D array
+is the same idea with a stride of a whole row.
+CSA222 · Modern Computer Architecture · Lab 12 — MIPS Assembly II: Memory & Arrays
+12 / 31
+
+
+--- PAGE 13 ---
+4 · THE COUNTED LOOP
+A test and a jump turn a straight line into a loop
+Instruction
+Effect
+beq rs,rt,L
+PC = BTA if rs == rt (real)
+bne rs,rt,L
+PC = BTA if rs != rt (real)
+slt rd,rs,rt
+rd = 1 if rs < rt else 0 (real)
+j L
+PC = JTA (real)
+b L
+beq $zero,$zero,L (pseudo)
+bge a,b,L
+slt $at,a,b ; beq $at,$zero,L
+blt a,b,L
+slt $at,a,b ; bne $at,$zero,L
+ble a,b,L
+slt $at,b,a ; beq $at,$zero,L (Sheet K)
+bgt a,b,L
+slt $at,b,a ; bne $at,$zero,L
+Sheet K: BTA = PC + 4 + signext(imm)×4
+0x00400020: beq $t0,$t1,skip
+skip at 0x0040002C: imm × 4 = 8, imm =
+2. The offset counts instructions skipped.
+Reach: 16-bit signed × 4 = about ±128 KiB for
+branches; j keeps 26 bits: a 256 MiB region. A
+loop is an instruction that loads a different
+value into PC.
+bge costs two real instructions. Count them
+when you count cycles.
+CSA222 · Modern Computer Architecture · Lab 12 — MIPS Assembly II: Memory & Arrays
+13 / 31
+
+
+--- PAGE 14 ---
+4 · THE COUNTED LOOP
+The counted-loop skeleton: init, test, body, update, jump
+# INIT
+i = 0, ptr = base, ...
+loop:
+bge
+$t3, $t1, done
+# TEST: i >= n ?
+# BODY
+work on *ptr
+addi
+$t0, $t0, 4
+# UPDATE pointer
+addi
+$t3, $t3, 1
+# UPDATE counter
+j
+loop
+# JUMP BACK
+done:
+Four places bugs live:
+1. init: accumulator or counter not zeroed
+2. test: bge (right) vs bgt/ble (off by one)
+3. update: stride 4, not 1
+4. exit: done must fall through to the print
+init: i=0, ptr=B
+i >= n ?
+body: use *ptr
+update: ptr+=4, i++
+done:
+print, exit
+no
+yes
+j loop
+CSA222 · Modern Computer Architecture · Lab 12 — MIPS Assembly II: Memory & Arrays
+14 / 31
+
+
+--- PAGE 15 ---
+4 · THE COUNTED LOOP
+Program F: copy an array (two pointers, one loop)
+.data
+src:
+.word 5, 13, -7, 22
+dst:
+.space 16
+n:
+.word 4
+.text
+.globl main
+main:
+la
+$t0, src
+# src pointer
+la
+$t5, dst
+# dst pointer
+lw
+$t1, n
+li
+$t3, 0
+# i
+loop:
+bge
+$t3, $t1, done
+lw
+$t4, 0($t0)
+# load src[i]
+sw
+$t4, 0($t5)
+# store dst[i]
+addi
+$t0, $t0, 4
+addi
+$t5, $t5, 4
+addi
+$t3, $t3, 1
+j
+loop
+done:
+la
+$t5, dst
+lw
+$a0, 12($t5)
+# dst[3] = 22
+li
+$v0, 1
+syscall
+li
+$v0, 10
+syscall
+Output: 22
+■Two pointers, both stride 4, plus a counter:
+three updates per pass.
+■lw then sw: memory →register →memory.
+No memory-to-memory move.
+■.space 16 = 4 words. Copying 5 would
+overwrite n.
+■done: reloads the base: $t5 walked to the
+end.
+CSA222 · Modern Computer Architecture · Lab 12 — MIPS Assembly II: Memory & Arrays
+15 / 31
+
+
+--- PAGE 16 ---
+4 · THE COUNTED LOOP
+Trace it: the loop lives in the table
+Pass
+i at test
+Test i ≥4
+$t4 loaded
+$t0 src ptr after
+$t5 dst ptr after
+dst so far
+0
+0
+no
+5
+S+4
+D+4
+5, _, _, _
+1
+1
+no
+13
+S+8
+D+8
+5, 13, _, _
+2
+2
+no
+−7
+S+12
+D+12
+5, 13, −7, _
+3
+3
+no
+22
+S+16
+D+16
+5, 13, −7, 22
+exit
+4
+yes →done
+—
+S+16
+D+16
+5, 13, −7, 22
+Habit for the whole block: write the trace before
+you run. Both pointers end at base + 4n, one past
+the last element: that address is the natural loop
+bound.
+The test runs n+1 times (4 passes + the exit test).
+Off-by-one bugs live in that extra test.
+CSA222 · Modern Computer Architecture · Lab 12 — MIPS Assembly II: Memory & Arrays
+16 / 31
+
+
+--- PAGE 17 ---
+4 · THE COUNTED LOOP
+What a copy loop costs: 9, 8 or 5 instructions per element
+index method (sll + add per array)
+9 / pass · 96.0 µs
+pointers + counter (Program F)
+8 / pass · 85.3 µs
+end-pointer, one bne
+5 / pass · 53.3 µs
+1000 elements at 93.75 MHz (Nintendo 64 VR4300), ideal CPI = 1
+Instruction count, per pass: pointers + counter = bge(2) +
+lw + sw + 3 addi + j = 8. End-pointer = lw + sw + 2 addi +
+bne = 5: 37% fewer.
+# end-pointer copy
+la
+$t0, src
+la
+$t5, dst
+sll
+$t6, $t1, 2
+add
+$t6, $t6, $t0
+# end = src+4n
+beq
+$t0, $t6, done # n = 0 guard
+loop: lw
+$t4, 0($t0)
+sw
+$t4, 0($t5)
+addi $t0, $t0, 4
+addi $t5, $t5, 4
+bne
+$t0, $t6, loop
+done:
+This is what an optimising compiler emits for a copy
+loop: no counter, one branch.
+CSA222 · Modern Computer Architecture · Lab 12 — MIPS Assembly II: Memory & Arrays
+17 / 31
+
+
+--- PAGE 18 ---
+5 · READING INPUT
+Program G: fill an array from input, print the last element
+.data
+arr:
+.space 400
+# room for 100 words
+.text
+.globl main
+main:
+li
+$v0, 5
+syscall
+move
+$t1, $v0
+# n
+la
+$t0, arr
+# ptr
+li
+$t3, 0
+# i
+rd:
+bge
+$t3, $t1, done
+li
+$v0, 5
+syscall
+# value in $v0
+sw
+$v0, 0($t0)
+# arr[i] = value
+addi
+$t0, $t0, 4
+addi
+$t3, $t3, 1
+j
+rd
+done:
+lw
+$a0, -4($t0)
+# last element
+li
+$v0, 1
+syscall
+li
+$v0, 10
+syscall
+Input 3 7 8 9 →output 9
+■Same skeleton as the copy loop; the body
+is syscall 5 then sw.
+■After the loop $t0 = B + 4n, so -4($t0) is
+the last element: a negative offset.
+Two bounds. .space 400 = 100 words: n = 150
+overwrites memory after arr. n = 0 makes
+-4($t0) read arr[-1]. Guarding both needs a
+branch (Lab 13).
+CSA222 · Modern Computer Architecture · Lab 12 — MIPS Assembly II: Memory & Arrays
+18 / 31
+
+
+--- PAGE 19 ---
+5 · READING INPUT
+A register plan for every array program
+Register
+Role
+Why
+$t0
+base, then the walking pointer
+la once; addi $t0,$t0,4 per pass
+$t1
+n, the element count
+the loop bound; from lw n or syscall 5
+$t2
+accumulator / count / max
+the one value the loop produces
+$t3
+i, the counter
+compared with $t1 at the top
+$t4
+the loaded element
+lw $t4, 0($t0)
+$t5
+scratch address
+second pointer, or sll/add result
+$v0, $a0
+syscall only
+overwritten by every syscall setup
+Copy $v0 out immediately after syscall 5: the
+next read overwrites it. Same rule as Lab 11, now
+inside a loop.
+Naming roles first (base, n, accumulator, i) makes
+every array program the same program. Lab 13
+keeps this plan; Lab 14 moves the values into stack
+frames.
+CSA222 · Modern Computer Architecture · Lab 12 — MIPS Assembly II: Memory & Arrays
+19 / 31
+
+
+--- PAGE 20 ---
+6 · CONDITIONS IN LOOPS
+Program H: a condition inside the loop (count negatives)
+.data
+arr:
+.word 3, -5, 17, -2, 41, -9
+n:
+.word 6
+.text
+.globl main
+main:
+la
+$t0, arr
+lw
+$t1, n
+li
+$t2, 0
+# count
+li
+$t3, 0
+# i
+loop:
+bge
+$t3, $t1, done
+lw
+$t4, 0($t0)
+bge
+$t4, $zero, skip
+# >= 0: skip
+addi
+$t2, $t2, 1
+# count++
+skip:
+addi
+$t0, $t0, 4
+addi
+$t3, $t3, 1
+j
+loop
+done:
+li
+$v0, 1
+move
+$a0, $t2
+syscall
+li
+$v0, 10
+syscall
+Output: 3
+Pass
+$t4
+negative?
+count
+0
+3
+no
+0
+1
+−5
+yes
+1
+2
+17
+no
+1
+3
+−2
+yes
+2
+4
+41
+no
+2
+5
+−9
+yes
+3
+A one-sided if: the branch skips the update. The
+pointer and counter updates sit after skip:, so they
+run on every pass.
+CSA222 · Modern Computer Architecture · Lab 12 — MIPS Assembly II: Memory & Arrays
+20 / 31
+
+
+--- PAGE 21 ---
+6 · CONDITIONS IN LOOPS
+The running maximum: keep the best so far
+max = arr[0]
+cand = arr[i]
+cand > max ?
+max = cand
+yes
+no: keep max, next element
+Initial max
+Verdict
+arr[0]
+correct for every non-empty array
+0
+wrong for {−5, −2, −9}: prints 0
+0x80000000
+correct: −2,147,483,648, the smallest
+32-bit int
+lw
+$t2, 0($t0)
+# max = arr[0]
+loop: ...
+???
+$t4, $t2, skip
+# cand vs max
+???
+# update max
+skip: ...
+Same skeleton as Program H. Only the condition and
+the update change. Test on {3, 41, −5, 17, 41}: the
+second 41 is not greater, so the first wins.
+CSA222 · Modern Computer Architecture · Lab 12 — MIPS Assembly II: Memory & Arrays
+21 / 31
+
+
+--- PAGE 22 ---
+7 · BUG HUNT
+Bug hunt: one primary bug per snippet (pairs, 3 minutes)
+S1 first element right, then crash
+loop: lw
+$t4, 0($t0)
+add
+$t2,$t2,$t4
+addi $t0,$t0,1
+addi $t3,$t3,1
+S4 sum is arr[0] times n
+loop: lw
+$t4, 0($t0)
+add
+$t2,$t2,$t4
+addi $t3,$t3,1
+j
+loop
+S2 sums n+1 elements
+loop: lw
+$t4, 0($t0)
+add
+$t2,$t2,$t4
+addi $t0,$t0,4
+addi $t3,$t3,1
+ble
+$t3,$t1,loop
+S5 address error
+# arr[i], i in $t3
+lw
+$t4, 0($t3)
+S3 prints 0, want −2
+# arr = {-5, -2, -9}
+li
+$t2, 0
+# max
+loop: lw
+$t4, 0($t0)
+ble $t4,$t2,skip
+move $t2,$t4
+Rules: find the bug, state the
+symptom, fix in one line.
+Answers on the next slide.
+CSA222 · Modern Computer Architecture · Lab 12 — MIPS Assembly II: Memory & Arrays
+22 / 31
+
+
+--- PAGE 23 ---
+7 · BUG HUNT
+Bug hunt: answers
+Root cause
+Fix
+S1
+Stride 1, not 4. The second lw reads B+1: not a
+multiple of 4, address error.
+addi $t0,$t0,4
+S2
+ble keeps looping while i <= n: runs passes 0…n,
+one element too many (reads arr[n]).
+blt, or test with bge at the top
+S3
+Max starts at 0, which is bigger than every element
+of an all-negative array. Nothing ever beats it.
+lw $t2, 0($t0) first
+S4
+Pointer never advanced: every pass loads arr[0].
+Counter updates, data does not.
+add addi $t0,$t0,4
+S5
+The index is used as an address: i = 3 means address
+3, misaligned.
+sll by 2, add base, then lw
+Debugging order used all semester: (1) read the symptom, (2) write the trace table, (3) find the first row that
+differs from what you expect, (4) fix that line only.
+CSA222 · Modern Computer Architecture · Lab 12 — MIPS Assembly II: Memory & Arrays
+23 / 31
+
+
+--- PAGE 24 ---
+8 · HANDS-ON
+Hands-on: 30 minutes, three portal problems
+#
+Portal problem
+Skills
+Min
+Test cases
+1
+Access First Element of an Array
+la, lw 0($t0), print
+6
+{10,20,30,40,50} →10; {−7} →−7
+2
+Sum of Array Elements
+counted loop, accumulator
+12
+{5,13,−7,22} →33; {−1,−2,−3} →
+−6
+3
+Maximum Element in an Array
+running best, ble
+12
+{3,41,−5,17,41} →41; {−5,−2,−9}
+→−2
+⋆
+Copy an array
+two pointers
+—
+copy {5,13,−7,22}, print dst[3] →22
+⋆
+Reverse in place
+two pointers, swap
+—
+{1,2,3,4,5} →5 4 3 2 1
+⋆
+Dot product
+mult, mflo
+—
+{1,2,3}·{4,5,6} →32
+⋆
+Index of the maximum
+running best + index
+—
+{3,41,−5,17,41} →1 (first
+occurrence)
+Before you raise a hand: trace
+table on paper. I will ask to see
+it.
+Checkpoints
+1:00 problem 1 submitted
+1:10 problem 2 submitted
+1:19 two minutes left
+Code craft (10 pts): register
+plan named in comments 3,
+trace table 2, exit 2, bound
+correct 2, labels 1
+Read the portal’s starter code first (array in .data or via syscall 5). Match the output text exactly.
+CSA222 · Modern Computer Architecture · Lab 12 — MIPS Assembly II: Memory & Arrays
+24 / 31
+
+
+--- PAGE 25 ---
+8 · HANDS-ON
+Plans, no code: read the sheet, then write
+1. Access First Element
+1. Get the base into a
+register
+2. Load at offset 0
+3. Print integer, exit
+Input variant: read n, fill the
+array with Program G’s loop,
+then load offset 0.
+Watch: the label is an address,
+not a value.
+2. Sum of Array Elements
+1. Zero the accumulator
+2. Skeleton: test, load, add,
+update
+3. Print accumulator, exit
+Watch: accumulator zeroed
+before the loop; stride 4; n = 0
+must print 0.
+3. Maximum Element
+1. max = arr[0], start at i =
+1
+2. Skeleton with a
+conditional update
+3. Print max, exit
+Watch: skip the update when
+the candidate is not greater;
+never start at 0.
+Sheet J: syscall numbers, mult/mflo. Sheet K: lw/sw offsets, slt, branch semantics. Finishers: two pointers walking in
+opposite directions (reverse); mult then mflo accumulated per pair (dot product).
+CSA222 · Modern Computer Architecture · Lab 12 — MIPS Assembly II: Memory & Arrays
+25 / 31
+
+
+--- PAGE 26 ---
+9 · DEBRIEF
+Reference solutions: 1. First Element, 2. Sum
+1. First element (array in .data)
+.data
+arr:
+.word 10,20,30,40,50
+.text
+.globl main
+main:
+la
+$t0, arr
+lw
+$t1, 0($t0)
+li
+$v0, 1
+move
+$a0, $t1
+syscall
+li
+$v0, 10
+syscall
+Input variant: .space 400, Program G’s read
+loop, then la $t0,arr again and lw
+$a0,0($t0). For Sum, add $v0 into $t2 inside
+the read loop.
+2. Sum (pointer method)
+.data
+arr:
+.word 5, 13, -7, 22
+n:
+.word 4
+.text
+.globl main
+main:
+la
+$t0, arr
+lw
+$t1, n
+li
+$t2, 0
+# sum = 0
+li
+$t3, 0
+# i = 0
+loop:
+bge
+$t3, $t1, done
+lw
+$t4, 0($t0)
+add
+$t2, $t2, $t4
+addi
+$t0, $t0, 4
+addi
+$t3, $t3, 1
+j
+loop
+done:
+li
+$v0, 1
+move
+$a0, $t2
+syscall
+li
+$v0, 10
+syscall
+CSA222 · Modern Computer Architecture · Lab 12 — MIPS Assembly II: Memory & Arrays
+26 / 31
+
+
+--- PAGE 27 ---
+9 · DEBRIEF
+Reference solution: 3. Maximum Element in an Array
+.data
+arr:
+.word 3, 41, -5, 17, 41
+n:
+.word 5
+.text
+.globl main
+main:
+la
+$t0, arr
+lw
+$t1, n
+lw
+$t2, 0($t0)
+# max = arr[0]
+addi
+$t0, $t0, 4
+# ptr -> arr[1]
+li
+$t3, 1
+# i = 1
+loop:
+bge
+$t3, $t1, done
+lw
+$t4, 0($t0)
+# candidate
+ble
+$t4, $t2, skip
+# not greater: keep
+move
+$t2, $t4
+# new max
+skip:
+addi
+$t0, $t0, 4
+addi
+$t3, $t3, 1
+j
+loop
+done:
+li
+$v0, 1
+move
+$a0, $t2
+syscall
+li
+$v0, 10
+syscall
+i
+cand
+cand > max?
+max after
+init
+—
+—
+3
+1
+41
+yes
+41
+2
+−5
+no
+41
+3
+17
+no
+41
+4
+41
+no (=)
+41
+Ties: ble skips equal values, so the first
+maximum wins: the right rule for Index of the
+Maximum. Change ble to blt and the last wins.
+Edge cases: {−5,−2,−9} →−2; {7} →7 (loop
+body never runs).
+CSA222 · Modern Computer Architecture · Lab 12 — MIPS Assembly II: Memory & Arrays
+27 / 31
+
+
+--- PAGE 28 ---
+9 · DEBRIEF
+Cold calls: name first, then the question
+1. Base = 0x1000. Address of arr[5]?
+2. Why does the pointer step by 4?
+3. lw $t4,0($t3) with $t3 = 3: what happens?
+4. sll $t5,$t3,2 with $t3 = 5?
+5. Which of index, pointer and end-pointer loops is
+fastest, and why?
+6. Why must the running max start at arr[0]?
+7. What does bge $t3,$t1,done become in real
+instructions?
+8. What does j do to PC?
+9. Why does the pointer end at base + 4n?
+10. How many ints fit in .space 400?
+11. n = 150 with that buffer: what breaks?
+12. Stride and load instruction for a byte array vs a
+word array?
+13. After the read loop, lw $a0,-4($t0): which
+element, and what if n = 0?
+14. A 64-byte line holds how many ints; hit rate of a
+cold sequential scan?
+Then, 2 minutes: “What mistake did you make most often today? Tell your neighbour.” Share the top two with
+the room.
+CSA222 · Modern Computer Architecture · Lab 12 — MIPS Assembly II: Memory & Arrays
+28 / 31
+
+
+--- PAGE 29 ---
+9 · DEBRIEF
+What Labs 13 and 14 borrow from today
+Lab
+Portal problem
+Lab 12 tool it needs
+New in that lab
+13
+A Number Is Even or Odd
+one-sided if inside a loop (count
+negatives)
+beq/bne two-way branch, andi
+13
+Find the Sum from 0 to 9
+counted-loop skeleton, accumulator
+loop with no array; trace tables
+13
+Iterative Factorial of 5
+skeleton, running value
+mult + mflo inside the loop
+13
+Iterative Factorial of Any Number
+syscall 5 bound, off-by-one care
+overflow check via HI; 0! and 1!
+14
+Recursive Factorial
+base + offset, negative offsets
+jal/jr, $ra, $sp frame
+14
+Recursive Fibonacci
+several saved values at offsets from
+one base
+two calls, saving registers on the
+stack
+The stack is an array that grows downward. sw $ra, 0($sp) is today’s sw $t1, 4($t0) with $sp as the
+base register. Everything you practised with la + offsets transfers directly.
+Readiness check before Lab 13: you can (1) write the loop skeleton from memory, (2) explain why bge is two
+instructions, (3) trace a loop in a table, (4) copy $v0 out after syscall 5. If not, redo Programs F and H.
+CSA222 · Modern Computer Architecture · Lab 12 — MIPS Assembly II: Memory & Arrays
+29 / 31
+
+
+--- PAGE 30 ---
+10 · EXIT
+Exit ticket, and next lab: branching and conditional logic
+Exit ticket (2 min)
+1. Base 0x10010000: address of arr[6]?
+2. Why does the loop add 4 to the pointer,
+not 1?
+3. bge $t3,$t1,done: which two real
+instructions?
+Lab 13 portal: A Number Is Even or Odd, Find the
+Sum from 0 to 9, Iterative Factorial of 5, Iterative
+Factorial of Any Number.
+Teaser: Lab 13 starts here
+li
+$v0, 5
+syscall
+move
+$t0, $v0
+andi
+$t1, $t0, 1
+# bit 0
+beq
+$t1, $zero, even # branch on it
+# ... odd path ...
+even:
+# ... even path ...
+Bring Programs F and H and your trace tables. Lab 13
+is the same skeleton with every branch shape.
+CSA222 · Modern Computer Architecture · Lab 12 — MIPS Assembly II: Memory & Arrays
+30 / 31
+
+
+--- PAGE 31 ---
+LAB 12 · ONE-PAGE CHEAT SHEET
+Copy this. Then trace before you run.
+BASE
+la $t0,arr (address of arr[0])
+arr[k] CONST
+lw $t4, 4*k($t0)
+arr[i] INDEX
+sll $t5,$t3,2 ; add $t5,$t5,$t0 ; lw $t4,0($t5)
+WALK
+lw $t4,0($t0) ; addi $t0,$t0,4
+STORE
+sw $t4,0($t5) (registers only: no memory-to-memory)
+LOOP
+init / L: bge $t3,$t1,done / body / addi ptr,4 / addi i,1 / j L / done:
+READ N
+li $v0,5 ; syscall ; move $t1,$v0
+MAX
+max=arr[0]; ble $t4,$t2,skip ; move $t2,$t4 ; skip:
+BGE
+slt $at,a,b ; beq $at,$zero,L
+BUFFER
+.space 4*N (N words: never read or write more)
+Address
+arr[i] = base + 4i · word = 4 bytes · lw/sw need a multiple of 4
+Register plan
+$t0 pointer · $t1 n · $t2 accumulator/max · $t3 i · $t4 loaded value
+Bugs
+stride 1 · <= for < · max starts at 0 · pointer not advanced · index used as address
+Sources: MIPS Quick Reference (JHU CS333); MIPS Reference Sheet v1.12 (D. Broman, KTH); OpenSSL advisory
+CVE-2014-0160; Morris worm, November 1988. Next: Lab 13 (control flow), Lab 14 (stack and recursion).

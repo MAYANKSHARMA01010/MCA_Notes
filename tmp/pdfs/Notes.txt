@@ -1,0 +1,6754 @@
+CSA222 · END-SEMESTER 2026
+Modern Computer Architecture
+Complete Exam Notes — from zero to full marks
+What is inside
+All 24 lectures and all 12 labs of the syllabus, in easy language.
+Exam-ready definitions in blue boxes — write them exactly as given.
+Every formula in an amber box, with every symbol explained below it.
+Fully solved numericals (number systems, K-maps, timing, pipelines, CPI, Amdahl, caches, AMAT, virtual memory, power).
+Verilog and MIPS code for every lab + a debugging guide for Section B.
+Practice bank for Section A (MCQs, puzzles, match-the-following) with answers, and a one-page formula sheet.
+Section
+Question type
+Attempt
+Marks
+A
+MCQs
+20 × 1
+20
+A
+Puzzles
+4 × 2
+8
+A
+Match the following
+3 × 4
+12
+B
+Coding / Debugging
+any 4 of 6 (4 × 5)
+20
+C
+Subjective
+any 8 of 10 (8 × 5)
+40
+Total (3 hours)
+100
+ Contents
+Click any line to jump to it. (In Word you can also open View → Navigation Pane.)
+How to Use These Notes
+Exam Strategy (100 marks · 3 hours)
+Unit 1 · Digital Foundations (L1–L4)
+L1 · Boolean Algebra & Logic Gates
+L2 · Logic Minimisation & Universal Gates
+L3 · Combinational Building Blocks
+L4 · Number Systems & Two's Complement
+Unit 2 · Sequential Circuits & Memory (L5–L8)
+L5 · Latches, Flip-Flops & Timing
+L6 · Registers, Counters & Shift Registers
+L7 · Register Files & Finite State Machines
+L8 · SRAM vs DRAM & the Memory Stack
+Unit 3 · Computer Organisation & ISA (L9–L12)
+L9 · Von Neumann vs Harvard Architectures
+L10 · CISC vs RISC: Design Philosophies
+L11 · MIPS32 & RISC-V: Registers and Instruction Formats
+L12 · C-to-MIPS Translation: Control Flow, Loops & Functions
+Unit 4 · CPU Datapath & Pipelining (L13–L16)
+L13 · Fetch-Decode-Execute & the Single-Cycle MIPS Datapath
+L14 · Introduction to Pipelining: the 5-Stage MIPS Pipeline
+L15 · Pipeline Hazards: Data Hazards & Forwarding
+L16 · Control Hazards, Branch Prediction, CPI/IPC & Amdahl's Law
+Unit 5 · Memory Hierarchy, Caches & Virtual Memory (L17–L20)
+L17 · The Memory Wall, DRAM Latency & Locality
+L18 · Cache Organisation: Direct-Mapped & Set-Associative
+L19 · Replacement, Write Policies & Multi-Level AMAT
+L20 · Virtual Memory: Pages, Page Tables & TLBs
+Unit 6 · Parallelism & Modern Systems (L21–L24)
+L21 · End of Single-Core Scaling: Multicore & MESI
+L22 · Memory Consistency, Atomics & Synchronisation
+L23 · ILP, SIMD/Vector, GPUs (SIMT) & TPUs (Systolic Arrays)
+L24 · Heterogeneous Computing, Security (Spectre/Meltdown) & Wrap-Up
+Unit 7 · Labs & Section B: Coding and Debugging
+How Section B is marked (any 4 of 6 × 5 marks)
+Verilog Essentials (Labs 01–07)
+MIPS Essentials (Labs 09–12)
+Tracing Practice (what is the result?)
+Debugging Guide
+Unit 8 · Section A Practice (MCQs, Puzzles, Match) & Formula Sheet
+MCQs (try first, then check the key)
+Puzzles (2 marks each) — with solutions
+Match the Following (4 marks each) — with answers
+Likely Subjective Questions (5 marks) — where to find the answer
+Formula Sheet (one-page revision)
+All Formulas in One Place
+Key Numbers to Remember
+ How to Use These Notes
+Exam Strategy (100 marks · 3 hours)
+These notes follow your 24 lectures in order, grouped into the 6 course modules. Each lecture has: 
+(1)
+ the idea in easy words, 
+(2)
+ exam definitions in blue boxes, 
+(3)
+ formulas in amber boxes with every symbol explained, 
+(4)
+ fully solved numericals, and 
+(5)
+ common mistakes that cost marks. Unit 7 has all the lab code (Verilog + MIPS) for Section B, Unit 8 has Section A practice with answers, and the last pages are a one-page formula sheet.
+Section
+What it tests
+How to prepare from these notes
+Suggested time
+A · MCQs (20 × 1)
+quick facts, one-step calculations
+Key facts + Common Mistake boxes; Unit 8 MCQs
+20 min
+A · Puzzles (4 × 2)
+small tricky calculations (two's complement, K-map, MESI, LRU…)
+worked examples; Unit 8 puzzles
+15 min
+A · Match (3 × 4)
+term 
+↔
+ meaning pairs
+definition boxes + comparison tables
+10 min
+B · Coding/Debugging (4 of 6)
+MIPS & Verilog: write, trace, fix bugs
+Unit 7 code + debugging checklist
+45 min
+C · Subjective (8 of 10)
+define + explain + diagram/numerical
+definitions, tables, numericals
+80 min
+How to write a 5-mark answer
+Line 1–2:
+ write the definition from the blue box (exact words score best).
+Body:
+ 3–5 points or a small table (e.g. Von Neumann vs Harvard) — examiners love tables.
+Diagram / example:
+ a truth table, a timing line, a pipeline chart, or a tiny numerical.
+Numerical:
+ write the formula first, then "where …" (symbols), then substitute, then the answer with units. Formula + units alone often gets partial marks even if arithmetic slips.
+Close:
+ one line on why it matters (speed, cost, power, correctness).
+Symbols used in these notes
+Symbol
+Meaning
+Symbol
+Meaning
+A · B or AB
+AND
+A + B
+OR (in Boolean algebra, + is NOT addition)
+A
+′
+NOT A (complement, also written Ā or ~A)
+A 
+⊕
+ B
+XOR (exclusive OR)
+1011
+2
+binary number
+0x2A or 2A
+16
+hexadecimal number
+2
+10
+2 to the power 10
+log
+2
+ N
+how many bits are needed to count N things
+⌈
+x
+⌉
+ceiling — round up (
+⌈
+2.3
+⌉
+ = 3)
+∝
+"is proportional to"
+KB, MB, GB
+2
+10
+, 2
+20
+, 2
+30
+ bytes
+ns, µs, ms
+10
+−9
+, 10
+−6
+, 10
+−3
+ seconds
+ Unit 1 · Digital Foundations (L1–L4)
+L1 · Boolean Algebra & Logic Gates
+What is computer architecture?
+A computer is built in layers. Each layer hides the details of the one below it, so you can work at one level and trust the rest. This is called 
+abstraction
+.
+Layer (top = most abstract)
+Example
+AI / ML models
+neural networks, training
+Applications & languages
+Python, your programs
+Operating system
+processes, memory management
+Instruction Set Architecture (ISA)
+the CPU's vocabulary: add, lw, beq
+Datapath & control
+registers, ALU, FSMs
+Logic gates
+AND, OR, NOT
+Transistors
+silicon on/off switches
+One line of code, every layer: 
+A[i] = B[i] + C[i]
+ → compiler makes 
+lw, lw, add, sw
+ → datapath sends registers to the ALU → the ALU's adder is XOR/AND gates → gates are transistors.
+DEFINITION — Computer Architecture
+The design of how hardware is organised to run software — the bridge between hardware and software. It is the programmer-visible "what": the instruction set, registers and memory model (the programmer's contract).
+DEFINITION — Computer Organisation
+The "how" — the implementation hidden from the programmer: how the ADD is actually built, pipelines, caches, clock speed. Example: "this CPU has an ADD instruction" is architecture; "ADD takes 1 cycle using this adder" is organisation.
+Boolean values
+A digital circuit uses only two values. 
+1
+ = TRUE = HIGH = ON (voltage present, about 3.3 V or 5 V). 
+0
+ = FALSE = LOW = OFF (about 0 V, ground). Using only two values makes circuits reliable: the hardware only has to tell "voltage" from "no voltage". Numbers, text, images and instructions are all patterns of 0s and 1s.
+DEFINITION — Boolean Algebra
+The algebra of two values (0 and 1) with the operations AND (·), OR (+) and NOT (
+′
+). It was invented by George Boole in 1847 and is used to describe and simplify digital circuits.
+DEFINITION — Truth Table
+A table that lists the output of a logic circuit for every possible combination of its inputs. A circuit with n inputs has 2
+n
+ rows.
+The logic gates
+DEFINITION — Logic Gate
+An electronic circuit that takes one or more binary inputs and produces one binary output according to a fixed Boolean rule (e.g. AND, OR, NOT).
+A
+B
+AND A·B
+OR A+B
+NAND (A·B)
+′
+NOR (A+B)
+′
+XOR A
+⊕
+B
+XNOR (A
+⊕
+B)
+′
+0
+0
+0
+0
+1
+1
+0
+1
+0
+1
+0
+1
+1
+0
+1
+0
+1
+0
+0
+1
+1
+0
+1
+0
+1
+1
+1
+1
+0
+0
+0
+1
+NOT (inverter):
+ one input, flips it. Y = A
+′
+. 0 → 1, 1 → 0.
+AND:
+ output 1 only when ALL inputs are 1 (like two switches in series). "All conditions must hold."
+OR:
+ output 1 when AT LEAST ONE input is 1 (two switches in parallel). Output is 0 only when all inputs are 0.
+NAND:
+ AND followed by NOT. Output is 0 only when all inputs are 1.
+NOR:
+ OR followed by NOT. Output is 1 only when all inputs are 0.
+XOR (exclusive OR):
+ output 1 when inputs are DIFFERENT. A 
+⊕
+ B = A
+′
+B + AB
+′
+. XOR is the heart of the adder (L3).
+XNOR:
+ output 1 when inputs are the SAME (equality detector). (A 
+⊕
+ B)
+′
+ = A
+′
+B
+′
+ + AB.
+MEMORY TRICK:  
+AND = "all", OR = "any", XOR = "odd number of 1s" (different), XNOR = "same". NAND/NOR = AND/OR with the output flipped (the little bubble on the symbol means NOT).
+Boolean laws (rules for simplifying)
+Law
+OR form
+AND form
+Identity
+A + 0 = A
+A · 1 = A
+Null (dominance)
+A + 1 = 1
+A · 0 = 0
+Idempotent
+A + A = A
+A · A = A
+Complement
+A + A
+′
+ = 1
+A · A
+′
+ = 0
+Involution (double NOT)
+(A
+′
+)
+′
+ = A
+—
+Commutative
+A + B = B + A
+AB = BA
+Associative
+(A + B) + C = A + (B + C)
+(AB)C = A(BC)
+Distributive
+A + BC = (A + B)(A + C)
+A(B + C) = AB + AC
+Absorption
+A + AB = A
+A(A + B) = A
+Redundancy (useful)
+A + A
+′
+B = A + B
+A(A
+′
+ + B) = AB
+De Morgan
+(A + B)
+′
+ = A
+′
+ · B
+′
+(A · B)
+′
+ = A
+′
+ + B
+′
+DEFINITION — De Morgan's Theorems
+(1) The complement of a product equals the sum of the complements: (A·B)
+′
+ = A
+′
+ + B
+′
+. (2) The complement of a sum equals the product of the complements: (A + B)
+′
+ = A
+′
+·B
+′
+. Rule of thumb: "break the bar, flip the sign" (AND 
+↔
+ OR, and invert every variable).
+TIP:  
+Why simplify? Fewer terms = fewer gates = smaller chip area, less power and usually a faster circuit. That is the whole economic reason Boolean algebra matters in hardware.
+WORKED EXAMPLE — Simplify Y = A·B + A·B
+′
+Step 1	
+Y = A·(B + B
+′
+) — factor out A (distributive law)
+Step 2	
+Y = A·1 — because B + B
+′
+ = 1 (complement law)
+Step 3	
+Y = A — because A·1 = A (identity law)
+Answer:  
+Y = A. Two ANDs + one OR + one NOT are replaced by a single wire.
+WORKED EXAMPLE — Simplify Y = A·(A + B) and Y = A + A
+′
+·B
+Step 1	
+A(A + B) = AA + AB = A + AB (distributive, idempotent)
+Step 2	
+A + AB = A(1 + B) = A·1 = A (absorption / null law)
+Step 3	
+A + A
+′
+B = (A + A
+′
+)(A + B) — distributive law in OR form
+Step 4	
+= 1·(A + B) = A + B (complement, identity)
+Answer:  
+A(A + B) = A (absorption) and A + A
+′
+B = A + B (redundancy law)
+WORKED EXAMPLE — Prove De Morgan (A·B)
+′
+ = A
+′
+ + B
+′
+ with a truth table
+A
+B
+A·B
+(A·B)
+′
+A
+′
+B
+′
+A
+′
+ + B
+′
+0
+0
+0
+1
+1
+1
+1
+0
+1
+0
+1
+1
+0
+1
+1
+0
+0
+1
+0
+1
+1
+1
+1
+1
+0
+0
+0
+0
+Answer:  
+Columns (A·B)
+′
+ and A
+′
+ + B
+′
+ are identical in every row, so the theorem is proved.
+COMMON MISTAKE:  
+In Boolean algebra "+" means OR, not addition: A + 1 = 1 (not 2). Do not confuse OR with XOR — OR gives 1 for inputs (1,1); XOR gives 0. NAND is not AND: the output is inverted.
+L2 · Logic Minimisation & Universal Gates
+From truth table to expression: SOP and POS
+You cannot minimise a table directly — first turn it into algebra. There are two standard ("canonical") ways.
+DEFINITION — Minterm
+A product (AND) term that contains every input variable exactly once (complemented or not) and is 1 for exactly one row of the truth table. Rule: variable = 1 → write X, variable = 0 → write X
+′
+. Written m
+k
+, where k is the row number in decimal.
+DEFINITION — Maxterm
+A sum (OR) term that contains every variable exactly once and is 0 for exactly one row. Rule (opposite of minterm): variable = 0 → X, variable = 1 → X
+′
+. Written M
+k
+.
+DEFINITION — Sum of Products (SOP)
+An expression made by OR-ing together the minterms of all rows where F = 1. Shorthand: F = Σm(…).
+DEFINITION — Product of Sums (POS)
+An expression made by AND-ing together the maxterms of all rows where F = 0. Shorthand: F = ΠM(…).
+WORKED EXAMPLE — Write canonical SOP and POS for F = 1 at rows {1, 3, 5, 7} of a 3-input table (A B C)
+Row
+A B C
+F
+Minterm (if F=1)
+Maxterm (if F=0)
+0
+0 0 0
+0
+—
+(A + B + C)
+1
+0 0 1
+1
+A
+′
+B
+′
+C
+—
+2
+0 1 0
+0
+—
+(A + B
+′
+ + C)
+3
+0 1 1
+1
+A
+′
+BC
+—
+4
+1 0 0
+0
+—
+(A
+′
+ + B + C)
+5
+1 0 1
+1
+AB
+′
+C
+—
+6
+1 1 0
+0
+—
+(A
+′
+ + B
+′
+ + C)
+7
+1 1 1
+1
+ABC
+—
+Step SOP	
+F = A
+′
+B
+′
+C + A
+′
+BC + AB
+′
+C + ABC = Σm(1, 3, 5, 7)
+Step POS	
+F = (A + B + C)(A + B
+′
+ + C)(A
+′
+ + B + C)(A
+′
+ + B
+′
+ + C) = ΠM(0, 2, 4, 6)
+Step Min	
+Every row with C = 1 has F = 1, so F simplifies to just C.
+Answer:  
+SOP = Σm(1,3,5,7); POS = ΠM(0,2,4,6); minimal F = C
+NOTE:  
+Σ and Π of the same function are complementary: every row number appears in exactly one of the two lists. Row number = the input bits read as a binary number (A=1, B=0, C=1 → 101 → 5 → m
+5
+).
+Karnaugh maps (K-maps)
+DEFINITION — Karnaugh Map
+A grid form of the truth table in which neighbouring cells differ in exactly one variable (Gray-code order). Grouping adjacent 1s in rectangles of size 1, 2, 4, 8… makes the changing variables cancel, giving a minimal SOP expression.
+Gray-code order:
+ rows/columns go 00 → 01 → 11 → 10 (not binary 00, 01, 10, 11). Every step flips only one bit, so neighbours really are "one variable apart".
+Group size
+Variables cancelled (4-var map)
+Term has
+1 cell
+0
+4 variables
+2 cells (pair)
+1
+3 variables
+4 cells (quad)
+2
+2 variables
+8 cells (octet)
+3
+1 variable
+16 cells
+4
+constant 1
+K-map rules (memorise)
+Groups must be rectangles of size 2
+k
+ (1, 2, 4, 8, 16). No diagonal groups, no groups of 3 or 6.
+Make each group as LARGE as possible, and use as FEW groups as possible.
+Groups may overlap. Every 1 must be covered at least once.
+The map wraps around like a donut (torus): left edge 
+↔
+ right edge, top 
+↔
+ bottom, and the four corners are all neighbours.
+Don't-cares (X) may be treated as 1 if that makes a group bigger, otherwise as 0.
+Reading a group: keep only the variables that DO NOT change inside the group (1 → X, 0 → X
+′
+).
+WORKED EXAMPLE — Minimise F(A,B,C,D) = Σm(0, 2, 5, 7, 8, 10, 13, 15)
+Fill the map (rows AB, columns CD, both in Gray order 00, 01, 11, 10):
+AB \ CD
+00
+01
+11
+10
+00
+1 (m0)
+0
+0
+1 (m2)
+01
+0
+1 (m5)
+1 (m7)
+0
+11
+0
+1 (m13)
+1 (m15)
+0
+10
+1 (m8)
+0
+0
+1 (m10)
+Step 1	
+Four corners m0, m2, m8, m10 form one quad (wrap-around). In it B = 0 and D = 0 always → 
+B
+′
+D
+′
+.
+Step 2	
+Centre square m5, m7, m13, m15 is a quad. In it B = 1 and D = 1 always → 
+BD
+.
+Answer:  
+F = B
+′
+D
+′
+ + BD (this is B XNOR D)
+WORKED EXAMPLE — Minimise F(A,B,C,D) = Σm(0, 1, 2, 5, 8, 9, 10)
+AB \ CD
+00
+01
+11
+10
+00
+1
+1
+0
+1
+01
+0
+1
+0
+0
+11
+0
+0
+0
+0
+10
+1
+1
+0
+1
+Step 1	
+Quad m0, m1, m8, m9 (top and bottom rows wrap; columns 00, 01) → B = 0, C = 0 → 
+B
+′
+C
+′
+Step 2	
+Quad of corners m0, m2, m8, m10 → 
+B
+′
+D
+′
+Step 3	
+m5 is left. Pair it with m1 (0001 and 0101 differ only in B) → A = 0, C = 0, D = 1 → 
+A
+′
+C
+′
+D
+Answer:  
+F = B
+′
+C
+′
+ + B
+′
+D
+′
+ + A
+′
+C
+′
+D
+WORKED EXAMPLE — Don't-cares: F = Σm(1, 3, 7, 11, 15) + d(0, 2, 5)
+Step 1	
+m3, m7, m11, m15 = the whole column CD = 11 → 
+CD
+Step 2	
+m1 is left. Treat d0 and d2 as 1 → quad m0, m1, m2, m3 (top row) → 
+A
+′
+B
+′
+Step 3	
+d5 is not needed, so treat it as 0.
+Answer:  
+F = CD + A
+′
+B
+′
+ (CD + A
+′
+D is also a correct minimal answer)
+COMMON MISTAKE:  
+Common K-map slips — reading the columns as binary (00, 01, 10, 11) instead of Gray code; grouping diagonally; forgetting the wrap-around and the four corners; writing a POS maxterm with the SOP rule (POS is inverted: 0 → X, 1 → X
+′
+).
+Universal gates: NAND and NOR
+DEFINITION — Universal Gate
+A gate from which every other Boolean function (AND, OR, NOT, and therefore any circuit) can be built using only copies of that gate. NAND and NOR are universal (also called "functionally complete").
+Build
+Using only NAND
+Using only NOR
+NOT A
+NAND(A, A)
+NOR(A, A)
+A AND B
+NAND( NAND(A,B), NAND(A,B) ) — 2 gates
+NOR( NOR(A,A), NOR(B,B) ) — 3 gates
+A OR B
+NAND( NAND(A,A), NAND(B,B) ) — 3 gates
+NOR( NOR(A,B), NOR(A,B) ) — 2 gates
+Why the OR build works (De Morgan):
+ NAND(A
+′
+, B
+′
+) = (A
+′
+·B
+′
+)
+′
+ = A + B.
+Bubble pushing:
+ an AND gate with a bubble on its output (NAND) is the same as an OR gate with bubbles on both inputs. Sliding a bubble through a gate swaps AND 
+↔
+ OR — this is De Morgan drawn as a picture.
+WORKED EXAMPLE — XOR from 4 NAND gates
+Step 1	
+N1 = NAND(A, B) = (AB)
+′
+Step 2	
+N2 = NAND(A, N1) and N3 = NAND(B, N1)
+Step 3	
+Y = NAND(N2, N3) = A
+′
+B + AB
+′
+ = A 
+⊕
+ B
+Answer:  
+XOR needs 4 two-input NAND gates.
+Why chip factories prefer NAND:
+ in CMOS a NAND gate needs only 4 transistors (2 NMOS + 2 PMOS); an AND gate needs 6 (NAND + inverter). Multiplied by billions of gates, those 2 transistors are a lot of silicon. Logic-synthesis tools (Synopsys Design Compiler, Cadence Genus) do this minimisation automatically before fabrication.
+WORKED EXAMPLE — De Morgan in practice — simplify (A·B + C)
+′
+Step 1	
+Break the outer bar over the OR: (AB)
+′
+ · C
+′
+Step 2	
+Break the remaining bar: (A
+′
+ + B
+′
+) · C
+′
+Answer:  
+(A
+′
+ + B
+′
+)·C
+′
+ — always scan for every remaining bar after each step.
+L3 · Combinational Building Blocks
+DEFINITION — Combinational Circuit
+A circuit whose output depends only on its present inputs; it has no memory and no clock (e.g. adders, multiplexers, decoders). Output = f(inputs now).
+Multiplexer (MUX) — data selector
+DEFINITION — Multiplexer (MUX)
+A combinational circuit that selects one of 2
+n
+ data inputs and passes it to a single output, using n select lines. "Many inputs → one output."
+Y = S′·A + S·B   (2:1 MUX)
+where:
+S
+	= 
+select line (S = 0 → Y = A; S = 1 → Y = B)
+A, B
+	= 
+the two data inputs
+Y
+	= 
+output
+Y = S
+1
+′S
+0
+′·I
+0
+ + S
+1
+′S
+0
+·I
+1
+ + S
+1
+S
+0
+′·I
+2
+ + S
+1
+S
+0
+·I
+3
+   (4:1 MUX)
+where:
+S
+1
+S
+0
+	= 
+2-bit select code (00 picks I
+0
+, 01 picks I
+1
+, 10 picks I
+2
+, 11 picks I
+3
+)
+I
+0
+…I
+3
+	= 
+data inputs
+Gates for a 2:1 MUX: 2 AND + 1 OR + 1 NOT. Exactly one AND is "open" at a time.
+Select lines:
+ a 2
+n
+:1 MUX needs n select lines (8:1 → 3 selects, not 8).
+Cascading:
+ a 4:1 MUX = three 2:1 MUXes in a tree; 8:1 = two 4:1 + one 2:1.
+MUX as any function:
+ connect the input variables to the select lines and tie each data input to the 0/1 the truth table wants. A 2
+n
+:1 MUX implements any n-variable function. This is how FPGA look-up tables (LUTs) work.
+WORKED EXAMPLE — Implement F(A,B,C) = Σm(1, 3, 5, 6) using a 4:1 MUX
+Step 1	
+Use A, B as selects (S
+1
+ = A, S
+0
+ = B). Each data input is then a function of C only.
+Step 2	
+AB = 00 → rows 0,1: F = 0,1 → F = C, so I
+0
+ = C
+Step 3	
+AB = 01 → rows 2,3: F = 0,1 → I
+1
+ = C
+Step 4	
+AB = 10 → rows 4,5: F = 0,1 → I
+2
+ = C
+Step 5	
+AB = 11 → rows 6,7: F = 1,0 → I
+3
+ = C
+′
+Answer:  
+I
+0
+ = C, I
+1
+ = C, I
+2
+ = C, I
+3
+ = C
+′
+ with selects A, B.
+Demultiplexer and decoder
+DEFINITION — Demultiplexer (DEMUX)
+A circuit that routes one data input to one of 2
+n
+ outputs chosen by n select lines; all other outputs stay 0. "One input → many outputs" (a MUX run backwards).
+DEFINITION — Decoder
+An n-to-2
+n
+ circuit that turns an n-bit input code into exactly one active output line (one-hot output). Each output is one minterm of the input. A decoder is a DEMUX whose data input is tied to 1 (enable).
+A
+1
+ A
+0
+D
+3
+ D
+2
+ D
+1
+ D
+0
+ (2-to-4 decoder)
+0 0
+0 0 0 1
+0 1
+0 0 1 0
+1 0
+0 1 0 0
+1 1
+1 0 0 0
+A 3-to-8 decoder uses 8 AND gates (one per minterm) + 3 inverters. An n-to-2
+n
+ decoder needs 2
+n
+ AND gates — cost grows exponentially.
+Uses:
+ memory/register addressing (the write port of a register file uses a 5-to-32 decoder), instruction decoding. Any function = decoder + one OR gate on the required minterms.
+Feature
+MUX
+DEMUX
+Decoder
+Inputs
+2
+n
+ data + n select
+1 data + n select
+n code bits (+ enable)
+Outputs
+1
+2
+n
+2
+n
+ (one-hot)
+Job
+selects one input
+routes to one output
+activates one line per code
+One-liner
+many → one
+one → many
+code → one-hot
+Adders
+DEFINITION — Half Adder
+A circuit that adds two single bits A and B and produces a Sum and a Carry. It has no carry input, so it cannot be chained for multi-bit addition.
+DEFINITION — Full Adder
+A circuit that adds three bits — A, B and a carry-in (C
+in
+) — and produces Sum and carry-out (C
+out
+). Full adders chain together to add multi-bit numbers.
+Half adder:  Sum = A ⊕ B,   Carry = A · B
+where:
+A, B
+	= 
+the two input bits
+Full adder:  Sum = A ⊕ B ⊕ C
+in
+,   C
+out
+ = AB + C
+in
+(A ⊕ B)
+where:
+C
+in
+	= 
+carry coming in from the previous (lower) bit
+C
+out
+	= 
+carry going out to the next (higher) bit
+A
+B
+C
+in
+Sum
+C
+out
+0
+0
+0
+0
+0
+0
+0
+1
+1
+0
+0
+1
+0
+1
+0
+0
+1
+1
+0
+1
+1
+0
+0
+1
+0
+1
+0
+1
+0
+1
+1
+1
+0
+0
+1
+1
+1
+1
+1
+1
+Full adder = 2 half adders + 1 OR:
+ HA1 adds A + B; HA2 adds that partial sum + C
+in
+; OR the two carries to get C
+out
+.
+Ripple-carry adder:
+ chain n full adders; each C
+out
+ feeds the next C
+in
+ (bit 0 gets C
+in
+ = 0). 4-bit adder = 4 FAs, 32-bit = 32 FAs.
+DEFINITION — Ripple-Carry Adder
+An n-bit adder made by connecting n full adders in a chain, where the carry-out of each stage is the carry-in of the next. It is simple but slow, because the carry must ripple through every stage.
+DEFINITION — Carry Propagation Delay
+The time taken for a carry to travel from the lowest bit to the highest bit of an adder. In a ripple adder it grows linearly with the width (about n stage delays).
+t
+ripple
+ ≈ n × t
+FA
+where:
+n
+	= 
+number of bits (number of full adders in the chain)
+t
+FA
+	= 
+carry delay through one full adder
+t
+ripple
+	= 
+worst-case delay of the whole adder
+WORKED EXAMPLE — Delay of a 32-bit ripple adder with 2 ns per full-adder carry
+Step 1	
+t = n × t
+FA
+ = 32 × 2 ns = 64 ns
+Step 2	
+Max addition rate = 1 ÷ 64 ns ≈ 15.6 MHz — far too slow for a GHz CPU.
+Answer:  
+64 ns. Real CPUs use carry-lookahead adders, which compute all carries in parallel (more gates/area, much less delay — the area-vs-speed trade-off).
+COMMON MISTAKE:  
+MUX = many→one; DEMUX = one→many. A decoder ACTIVATES a line from a code; it does not pass data. "Select one of 8 sensor readings" is an 8:1 MUX job. A half adder cannot chain (no C
+in
+).
+L4 · Number Systems & Two's Complement
+Positional notation
+Every digit's value = digit × base
+position
+. Positions count from 0 at the right. Decimal uses powers of 10, binary powers of 2, octal powers of 8, hex powers of 16.
+N = d
+n−1
+·b
+n−1
+ + … + d
+1
+·b
+1
+ + d
+0
+·b
+0
+where:
+b
+	= 
+base (radix): 2 binary, 8 octal, 10 decimal, 16 hexadecimal
+d
+i
+	= 
+the digit at position i (0 = rightmost)
+n
+	= 
+number of digits
+Power
+Value
+Power
+Value
+Power
+Value
+2
+0
+1
+2
+5
+32
+2
+10
+1,024 (1 K)
+2
+1
+2
+2
+6
+64
+2
+16
+65,536
+2
+2
+4
+2
+7
+128
+2
+20
+1,048,576 (1 M)
+2
+3
+8
+2
+8
+256
+2
+30
+≈ 1.07 billion (1 G)
+2
+4
+16
+2
+9
+512
+2
+32
+≈ 4.29 billion
+Dec
+Bin
+Hex
+Dec
+Bin
+Hex
+0
+0000
+0
+8
+1000
+8
+1
+0001
+1
+9
+1001
+9
+2
+0010
+2
+10
+1010
+A
+3
+0011
+3
+11
+1011
+B
+4
+0100
+4
+12
+1100
+C
+5
+0101
+5
+13
+1101
+D
+6
+0110
+6
+14
+1110
+E
+7
+0111
+7
+15
+1111
+F
+DEFINITION — Hexadecimal
+The base-16 number system using digits 0–9 and A–F (A = 10 … F = 15). One hex digit stands for exactly 4 bits (a nibble), so two hex digits = one byte. It is a short, human-readable way to write binary (addresses, colours like #FF8800, machine code).
+All the conversions (step by step)
+1. Binary → Decimal: add the place values of the 1s
+WORKED EXAMPLE — 101101
+2
+ → decimal
+Step 1	
+Write weights under each bit: 32 16 8 4 2 1
+Step 2	
+Bits 1 0 1 1 0 1 → take 32 + 8 + 4 + 1
+Answer:  
+101101
+2
+ = 45
+10
+2. Decimal → Binary: divide by 2 repeatedly, read remainders bottom-up
+WORKED EXAMPLE — 42 → binary
+Division
+Quotient
+Remainder
+42 ÷ 2
+21
+0
+21 ÷ 2
+10
+1
+10 ÷ 2
+5
+0
+5 ÷ 2
+2
+1
+2 ÷ 2
+1
+0
+1 ÷ 2
+0
+1
+Step Read	
+Remainders from the BOTTOM up: 1 0 1 0 1 0
+Answer:  
+42
+10
+ = 101010
+2
+. (Check: 32 + 8 + 2 = 42.) Shortcut: subtract the biggest power of 2 that fits: 42 − 32 = 10, 10 − 8 = 2, 2 − 2 = 0 → bits at 32, 8, 2.
+3. Binary 
+↔
+ Hex: group into nibbles of 4 (from the right)
+WORKED EXAMPLE — 10110101
+2
+ → hex, and 0x3F7 → binary
+Step 1	
+1011 0101 → B 5 → 0xB5
+Step 2	
+Pad on the LEFT if the bit count is not a multiple of 4: 110101 → 0011 0101 → 0x35
+Step 3	
+Reverse: each hex digit → 4 bits: 3 → 0011, F → 1111, 7 → 0111
+Answer:  
+10110101
+2
+ = 0xB5;  0x3F7 = 0011 1111 0111
+2
+4. Hex → Decimal: multiply by powers of 16
+WORKED EXAMPLE — 0x2A and 0x1F4 → decimal
+Step 1	
+0x2A = 2 × 16 + 10 × 1 = 32 + 10 = 42
+Step 2	
+0x1F4 = 1 × 256 + 15 × 16 + 4 × 1 = 256 + 240 + 4 = 500
+Answer:  
+0x2A = 42, 0x1F4 = 500. (Check 0x2A via binary: 0010 1010 = 32 + 8 + 2 = 42.)
+5. Decimal → Hex: divide by 16 repeatedly, read remainders bottom-up
+WORKED EXAMPLE — 500 → hex and 255 → hex
+Step 1	
+500 ÷ 16 = 31 remainder 4
+Step 2	
+31 ÷ 16 = 1 remainder 15 (F)
+Step 3	
+1 ÷ 16 = 0 remainder 1 → read up: 1 F 4
+Step 4	
+255 ÷ 16 = 15 r 15 → 15 ÷ 16 = 0 r 15 → FF
+Answer:  
+500 = 0x1F4, 255 = 0xFF. (Alternative: convert to binary first, then group in 4s.)
+6. Octal (base 8): groups of 3 bits
+WORKED EXAMPLE — 10110101
+2
+ → octal, and 0o57 → decimal
+Step 1	
+Group from the right in 3s: 010 110 101 → 2 6 5 → 265
+8
+Step 2	
+57
+8
+ = 5 × 8 + 7 = 47
+10
+Answer:  
+10110101
+2
+ = 265
+8
+;  57
+8
+ = 47
+10
+7. Hex addition (carry when a column reaches 16)
+WORKED EXAMPLE — 0x3A + 0x2C
+Step 1	
+Right column: A + C = 10 + 12 = 22 = 16 + 6 → write 6, carry 1
+Step 2	
+Left column: 3 + 2 + 1 = 6 → write 6
+Answer:  
+0x3A + 0x2C = 0x66 (check: 58 + 44 = 102 = 6 × 16 + 6 
+✓
+)
+8. Decimal fraction → binary (multiply by 2, read integer parts top-down)
+WORKED EXAMPLE — 0.625 → binary
+Step 1	
+0.625 × 2 = 1.25 → 1
+Step 2	
+0.25 × 2 = 0.5 → 0
+Step 3	
+0.5 × 2 = 1.0 → 1 (stop at 0)
+Answer:  
+0.625 = 0.101
+2
+ (= 1/2 + 1/8). So 5.625 = 101.101
+2
+TIP:  
+n bits can represent 2
+n
+ different values: 8 bits → 256 values (0–255 unsigned); 16 bits → 65,536; 32 bits → about 4.3 billion. Bits needed for N things = 
+⌈
+log
+2
+ N
+⌉
+.
+Signed numbers: three attempts
+DEFINITION — Sign-Magnitude
+A signed representation where the leftmost bit is the sign (0 = +, 1 = −) and the remaining bits are the magnitude. Easy to read but has two zeros (+0 and −0) and needs special logic for addition.
+DEFINITION — One's Complement
+A signed representation where −x is formed by inverting every bit of +x. It still has two zeros (00000000 and 11111111) and needs an "end-around carry" when adding.
+DEFINITION — Two's Complement
+The standard signed-integer representation in all modern CPUs: −x = (invert all bits of x) + 1. The MSB has a negative weight (−2
+n−1
+). It has exactly one zero, and ordinary binary addition works for both positive and negative numbers, so one adder does both addition and subtraction.
+Value (8-bit)
+Sign-magnitude
+One's complement
+Two's complement
++18
+0001 0010
+0001 0010
+0001 0010
+−18
+1001 0010
+1110 1101
+1110 1110
+zeros
++0 and −0
++0 and −0
+one zero only
+Value = −b
+n−1
+·2
+n−1
+ + b
+n−2
+·2
+n−2
+ + … + b
+1
+·2 + b
+0
+where:
+b
+n−1
+	= 
+the MSB (sign bit) — it carries NEGATIVE weight
+n
+	= 
+number of bits
+Range (n-bit two's complement) = −2
+n−1
+  to  +2
+n−1
+ − 1
+where:
+n = 4
+	= 
+−8 to +7
+n = 8
+	= 
+−128 to +127
+n = 16
+	= 
+−32,768 to +32,767
+n = 32
+	= 
+about −2.1 billion to +2.1 billion
+Unsigned range (n bits) = 0  to  2
+n
+ − 1
+WORKED EXAMPLE — Encode −45 in 8-bit two's complement
+Step 1	
++45 = 32 + 8 + 4 + 1 = 0010 1101
+Step 2	
+Invert all bits: 1101 0010
+Step 3	
+Add 1: 1101 0011
+Answer:  
+−45 = 1101 0011
+2
+ = 0xD3. Check: −128 + 64 + 16 + 2 + 1 = −45 
+✓
+WORKED EXAMPLE — What is 0xB7 as an 8-bit unsigned and signed number?
+Step 1	
+0xB7 = 1011 0111
+Step 2	
+Unsigned: 128 + 32 + 16 + 4 + 2 + 1 = 183
+Step 3	
+Signed: MSB = 1, so negative: −128 + 32 + 16 + 4 + 2 + 1 = −73 (or 183 − 256 = −73)
+Answer:  
+Unsigned 183, signed −73. Quick check: invert+1 → 0100 1001 = 73, so value = −73.
+TIP:  
+Shortcuts: 0xFF (all 1s) = −1 signed; 1000 0000 = −128 (the most negative value — NOT "−0"). Signed value = unsigned value − 2
+n
+ whenever the MSB is 1. The MSB alone tells you the sign.
+Sign extension
+DEFINITION — Sign Extension
+Widening a two's-complement number to more bits by copying its sign bit into all the new upper positions, which keeps the value the same.
+4-bit → 8-bit: +5 = 0101 → 
+0000
+ 0101; −5 = 1011 → 
+1111
+ 1011 (still −5).
+Padding −5 with zeros would give 0000 1011 = +11 — wrong!
+MIPS: 
+lb
+ (load byte) sign-extends, 
+lbu
+ (load byte unsigned) zero-pads. The 16-bit immediate in I-type instructions is sign-extended: 0xFFFB = −5, not 65531.
+Binary addition and subtraction
+Rules: 0+0 = 0; 0+1 = 1; 1+1 = 10 (write 0, carry 1); 1+1+1 = 11 (write 1, carry 1).
+Subtraction is done as addition of the negative: A − B = A + (B
+′
+ + 1). The carry out of the top bit is discarded for signed results. One adder + XOR gates on B does both.
+WORKED EXAMPLE — 5 − 3 in 4-bit two's complement
+Step 1	
++3 = 0011 → invert 1100 → +1 → 1101 = −3
+Step 2	
+0101 + 1101 = 1 0010
+Step 3	
+Discard the 5th-bit carry → 0010
+Answer:  
+0010 = +2 
+✓
+ (we never subtracted — we negated and added)
+Overflow
+DEFINITION — Overflow
+The condition in which the correct result of an arithmetic operation lies outside the range that the given number of bits can represent, so the stored result is wrong (it wraps around). It is silent — no error unless software checks the flag.
+V (signed overflow) = C
+in
+(MSB) ⊕ C
+out
+(MSB)
+where:
+C
+in
+(MSB)
+	= 
+carry going INTO the sign-bit column
+C
+out
+(MSB)
+	= 
+carry coming OUT of the sign-bit column
+V
+	= 
+overflow flag (1 = signed overflow happened)
+Sign rule:
+ (+) + (+) giving (−) → overflow. (−) + (−) giving (+) → overflow. Adding numbers of opposite signs can NEVER overflow.
+Unsigned overflow
+ = carry out of the MSB (x86 Carry Flag CF). 
+Signed overflow
+ = C
+in
+ 
+⊕
+ C
+out
+ at the MSB (Overflow Flag OF). The ALU computes both; your instruction decides which matters.
+WORKED EXAMPLE — Check overflow for 4-bit signed additions
+Sum
+Binary
+Result
+Overflow?
+Reason
++5 + (+4)
+0101 + 0100
+1001 = −7
+YES
+(+)+(+) = (−); +9 > +7
+−6 + (−5)
+1010 + 1011
+(1)0101 = +5
+YES
+(−)+(−) = (+); −11 < −8
++5 + (−3)
+0101 + 1101
+(1)0010 = +2
+NO
+opposite signs
++3 + (+2)
+0011 + 0010
+0101 = +5
+NO
+fits in range
++6 + (−4)
+0110 + 1100
+(1)0010 = +2
+NO
+opposite signs; carry-out ignored
+Answer:  
+Overflow only when both inputs have the same sign and the result's sign is different.
+NOTE:  
+Famous overflow failures — Ariane 5 rocket (1996, 64-bit float → 16-bit int, ~$370 M lost); Boeing 787 counter overflow after 248 days of power; YouTube's "Gangnam Style" passing the 32-bit signed limit of ~2.1 billion views (2014); Pac-Man level 256 "kill screen" (8-bit counter).
+COMMON MISTAKE:  
+Two's complement negate = invert AND add 1 (invert only is one's complement). Range is asymmetric: 8-bit is −128…+127 (not −127). Carry-out ≠ signed overflow.
+ Unit 2 · Sequential Circuits & Memory (L5–L8)
+L5 · Latches, Flip-Flops & Timing
+Combinational vs sequential
+Combinational
+Sequential
+Output = f(present inputs)
+Output = f(present inputs, past state)
+No memory
+Has memory (remembers history)
+Same inputs → always same output
+Same inputs can give different outputs
+No clock
+A clock decides WHEN state updates
+Adders, MUXes, decoders
+Registers, counters, FSMs
+DEFINITION — Sequential Circuit
+A circuit whose output depends on the present inputs AND on its stored state (past history). Memory comes from a feedback loop: the output is fed back to the input.
+DEFINITION — Bistable Element
+Two inverters connected in a loop. It has two stable states (Q = 0 or Q = 1) and holds one bit as long as power is on — but it has no input to change the value. It is the simplest 1-bit memory.
+Latches
+DEFINITION — Latch
+A level-sensitive 1-bit storage element. While its enable (or clock level) is active it is transparent (output follows input); when the enable is inactive it holds the last value.
+DEFINITION — SR Latch
+A latch made of two cross-coupled NOR (or NAND) gates with inputs Set and Reset. S = 1 makes Q = 1, R = 1 makes Q = 0, S = R = 0 holds the value, and S = R = 1 is forbidden.
+S
+R
+Q (next)
+Action
+0
+0
+Q (no change)
+Hold — the memory
+0
+1
+0
+Reset
+1
+0
+1
+Set
+1
+1
+invalid (Q = Q
+′
+ = 0)
+Forbidden
+Why S = R = 1 is forbidden:
+ both NOR outputs become 0, so Q = Q
+′
+ = 0, breaking the rule that Q
+′
+ is the opposite of Q. If S and R then drop to 0 together, the latch "races" and ends in an unpredictable state.
+NAND SR latch:
+ inputs are active-LOW (S
+′
+, R
+′
+). 0 means act. Its forbidden state is S
+′
+ = R
+′
+ = 0.
+DEFINITION — D Latch
+A latch with one data input D and an enable EN. When EN = 1 it is transparent (Q = D); when EN = 0 it holds. D drives S and D
+′
+ drives R, so S and R are always opposite and the forbidden state can never happen.
+Flip-flops and the clock
+DEFINITION — Clock
+A periodic square-wave signal that synchronises every flip-flop in a chip; all state changes happen on the same clock edge, keeping the whole system consistent.
+DEFINITION — Flip-Flop
+An edge-triggered 1-bit storage element. It samples its input only at the clock edge (e.g. rising edge 0 → 1) and holds that value for the whole clock cycle.
+DEFINITION — Master–Slave D Flip-Flop
+Two D latches in series enabled on opposite clock phases. The master is transparent while CLK is low/high and the slave on the other phase, so they are never transparent together; data advances exactly one step per clock edge.
+Feature
+Latch
+Flip-flop
+Triggered by
+clock LEVEL (high or low)
+clock EDGE (rising/falling)
+Transparent?
+yes, while enabled
+no — samples one instant
+Gate count
+fewer (cheaper)
+more (≈ 2 latches)
+Data races
+possible (risky)
+blocked (safe)
+Used in
+simple buffering
+registers, PC, pipeline registers
+Symbol
+no triangle
+small triangle (>) at clock pin
+WORKED EXAMPLE — Lab 05 — trace a D latch and a D flip-flop (rising edge) on the same inputs
+Clock is high in intervals 1–2, 5–6, 9–10 (rising edges at t = 1, 5, 9). D changes as shown.
+Time
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+CLK
+0
+1↑
+1
+0
+0
+1↑
+1
+0
+0
+1↑
+1
+D
+0
+1
+0
+0
+1
+1
+0
+0
+1
+0
+1
+Q (D latch, EN = CLK)
+0
+1
+0
+0
+0
+1
+0
+0
+0
+0
+1
+Q (D flip-flop)
+0
+1
+1
+1
+1
+1
+1
+1
+1
+0
+0
+Step Latch	
+While CLK = 1 the latch copies D at every moment (so it follows the wiggles at t = 2, 6, 10). While CLK = 0 it holds the last value.
+Step FF	
+The flip-flop looks at D only at each rising edge (t = 1: D = 1; t = 5: D = 1; t = 9: D = 0) and holds that value for the whole cycle.
+Answer:  
+The latch output "leaks" every change during the high phase; the flip-flop changes at most once per cycle. That is why registers and pipelines use flip-flops.
+Timing: setup, hold, metastability
+DEFINITION — Setup Time (t
+setup
+)
+The minimum time the data input must be stable BEFORE the active clock edge for the flip-flop to capture it correctly.
+DEFINITION — Hold Time (t
+hold
+)
+The minimum time the data input must remain stable AFTER the active clock edge.
+DEFINITION — Clock-to-Q Delay (t
+cq
+)
+The time after the clock edge until the new value appears at the flip-flop output Q.
+DEFINITION — Metastability
+An unstable condition in which a flip-flop's output stays between 0 and 1 for an unpredictable time after a setup or hold violation, before randomly settling to 0 or 1. It cannot be eliminated for asynchronous inputs; it is made extremely unlikely with synchronizer chains (2–3 flip-flops in series) and is measured by MTBF (mean time between failures).
+DEFINITION — Critical Path
+The slowest (longest-delay) logic path between two flip-flops. It decides the minimum clock period and so the maximum clock frequency.
+T
+clk
+ ≥ t
+cq
+ + t
+logic,max
+ + t
+setup
+f
+max
+ = 1 ÷ T
+clk,min
+where:
+T
+clk
+	= 
+clock period (time of one cycle)
+t
+cq
+	= 
+clock-to-Q delay of the launching flip-flop
+t
+logic,max
+	= 
+delay of the slowest combinational path (critical path)
+t
+setup
+	= 
+setup time of the capturing flip-flop
+f
+max
+	= 
+maximum safe clock frequency
+Hold check:  t
+cq
+ + t
+logic,min
+ ≥ t
+hold
+where:
+t
+logic,min
+	= 
+delay of the FASTEST path (data must not race through too soon)
+WORKED EXAMPLE — A path has 0.28 ns logic delay; setup time is 0.05 ns (ignore t
+cq
+). Fastest safe clock?
+Step 1	
+T
+min
+ = 0.28 + 0.05 = 0.33 ns
+Step 2	
+f
+max
+ = 1 ÷ 0.33 ns = 1 ÷ (0.33 × 10
+−9
+) ≈ 3.03 × 10
+9
+ Hz
+Answer:  
+f
+max
+ ≈ 3.03 GHz
+WORKED EXAMPLE — t
+cq
+ = 50 ps, critical path = 600 ps, setup = 40 ps, shortest path = 20 ps, hold = 30 ps
+Step 1	
+T
+min
+ = 50 + 600 + 40 = 690 ps → f
+max
+ = 1 ÷ 690 ps ≈ 1.45 GHz
+Step 2	
+Hold check: t
+cq
+ + t
+logic,min
+ = 50 + 20 = 70 ps ≥ 30 ps → OK, no hold violation
+Answer:  
+f
+max
+ ≈ 1.45 GHz; hold is satisfied. (Unit tip: 1 ÷ 1 ns = 1 GHz, 1 ÷ 1 ps = 1 THz.)
+TIP:  
+"3.5 GHz" means the clock period is 1 ÷ 3.5 × 10
+9
+ ≈ 0.29 ns — all logic between two flip-flops must finish inside that window. Overclocking shrinks the margin until setup violations corrupt data. Static Timing Analysis tools (e.g. Synopsys PrimeTime) check every path before a chip is built.
+COMMON MISTAKE:  
+Latch = level-triggered, flip-flop = edge-triggered. Hold violations (data changes too soon AFTER the edge) are as fatal as setup violations. Metastability is not a bug you can "fix" — you only reduce its probability.
+L6 · Registers, Counters & Shift Registers
+The four flip-flop types
+Type
+Inputs
+What it does
+Characteristic equation
+Typical use
+SR
+S, R
+set, reset, hold; S = R = 1 illegal
+Q⁺ = S + R
+′
+Q
+latches, simple control
+D
+D
+copies D at the edge
+Q⁺ = D
+registers, pipeline & state registers
+JK
+J, K
+set, reset, hold, and TOGGLE when J = K = 1
+Q⁺ = JQ
+′
+ + K
+′
+Q
+general sequential design
+T
+T
+toggles when T = 1, holds when T = 0
+Q⁺ = T 
+⊕
+ Q = TQ
+′
+ + T
+′
+Q
+counters, frequency dividers
+DEFINITION — Characteristic Equation
+The Boolean equation that gives the next state Q⁺ (also written Q(n+1)) of a flip-flop in terms of its inputs and present state Q.
+DEFINITION — Excitation Table
+The "reverse look-up" table of a flip-flop: for each required change Q → Q⁺ it lists the inputs needed. It is used when designing counters and FSMs.
+Q → Q⁺
+S R
+J K
+D
+T
+0 → 0
+0 X
+0 X
+0
+0
+0 → 1
+1 0
+1 X
+1
+1
+1 → 0
+0 1
+X 1
+0
+1
+1 → 1
+X 0
+X 0
+1
+0
+Make a T flip-flop:
+ tie J and K together (JK → T), or feed D = T 
+⊕
+ Q into a D flip-flop.
+Preset/Clear:
+ extra pins that force Q = 1 or 0. Asynchronous reset acts immediately (no clock) — used for power-on reset. Synchronous reset acts at the next clock edge — used for mod-N wrap and FSM restart. Without a reset, flip-flops power up in random states.
+Real chips and FPGAs use D flip-flops almost exclusively; JK and T are design conveniences.
+Registers
+DEFINITION — Register
+A group of n flip-flops sharing one clock that stores an n-bit word; all bits update together (atomically) on the same clock edge. CPU registers, the PC, the instruction register and pipeline registers are all registers.
+DEFINITION — Load Enable
+A control input that decides whether a register loads new data (LOAD = 1) or keeps its present value (LOAD = 0). It is built with a 2:1 MUX in front of each D input that feeds back the flip-flop's own output when LOAD = 0.
+Shift registers
+DEFINITION — Shift Register
+A chain of flip-flops in which each output feeds the next input, so every clock edge moves (shifts) all bits one position. Used for serial
+↔
+parallel conversion, delays, and multiply/divide by 2.
+Type
+Data in
+Data out
+Use
+SISO
+serial
+serial
+delay line (N clocks)
+SIPO
+serial
+parallel
+serial → parallel (UART/SPI receiver)
+PISO
+parallel
+serial
+parallel → serial (transmitter)
+PIPO
+parallel
+parallel
+ordinary register with load
+Shift LEFT by 1 = multiply by 2; shift RIGHT by 1 = divide by 2 (free arithmetic, no adder).
+LFSR:
+ a shift register with XOR feedback generates pseudo-random sequences (testing, crypto).
+WORKED EXAMPLE — Serially load 1011 (first bit = 1) into a 4-bit SIPO register that shifts right (new bit enters Q
+3
+)
+Clock
+Input bit
+Q
+3
+ Q
+2
+ Q
+1
+ Q
+0
+start
+—
+0 0 0 0
+1
+1
+1 0 0 0
+2
+0
+0 1 0 0
+3
+1
+1 0 1 0
+4
+1
+1 1 0 1
+Answer:  
+After 4 clocks the parallel output is 1101 (the first bit sent is now in Q
+0
+). A 4-bit word needs 4 clocks to enter serially.
+Counters
+DEFINITION — Counter
+A register whose value advances (usually by 1) on every clock pulse. An n-bit binary counter counts 0 to 2
+n
+ − 1 and then wraps to 0. The Program Counter, timers and frequency dividers are counters.
+DEFINITION — Ripple (Asynchronous) Counter
+A counter in which only the first flip-flop receives the clock and each later flip-flop is clocked by the output of the previous one. Simple, but the change ripples through the stages, causing temporary wrong counts (glitches).
+DEFINITION — Synchronous Counter
+A counter in which all flip-flops share the same clock and combinational logic decides which flip-flops toggle. All bits change together, so there is no ripple delay and no glitches.
+The counting rule:
+ a bit flips exactly when ALL lower bits are 1. With T flip-flops: T
+0
+ = 1, T
+1
+ = Q
+0
+, T
+2
+ = Q
+1
+Q
+0
+, T
+3
+ = Q
+2
+Q
+1
+Q
+0
+ — that is the complete synchronous up-counter.
+Ripple counter:  t
+settle
+ = n × t
+pd
+f
+max
+ = 1 ÷ (n × t
+pd
+)
+where:
+n
+	= 
+number of flip-flops (bits)
+t
+pd
+	= 
+propagation delay of one flip-flop
+Flip-flops needed for a mod-N counter (or an N-state FSM) = ⌈log
+2
+ N⌉
+where:
+N
+	= 
+number of states/counts
+Frequency divider: f
+out
+ = f
+in
+ ÷ 2
+n
+  (n toggling FFs)
+or  f
+out
+ = f
+in
+ ÷ N  (mod-N counter)
+WORKED EXAMPLE — Ripple counter speed limit with t
+pd
+ = 10 ns
+Step 1	
+4-bit: t
+settle
+ = 4 × 10 = 40 ns → f
+max
+ = 1 ÷ 40 ns = 25 MHz
+Step 2	
+16-bit: 16 × 10 = 160 ns → f
+max
+ = 6.25 MHz
+Answer:  
+25 MHz and 6.25 MHz — while a modern CPU runs at ~3 GHz. During the ripple from 7 (0111) to 8 (1000) the pins briefly show 6, 4, 0 before settling at 8.
+WORKED EXAMPLE — Counter sizing questions
+Step 1	
+Mod-12 counter: 
+⌈
+log
+2
+ 12
+⌉
+ = 4 flip-flops (2
+3
+ = 8 is too few, 2
+4
+ = 16 ≥ 12).
+Step 2	
+Mod-6 counter from a 3-bit counter: detect 6 (110), i.e. Q
+2
+·Q
+1
+ = 1, and reset to 000 → counts 0–5.
+Step 3	
+Divide 1 MHz to 1 kHz: ratio = 1000 → a mod-1000 counter → 
+⌈
+log
+2
+ 1000
+⌉
+ = 10 flip-flops (2
+10
+ = 1024).
+Step 4	
+Watch crystal 32,768 Hz = 2
+15
+ Hz → 15 toggling flip-flops give exactly 1 Hz.
+Answer:  
+4 FFs; reset on Q
+2
+Q
+1
+; 10 FFs; 15 FFs.
+Ripple (asynchronous)
+Synchronous
+Clocking
+each FF clocks the next
+all FFs share one clock
+Speed
+slow — delay grows with n
+fast — all update together
+Glitches
+yes (temporary wrong counts)
+no (clean output)
+Complexity
+simple, fewer gates
+needs next-state logic
+Use
+toy / low-speed dividers
+everything performance-critical
+COMMON MISTAKE:  
+A register without load enable overwrites itself every clock. N states need 
+⌈
+log
+2
+ N
+⌉
+ flip-flops (binary encoding). Never use a ripple counter where its output feeds fast logic.
+L7 · Register Files & Finite State Machines
+Register file
+DEFINITION — Register File
+A bank of registers inside the CPU with address-based access, usually with two read ports and one write port (MIPS/RISC-V: 32 registers × 32 bits). It supplies two operands and accepts one result in every clock cycle.
+Write port:
+ write address → n-to-2
+n
+ decoder (5-to-32 in MIPS) → exactly one register's enable goes high → if WE (write-enable) = 1, that register captures the write data at the clock edge. The decoder picks WHERE; WE decides WHETHER.
+Read ports:
+ each read address drives a 32:1 MUX (32 bits wide) that selects one register's output. Two MUXes = two independent reads at the same time.
+Reads are combinational
+ (no clock — data appears after gate delay, so the ALU gets operands at once). 
+Writes are synchronous
+ (happen at the clock edge — no half-written values). So in one cycle you read old values, compute, and write the result at the edge.
+In MIPS 
+$zero
+ (RISC-V 
+x0
+) is hard-wired to 0: reads give 0, writes are ignored.
+WORKED EXAMPLE — Design numbers for an 8 × 16 register file (8 registers, 16 bits each)
+Step 1	
+Address bits = log
+2
+ 8 = 3 bits for each read and write address.
+Step 2	
+Write port: one 3-to-8 decoder (8 AND gates) ANDed with WE gives 8 register enables.
+Step 3	
+Storage: 8 × 16 = 128 D flip-flops.
+Step 4	
+Read ports: two 8:1 MUXes, each 16 bits wide.
+Answer:  
+3-bit addresses, 3-to-8 decoder, 128 FFs, 2 × (16-bit 8:1 MUX)
+Finite State Machines (FSMs)
+DEFINITION — Finite State Machine (FSM)
+A sequential circuit that is always in exactly one of a finite number of states and moves between states according to its present state and inputs, producing outputs. It is built from a state register (flip-flops), next-state logic and output logic.
+DEFINITION — Moore Machine
+An FSM whose outputs depend only on the present state. Output is written inside the state circle; it changes only when the state changes (glitch-free, but appears one cycle later).
+DEFINITION — Mealy Machine
+An FSM whose outputs depend on the present state AND the present input. Output is written on the transition arrow (input/output); it reacts in the same cycle and often needs fewer states, but can glitch if the input glitches.
+Moore
+Mealy
+Output depends on
+state only
+state + input
+Where output is drawn
+inside the circle (S1/1)
+on the arrow (1/0)
+Timing
+one cycle after input
+same cycle as input
+States needed
+usually more (often +1)
+usually fewer
+Glitches
+glitch-free
+can glitch with input
+FSM design recipe (6 steps):
+ (1) understand the problem and list states; (2) draw the state diagram; (3) write the state table; (4) encode states in binary (
+⌈
+log
+2
+ N
+⌉
+ flip-flops); (5) K-map each next-state bit and output; (6) build with flip-flops + gates. Always include a reset state.
+WORKED EXAMPLE — Moore "11" detector — full design (overlapping)
+States: S0 = no 1 seen, S1 = one 1 seen, S2 = "11" seen (output Z = 1). Encoding: S0 = 00, S1 = 01, S2 = 10 (Q
+1
+Q
+0
+).
+Present state
+Q
+1
+Q
+0
+Next (x = 0)
+Next (x = 1)
+Z
+S0
+00
+S0 (00)
+S1 (01)
+0
+S1
+01
+S0 (00)
+S2 (10)
+0
+S2
+10
+S0 (00)
+S2 (10)
+1
+unused
+11
+X
+X
+X
+Step 1	
+Q
+1
+⁺ = 1 only when x = 1 and state is S1 or S2 → Q
+1
+⁺ = x·(Q
+1
+ + Q
+0
+)
+Step 2	
+Q
+0
+⁺ = 1 only when x = 1 and state is S0 → Q
+0
+⁺ = x·Q
+1
+′
+·Q
+0
+′
+Step 3	
+Output (Moore, from state only): Z = Q
+1
+Answer:  
+Two D flip-flops with D
+1
+ = x(Q
+1
+ + Q
+0
+), D
+0
+ = xQ
+1
+′
+Q
+0
+′
+ and Z = Q
+1
+.
+WORKED EXAMPLE — "1011" sequence detector (overlapping) — Mealy (4 states) and Moore (5 states)
+Mealy states: S0 = nothing, S1 = "1", S2 = "10", S3 = "101". Output 1 on the arrow that completes 1011.
+Mealy state
+x = 0 (next / out)
+x = 1 (next / out)
+S0
+S0 / 0
+S1 / 0
+S1 "1"
+S2 / 0
+S1 / 0
+S2 "10"
+S0 / 0
+S3 / 0
+S3 "101"
+S2 / 0
+S1 / 
+1
+Moore needs a 5th state S4 = "1011 found" with output 1 inside the circle.
+Moore state (output)
+x = 0
+x = 1
+S0 (0)
+S0
+S1
+S1 "1" (0)
+S2
+S1
+S2 "10" (0)
+S0
+S3
+S3 "101" (0)
+S2
+S4
+S4 "1011" (1)
+S2
+S1
+Step Why	
+After 1011, the last "1" can begin a new match, so on x = 1 go to S1 (not S0); on x = 0 the tail "10" matches, so go to S2. Never reset to S0 on a match in an overlapping detector.
+Step Trace	
+Mealy on input 101011: S0→S1→S2→S3→S2→S3→S1; outputs 0 0 0 0 0 1 — a pulse on the 6th bit.
+Answer:  
+Mealy = 4 states (2 FFs), Moore = 5 states (3 FFs). Moore needs one extra state because its output must belong to a state.
+COMMON MISTAKE:  
+Do not mix notations (Moore S1/1 in the circle; Mealy in/out on the arrow). Handle unused state codes (route them to reset) or the FSM can get stuck. On a tri-state read bus, enabling two drivers at once causes bus contention.
+Datapath + control = CPU:
+ the control unit is an FSM (fetch → decode → execute → write-back); the datapath is registers + ALU + MUXes. Together they form a processor.
+L8 · SRAM vs DRAM & the Memory Stack
+DEFINITION — SRAM (Static RAM)
+Memory that stores each bit in a 6-transistor cell (two cross-coupled inverters + two access transistors). It holds data as long as power is on, needs no refresh, is fast (~1 ns) and reading is non-destructive — but it is large and expensive per bit. Used for caches (L1/L2/L3) and register files.
+DEFINITION — DRAM (Dynamic RAM)
+Memory that stores each bit as charge on a tiny capacitor with one access transistor (1T1C cell). It is dense and cheap, but the charge leaks, so every row must be refreshed (typically every 64 ms); reading is destructive and slow (~tens of ns). Used for main memory.
+DEFINITION — Refresh
+The periodic operation of reading and rewriting every DRAM row before its capacitor charge leaks away, so data is not lost.
+Property
+SRAM
+DRAM
+Cell
+6 transistors (6T)
+1 transistor + 1 capacitor (1T1C)
+Stores bit as
+state of a latch (feedback)
+charge on a capacitor
+Refresh
+not needed
+needed (every ~64 ms)
+Read
+non-destructive
+destructive (row written back)
+Speed
+fast (~1 ns)
+slow (~50–100 ns from CPU)
+Density / cost per bit
+low density, expensive
+high density, cheap
+Volatile?
+yes
+yes
+Used for
+caches, register files
+main memory (8–64 GB)
+Why SRAM is faster (3 reasons):
+ (1) the cell actively drives the bit line (latch), while DRAM's tiny capacitor gives only a weak nudge that sense amplifiers must slowly amplify; (2) no row-activate/precharge steps and no refresh interruptions; (3) SRAM sits on the CPU chip close to the core, DRAM is off-chip behind a memory controller.
+Inside a DRAM chip (row buffer)
+Cells form a grid. A read = 
+ACTIVATE
+ (open a row; delay t
+RCD
+) → 
+READ
+ column (delay CL / t
+CAS
+) → 
+PRECHARGE
+ (close the row; delay t
+RP
+).
+After ACTIVATE, the whole row (e.g. 8,192 bits) sits in the sense amplifiers (the 
+row buffer
+). Another column in the same row is cheap (row-buffer hit); a different row is expensive (row-buffer miss).
+Refresh interval per row = Refresh period ÷ Number of rows
+where:
+Refresh period
+	= 
+time within which every row must be refreshed (typically 64 ms)
+WORKED EXAMPLE — 8,192 rows must all be refreshed every 64 ms. How often is one row refreshed?
+Step 1	
+64 ms ÷ 8192 = 64 × 10
+−3
+ ÷ 8192 s
+Step 2	
+= 7.8125 × 10
+−6
+ s
+Answer:  
+One row every ≈ 7.8 µs (the memory controller issues a refresh command about every 7.8 µs).
+The memory hierarchy ("fast, big, cheap — pick two")
+DEFINITION — Memory Hierarchy
+The arrangement of storage in levels — registers, L1, L2, L3 caches, main memory, SSD/disk — where each level going down is larger, cheaper per byte and slower. Because of locality, a small fast level catches most accesses, so the system feels as fast as the top and as big as the bottom.
+Level
+Technology
+Typical size
+Access time (≈ cycles at 4 GHz)
+Registers
+flip-flops
+~1 KB
+0.25 ns (1)
+L1 cache
+SRAM
+32–64 KB per core
+1 ns (4)
+L2 cache
+SRAM
+0.5–2 MB per core
+3–4 ns (14)
+L3 cache
+SRAM
+16–64 MB shared
+10–12 ns (45)
+Main memory
+DRAM
+8–64 GB
+80–100 ns (350)
+SSD
+flash
+TBs
+50–100 µs
+Hard disk
+magnetic
+TBs
+5–10 ms
+EXAM POINT:  
+Order by latency (fastest first): registers < L1 < L2 < L3 < DRAM < SSD < HDD. Caches are SRAM; main memory is DRAM. The growing CPU–DRAM speed gap is the "memory wall" (L17).
+ Unit 3 · Computer Organisation & ISA (L9–L12)
+L9 · Von Neumann vs Harvard Architectures
+A computer = 
+CPU
+ (compute) + 
+memory
+ (store) + 
+I/O
+ (talk to the world) + 
+buses
+ (connect them). Computer organisation asks: how exactly are these connected, and how many buses?
+DEFINITION — Stored-Program Concept
+The idea (von Neumann, 1945, "First Draft of a Report on the EDVAC") that a program's instructions are stored in memory as numbers, alongside the data. To run a different program you simply load different numbers — no rewiring.
+DEFINITION — Von Neumann Architecture
+A computer organisation in which a single memory holds both instructions and data and a single shared bus connects it to the CPU. Its four classic components are the Control Unit, ALU, Memory and I/O.
+DEFINITION — Von Neumann Bottleneck
+The performance limit caused by instruction fetches and data accesses sharing one bus: they must take turns, so the fast CPU often waits for memory (term by John Backus, 1977).
+DEFINITION — Harvard Architecture
+A computer organisation with separate instruction memory and data memory, each with its own bus, so an instruction fetch and a data access can happen in the same cycle. Named after the Harvard Mark I (1944: instructions on punched tape, data in relays).
+DEFINITION — Modified Harvard Architecture
+The hybrid used by modern CPUs: one unified main memory (DRAM) holds code and data (Von Neumann on the outside), but the L1 cache is split into an instruction cache (L1-I) and a data cache (L1-D) with separate paths (Harvard on the inside).
+Components:
+ Control Unit (fetches and decodes instructions, directs everything — an FSM); ALU (arithmetic and logic); Memory (unified store); I/O (keyboard, screen, disk).
+"Programs ARE data"
+ is von Neumann's superpower: compilers write code as data, JIT compilers generate code at run time, the OS loads programs by copying bytes. It is also the root of security exploits (self-modifying/injected code).
+Why the bottleneck gets worse:
+ CPU speed grew far faster than memory bandwidth; a faster CPU just spends more cycles waiting. Fixes: caches, wider/faster buses, Harvard-style splits.
+Von Neumann
+Harvard
+Memory
+one (unified code + data)
+two (separate I and D)
+Buses
+one shared
+two independent
+Fetch + data access
+sequential (2 cycles)
+simultaneous (1 cycle)
+Throughput
+bottlenecked
+up to 2× memory throughput
+Cost / complexity
+lower
+higher (more wires, pins, area)
+Flexibility
+high (code = data, one address space)
+lower (separate spaces)
+Typical use
+general-purpose CPUs
+DSPs, microcontrollers, real-time systems
+Where Harvard shines:
+ DSPs (filters, FFTs streaming data), real-time systems (predictable cycle counts), microcontrollers — the ATmega328 (Arduino Uno) is true Harvard (flash for code, SRAM for data).
+Classify:
+ ATmega328 → true Harvard; ARM Cortex-M4 → modified Harvard (separate I/D buses over one address space); x86-64 desktop → modified Harvard (unified DRAM + split L1-I/L1-D).
+Bandwidth needed = (bits moved per cycle) × (clock frequency)
+where:
+bits per cycle
+	= 
+instruction bits + data bits that must cross per cycle
+clock frequency
+	= 
+cycles per second (1 GHz = 10
+9
+ cycles/s); divide bits by 8 for bytes
+WORKED EXAMPLE — Peak bandwidth — 1 GHz CPU, fetches one 32-bit instruction + one 32-bit data word per cycle
+Step 1	
+Per cycle: 32 + 32 = 64 bits
+Step 2	
+Per second: 64 × 10
+9
+ = 64 Gbit/s = 8 GB/s
+Step 3	
+Von Neumann: ONE bus must carry all 8 GB/s → it saturates first (bottleneck).
+Step 4	
+Harvard: I-bus 4 GB/s + D-bus 4 GB/s in parallel → no single choke point.
+Answer:  
+8 GB/s total; VN single bus = 8 GB/s, Harvard = 4 GB/s per bus.
+WORKED EXAMPLE — 2 GHz CPU, 64-bit instruction + 64-bit data per cycle
+Step 1	
+128 bits × 2 × 10
+9
+ = 256 Gbit/s = 32 GB/s
+Answer:  
+Von Neumann bus: 32 GB/s; Harvard: 16 GB/s on each of two buses.
+COMMON MISTAKE:  
+Harvard does not remove all memory limits — it only removes fetch-vs-data contention. Modern PCs are MODIFIED Harvard, not pure Harvard. Bus width is a different thing from address-space size.
+L10 · CISC vs RISC: Design Philosophies
+DEFINITION — Instruction Set Architecture (ISA)
+The hardware/software contract: the set of instructions, registers, data types, addressing modes and memory model that a CPU provides to software. Compilers target the ISA; chips implement it — so hardware and software can change independently.
+DEFINITION — CISC (Complex Instruction Set Computer)
+An ISA philosophy with many rich, variable-length instructions, some of which can do multi-step work and access memory directly (e.g. x86, VAX, 68000). It gives dense code but needs a complex (often microcoded) decoder and is harder to pipeline.
+DEFINITION — RISC (Reduced Instruction Set Computer)
+An ISA philosophy with a small set of simple, fixed-length instructions, most executing in one cycle, and a load/store architecture (e.g. MIPS, ARM, RISC-V, SPARC). The hardware is simple and easy to pipeline; the compiler does more work.
+DEFINITION — Load/Store Architecture
+A RISC rule that only load and store instructions access memory; all arithmetic/logic instructions work on registers only.
+DEFINITION — Micro-operations (µops)
+Simple, RISC-like internal operations into which a modern x86 front-end decodes each complex CISC instruction; the back-end then pipelines and reorders µops like a RISC core.
+Feature
+CISC
+RISC
+Number of instructions
+hundreds, complex
+few, simple
+Instruction length
+variable (x86: 1–15 bytes)
+fixed (32 bits)
+Memory operands
+any instruction can touch memory
+only load/store
+Cycles per instruction
+many (varies)
+~1
+Decoder
+complex, often microcode
+simple, hard-wired
+Pipelining
+hard
+easy
+Code size
+small (dense)
+larger (more instructions)
+Complexity lives in
+hardware
+compiler
+Registers
+fewer
+many (32)
+Examples
+x86, VAX, 68000
+MIPS, ARM, RISC-V, SPARC
+WORKED EXAMPLE — Lab 10 — Compute C = A + B; D = C × 2 in both styles
+; CISC style (x86-like): memory operands allowed
+mov  ax, [A]        ; ax = A
+add  ax, [B]        ; ax = A + B   (reads memory directly)
+mov  [C], ax        ; C = ax
+shl  ax, 1          ; ax = C * 2
+mov  [D], ax        ; D = ax       -> 5 instructions
+# RISC style (MIPS-like): load/store only
+lw   $t1, A         # load A
+lw   $t2, B         # load B
+add  $t3, $t1, $t2  # C = A + B
+sw   $t3, C         # store C
+add  $t4, $t3, $t3  # D = C * 2
+sw   $t4, D         # store D       -> 6 instructions
+Answer:  
+CISC: fewer, richer instructions (denser code). RISC: more instructions, but each is simple, one cycle and pipelines smoothly.
+Why RISC pipelines better (3 reasons)
+Fixed length
+ → the CPU always knows where the next instruction starts (no need to decode first).
+Uniform format
+ → every instruction decodes the same way in one stage.
+Load/store only
+ → only two instructions touch memory, so hazards are easier to detect; simple ops rarely stall.
+The modern truth
+x86 is CISC on the outside, RISC inside: the decoder splits instructions into µops that a RISC-like core executes.
+RISC added complexity too (SIMD, vectors, hundreds of instructions); compressed 16-bit encodings (ARM Thumb, RISC-V "C") improve code density — a CISC-like concern.
+Winners are decided by ecosystems, power and compatibility: ARM (RISC) won mobile through low power and licensing; x86 holds desktops/servers through backward compatibility. Apple moved laptops to ARM.
+RISC-V:
+ open, royalty-free ISA from UC Berkeley (2010), modular (base + extensions). Domain-specific ISAs (GPU PTX, TPU matrix instructions) are the newest frontier.
+COMMON MISTAKE:  
+"RISC is always faster" — not inherently; the microarchitecture matters more. "RISC runs fewer instructions" — no, fewer instruction TYPES but often MORE instructions per task. CISC is not obsolete.
+L11 · MIPS32 & RISC-V: Registers and Instruction Formats
+MIPS registers (32 registers, 32 bits each)
+Name
+Number
+Use
+Preserved across call?
+$zero
+0
+always 0 (writes ignored)
+—
+$at
+1
+assembler temporary
+no
+$v0–$v1
+2–3
+function return values (and syscall code in $v0)
+no
+$a0–$a3
+4–7
+function arguments
+no
+$t0–$t7
+8–15
+temporaries (caller-saved)
+no
+$s0–$s7
+16–23
+saved values (callee-saved)
+YES
+$t8–$t9
+24–25
+more temporaries
+no
+$k0–$k1
+26–27
+reserved for OS kernel
+—
+$gp
+28
+global pointer
+yes
+$sp
+29
+stack pointer
+yes
+$fp
+30
+frame pointer
+yes
+$ra
+31
+return address (set by jal)
+yes
+DEFINITION — Caller-saved registers ($t0–$t9)
+Registers that a called function may freely overwrite; if the caller needs their values after the call, the CALLER must save them first. ("t = temporary, don't trust it.")
+DEFINITION — Callee-saved registers ($s0–$s7)
+Registers whose values must survive a function call; a called function that uses them must save them on the stack and restore them before returning. ("s = saved, it survives.")
+DEFINITION — Program Counter (PC)
+A special register (not one of the 32) that holds the address of the current/next instruction. It advances by 4 each instruction (instructions are 4 bytes) or is changed by branches and jumps.
+The three instruction formats (all 32 bits)
+Format
+Fields (bits)
+Used for
+R-type
+opcode(6) · rs(5) · rt(5) · rd(5) · shamt(5) · funct(6)
+register-register ALU: add, sub, and, or, slt, sll, jr
+I-type
+opcode(6) · rs(5) · rt(5) · immediate(16)
+immediates, loads/stores, branches: addi, lw, sw, beq
+J-type
+opcode(6) · address(26)
+jumps: j, jal
+DEFINITION — Instruction Format
+The fixed layout of bit-fields in a machine instruction. MIPS has three 32-bit formats — R (register), I (immediate) and J (jump) — all starting with a 6-bit opcode that tells the CPU how to slice the rest.
+R-type:
+ opcode = 0; 
+funct
+ says the operation; rs, rt = sources; 
+rd = destination
+; shamt = shift amount (0 unless shift). Assembly order is 
+add rd, rs, rt
+ but binary order is rs, rt, rd!
+I-type:
+ rt is the destination for loads/addi, a source for sw/beq. The 16-bit immediate is sign-extended to 32 bits. Load/store use offset(base): address = rs + imm.
+J-type:
+ target = PC+4[31:28] concatenated with (address × 4) → jumps stay inside a 256 MB region.
+Branch target:
+ beq/bne target = (PC + 4) + (imm × 4). Offsets count instructions (words), so shift left 2 to get bytes.
+Instruction
+Format
+opcode (hex)
+funct (hex)
+Instruction
+Format
+opcode (hex)
+funct (hex)
+add
+R
+0
+20
+addi
+I
+08
+—
+addu
+R
+0
+21
+addiu
+I
+09
+—
+sub
+R
+0
+22
+andi
+I
+0C
+—
+and
+R
+0
+24
+ori
+I
+0D
+—
+or
+R
+0
+25
+slti
+I
+0A
+—
+nor
+R
+0
+27
+lui
+I
+0F
+—
+slt
+R
+0
+2A
+lw
+I
+23
+—
+sll
+R
+0
+00
+sw
+I
+2B
+—
+srl
+R
+0
+02
+lb / lbu
+I
+20 / 24
+—
+jr
+R
+0
+08
+beq / bne
+I
+04 / 05
+—
+xor
+R
+0
+26
+j / jal
+J
+02 / 03
+—
+Decoding and encoding (method)
+Decode hex → assembly:
+ (1) write each hex digit as 4 bits; (2) read the first 6 bits = opcode; (3) slice by format (R: 6|5|5|5|5|6, I: 6|5|5|16, J: 6|26); (4) convert fields to register names; (5) write the assembly (R-type: 
+op rd, rs, rt
+).
+Encode assembly → hex:
+ (1) find format and opcode/funct; (2) write register numbers; (3) place bits in field order; (4) regroup into nibbles → hex.
+WORKED EXAMPLE — Decode 0x02324820
+Step 1	
+Binary: 0000 0010 0011 0010 0100 1000 0010 0000
+Step 2	
+Opcode = 000000 → R-type; slice 6|5|5|5|5|6: 000000 | 10001 | 10010 | 01001 | 00000 | 100000
+Step 3	
+rs = 17 = $s1, rt = 18 = $s2, rd = 9 = $t1, shamt = 0, funct = 0x20 = add
+Answer:  
+add $t1, $s1, $s2
+WORKED EXAMPLE — Decode 0x012A4020
+Step 1	
+Binary: 0000 0001 0010 1010 0100 0000 0010 0000
+Step 2	
+000000 | 01001 | 01010 | 01000 | 00000 | 100000
+Step 3	
+rs = 9 = $t1, rt = 10 = $t2, rd = 8 = $t0, funct 0x20 = add
+Answer:  
+add $t0, $t1, $t2
+WORKED EXAMPLE — Hand-assemble addi $t0, $zero, 5 (Lab 11)
+Step 1	
+I-type, opcode(addi) = 0x08 = 001000; rs = $zero = 0 = 00000; rt = $t0 = 8 = 01000; imm = 5
+Step 2	
+001000 | 00000 | 01000 | 0000 0000 0000 0101
+Step 3	
+Regroup: 0010 0000 0000 1000 0000 0000 0000 0101
+Answer:  
+0x20080005
+WORKED EXAMPLE — Hand-assemble lw $t1, 16($sp)
+Step 1	
+I-type, opcode(lw) = 0x23 = 100011; rs = $sp = 29 = 11101; rt = $t1 = 9 = 01001; imm = 16
+Step 2	
+100011 | 11101 | 01001 | 0000 0000 0001 0000
+Step 3	
+Regroup: 1000 1111 1010 1001 0000 0000 0001 0000
+Answer:  
+0x8FA90010 (and lw $t0, 8($sp) = 0x8FA80008)
+WORKED EXAMPLE — Encode sw $t4, 12($sp) and sub $t5, $t6, $t7
+Step 1	
+sw: 101011 | 11101 | 01100 | 0000 0000 0000 1100 → 1010 1111 1010 1100 0000 0000 0000 1100 = 0xAFAC000C
+Step 2	
+sub (R): 000000 | rs=$t6=14=01110 | rt=$t7=15=01111 | rd=$t5=13=01101 | 00000 | 100010
+Step 3	
+0000 0001 1100 1111 0110 1000 0010 0010
+Answer:  
+sw → 0xAFAC000C;  sub → 0x01CF6822
+WORKED EXAMPLE — Branch target — beq $t1, $t3, L at address 40 with imm = 7 (encoding 0x112B0007)
+Step 1	
+Fields: 000100 (beq) | 01001 ($t1) | 01011 ($t3) | imm = 7
+Branch target = (PC + 4) + (imm × 4)
+where:
+PC
+	= 
+address of the branch instruction
+imm
+	= 
+signed 16-bit offset in instructions (words)
+Step 2	
+Target = (40 + 4) + 7 × 4 = 44 + 28 = 72
+Answer:  
+Taken → 72; not taken → 44
+RISC-V in brief
+MIPS32
+RISC-V (RV32)
+Registers
+32 ($0–$31)
+32 (x0–x31)
+Zero register
+$zero
+x0
+Instruction width
+fixed 32-bit
+32-bit (+16-bit with C)
+Formats
+R, I, J
+R, I, S, B, U, J
+ISA model
+one fixed set
+small base + extensions
+Licence
+proprietary
+open, royalty-free
+RISC-V extensions: 
+M
+ = multiply/divide, 
+A
+ = atomic operations, 
+F
+ = single-precision float, 
+D
+ = double-precision float, 
+C
+ = compressed 16-bit instructions, 
+V
+ = vector (SIMD). Example: RV32IMAFD = base integer + M + A + F + D.
+COMMON MISTAKE:  
+Writing to $zero does nothing. PC advances by 4, not 1. Immediates are sign-extended (0xFFFB = −5). In R-format binary the order is rs, rt, rd — not the assembly order.
+L12 · C-to-MIPS Translation: Control Flow, Loops & Functions
+Translation mindset:
+ variables → registers; conditions → compare + branch; structure (if, loops) → labels + jumps; and the key trick — 
+reverse the condition
+: "if (cond) body" becomes "if NOT cond, skip body".
+Instruction
+Meaning
+beq $a, $b, L
+branch to L if $a == $b
+bne $a, $b, L
+branch to L if $a != $b
+slt $d, $a, $b
+$d = 1 if $a < $b else 0 (signed)
+slti $d, $a, imm
+$d = 1 if $a < imm
+j L
+jump to L
+jal L
+$ra = PC + 4, then jump to L (function call)
+jr $ra
+jump to address in $ra (return)
+blt / bgt / ble / bge
+pseudo-instructions (assembler expands to slt + beq/bne)
+if, if-else, and the slt idiom
+# if (a == b) c = a + b;        ($t0=a, $t1=b, $t2=c)
+        bne  $t0, $t1, Skip     # reversed: skip if NOT equal
+        add  $t2, $t0, $t1
+Skip:
+
+# if (a == b) c = 1; else c = 0;
+        bne  $t0, $t1, Else
+        li   $t2, 1             # then-part
+        j    Done               # essential: skip the else-part
+Else:   li   $t2, 0
+Done:
+
+# if (a < b) { body }  -- no 'branch if less than' in base MIPS
+        slt  $t3, $t0, $t1      # t3 = (a < b)
+        beq  $t3, $zero, Skip   # flag 0 means a >= b: skip body
+        # body
+Skip:
+
+# max: if (a > b) c = a; else c = b;   (a > b is the same as b < a)
+        slt  $t3, $t1, $t0      # t3 = (b < a)
+        beq  $t3, $zero, Else
+        move $t2, $t0           # c = a
+        j    Done
+Else:   move $t2, $t1           # c = b
+Done:
+Loops
+# while (i < n) { sum += i; i++; }   ($t0=i, $t1=n, $s0=sum)
+Loop:   slt  $t2, $t0, $t1      # t2 = (i < n)
+        beq  $t2, $zero, End    # exit when i >= n
+        add  $s0, $s0, $t0      # sum += i
+        addi $t0, $t0, 1        # i++
+        j    Loop
+End:
+
+# for (i = 0; i < 10; i++) sum += i;
+        li   $t0, 0             # init (before the label)
+Loop:   slti $t2, $t0, 10       # condition at the top
+        beq  $t2, $zero, End
+        add  $s0, $s0, $t0      # body
+        addi $t0, $t0, 1        # increment before jump back
+        j    Loop
+End:
+Arrays: address = base + index × 4
+# sum of int A[n]:  $a0 = base address of A, $a1 = n, result in $v0
+        li   $v0, 0             # sum = 0
+        li   $t0, 0             # i = 0
+Loop:   slt  $t1, $t0, $a1
+        beq  $t1, $zero, End
+        sll  $t2, $t0, 2        # t2 = i * 4  (word = 4 bytes)
+        add  $t2, $a0, $t2      # t2 = &A[i]
+        lw   $t3, 0($t2)        # t3 = A[i]
+        add  $v0, $v0, $t3      # sum += A[i]
+        addi $t0, $t0, 1
+        j    Loop
+End:
+The calling convention
+DEFINITION — Calling Convention
+The agreed rules for function calls: arguments in $a0–$a3 (extra on the stack), return values in $v0–$v1, return address in $ra (set by jal, used by jr $ra), $s registers preserved by the callee, $t registers preserved by the caller.
+DEFINITION — Stack Frame
+The block of stack memory a function allocates on entry (by decreasing $sp) to save $ra, $s registers and local variables; it is freed before returning. The MIPS stack grows downward (toward lower addresses).
+DEFINITION — Leaf vs Non-leaf Function
+A leaf function calls no other function, so it need not save $ra. A non-leaf (or recursive) function must save $ra on the stack because its own jal overwrites $ra.
+jal Label
+ does two things: (1) $ra ← PC + 4, (2) jump to Label. 
+jr $ra
+ jumps back to the instruction after the call.
+Push:
+ 
+addi $sp, $sp, -8
+ then 
+sw
+ values. 
+Pop:
+ 
+lw
+ values then 
+addi $sp, $sp, 8
+. Every −N must be matched by +N.
+Function template:
+ prologue (make room, save $ra and used $s) → body → calls → result in $v0 → epilogue (restore, free stack, 
+jr $ra
+).
+# Recursive factorial:  int fact(int n){ if(n<=1) return 1; return n*fact(n-1); }
+fact:   addi $sp, $sp, -8       # prologue: room for 2 words
+        sw   $ra, 4($sp)        # save return address
+        sw   $a0, 0($sp)        # save n
+        slti $t0, $a0, 2        # t0 = (n < 2)  i.e. n <= 1
+        beq  $t0, $zero, Recur
+        li   $v0, 1             # base case: return 1
+        j    Exit
+Recur:  addi $a0, $a0, -1       # argument n-1
+        jal  fact               # v0 = fact(n-1)
+        lw   $a0, 0($sp)        # restore original n
+        mul  $v0, $a0, $v0      # v0 = n * fact(n-1)
+Exit:   lw   $ra, 4($sp)        # epilogue
+        addi $sp, $sp, 8
+        jr   $ra
+WORKED EXAMPLE — Stack trace of fact(3)
+Step 1	
+fact(3) pushes frame {n = 3, $ra = main}; calls fact(2)
+Step 2	
+fact(2) pushes {n = 2, $ra = inside fact(3)}; calls fact(1)
+Step 3	
+fact(1) pushes {n = 1, …}; base case → returns 1 and pops its frame
+Step 4	
+Unwind: fact(2) = 2 × 1 = 2; fact(3) = 3 × 2 = 6
+Answer:  
+3 frames on the stack at peak (24 bytes); result $v0 = 6
+COMMON MISTAKE:  
+Forgetting 
+j Done
+ in if-else (falls into else). Forgetting ×4 when indexing words. Using blt/bgt as if they were real instructions (they are pseudo-instructions). Not saving $ra in a non-leaf function. Unbalanced stack. Using an $s register without saving it.
+ Unit 4 · CPU Datapath & Pipelining (L13–L16)
+L13 · Fetch-Decode-Execute & the Single-Cycle MIPS Datapath
+DEFINITION — Instruction Cycle (Fetch–Decode–Execute)
+The sequence every instruction goes through: Fetch (read the instruction at PC from instruction memory, compute PC + 4), Decode (identify the operation and read source registers), Execute (ALU computes result or address), Memory (load/store only), Write-back (write result to a register). Then the PC moves to the next instruction and the cycle repeats.
+DEFINITION — Datapath
+The hardware that holds and processes data — PC, instruction memory, register file, ALU, data memory, sign extender, adders and multiplexers — connected so that instructions can be executed.
+DEFINITION — Control Unit
+The part of the CPU that decodes the opcode (and funct) and generates control signals that set the multiplexers and enable writes in the datapath.
+DEFINITION — Single-Cycle Datapath
+A CPU design in which every instruction completes in exactly one (long) clock cycle; the clock period must fit the slowest instruction (lw), so CPI = 1 but the cycle time is long.
+Step
+What happens
+Hardware used
+1 Fetch
+instruction = IMem[PC]; PC + 4 computed
+PC, instruction memory, adder
+2 Decode
+read opcode/funct; read rs, rt; sign-extend imm
+control unit, register file, sign extender
+3 Execute
+ALU: arithmetic, address (base + offset), or compare (subtract)
+ALU, ALU control, ALUSrc MUX
+4 Memory
+lw reads / sw writes data memory (others skip)
+data memory
+5 Write-back
+write ALU result or loaded data into rd/rt
+MemtoReg MUX, register file
+The building blocks
+PC
+ (register holding the instruction address), 
+instruction memory
+ (read-only here), 
+register file
+ (2 reads + 1 write), 
+ALU
+ (add, sub, and, or, slt; Zero flag for beq), 
+sign extender
+ (16 → 32 bits: copies bit 15 into the upper 16 bits), 
+data memory
+ (lw/sw), and two adders: PC + 4 and branch target PC + 4 + (imm << 2).
+MUXes let one datapath serve every instruction:
+ ALUSrc (register or immediate into ALU), RegDst (rd or rt as destination), MemtoReg (ALU result or memory data to write back), PCSrc (PC + 4 or branch target).
+The control signals
+Signal
+0 means
+1 means
+RegDst
+write register = rt (I-type)
+write register = rd (R-type)
+ALUSrc
+ALU input B = register rt
+ALU input B = sign-extended immediate
+MemtoReg
+write-back data = ALU result
+write-back data = memory data
+RegWrite
+do not write register file
+write register file
+MemRead
+—
+read data memory
+MemWrite
+—
+write data memory
+Branch
+not a branch
+beq: PCSrc = Branch AND Zero
+ALUOp (2 bits)
+00 = add (lw/sw), 01 = subtract (beq), 10 = use funct (R-type)
+Instr
+RegDst
+ALUSrc
+MemtoReg
+RegWrite
+MemRead
+MemWrite
+Branch
+ALUOp
+R-type
+1
+0
+0
+1
+0
+0
+0
+10
+lw
+0
+1
+1
+1
+1
+0
+0
+00
+sw
+X
+1
+X
+0
+0
+1
+0
+00
+beq
+X
+0
+X
+0
+0
+0
+1
+01
+EXAM POINT:  
+X = don't care, used when RegWrite = 0 (nothing is written, so the destination choice does not matter).
+Block
+R-type
+lw
+sw
+beq
+Instruction memory
+✓
+✓
+✓
+✓
+Register read
+✓
+✓
+✓
+✓
+ALU
+✓
+✓
+ (address)
+✓
+ (address)
+✓
+ (compare)
+Data memory
+—
+read
+write
+—
+Register write
+✓
+✓
+—
+—
+Branch logic → PC
+—
+—
+—
+✓
+lw is the only instruction that uses every block
+ → it has the longest path (critical path).
+T
+single
+ = t
+IMem
+ + t
+RegRead
+ + t
+ALU
+ + t
+DMem
+ + t
+RegWrite
+   (the lw path)
+where:
+t
+IMem
+	= 
+instruction memory access time
+t
+RegRead
+, t
+RegWrite
+	= 
+register file read / write time
+t
+ALU
+	= 
+ALU delay
+t
+DMem
+	= 
+data memory access time
+WORKED EXAMPLE — Critical path — IMem 200 ps, RegRead 100 ps, ALU 200 ps, DMem 200 ps, RegWrite 100 ps
+Instr
+Path
+Delay
+R-type
+IMem + Reg + ALU + RegWrite
+200 + 100 + 200 + 100 = 600 ps
+lw
+IMem + Reg + ALU + DMem + RegWrite
+800 ps
+sw
+IMem + Reg + ALU + DMem
+700 ps
+beq
+IMem + Reg + ALU
+500 ps
+Step 1	
+Clock period = slowest = lw = 800 ps → f = 1 ÷ 800 ps = 1.25 GHz
+Step 2	
+An add finishes in 600 ps but still waits the full 800 ps (25% wasted).
+Answer:  
+T = 800 ps (1.25 GHz). This waste is why we pipeline.
+COMMON MISTAKE:  
+Not every instruction uses all 5 steps (add skips MEM, sw skips WB, beq skips MEM and WB). The clock is set by lw (the slowest), not add. Instruction memory and data memory are separate blocks.
+L14 · Introduction to Pipelining: the 5-Stage MIPS Pipeline
+DEFINITION — Pipelining
+An implementation technique in which the execution of an instruction is split into stages and multiple instructions are overlapped, each in a different stage at the same time — like an assembly line. It increases throughput (instructions completed per unit time) without reducing the latency of a single instruction.
+DEFINITION — Throughput
+The number of instructions completed per unit time. Pipelining improves throughput.
+DEFINITION — Latency
+The time taken by one instruction from start to finish. Pipelining does not reduce (and slightly increases) latency.
+DEFINITION — Pipeline Register
+A row of flip-flops between two pipeline stages (IF/ID, ID/EX, EX/MEM, MEM/WB) that holds everything the instruction still needs — data values, register numbers and control bits — so each stage works on a different instruction.
+Laundry analogy:
+ washer, dryer, folder, closet. Doing one load completely before starting the next takes 4 × time per load; overlapping loads lets a new load finish every stage-time once the pipe is full.
+Stage
+Name
+Work
+IF
+Instruction Fetch
+read IMem[PC], PC ← PC + 4
+ID
+Instruction Decode
+decode, read registers, sign-extend, generate control
+EX
+Execute
+ALU operation / address / compare, branch target
+MEM
+Memory access
+lw / sw access data memory; branch decided (basic design)
+WB
+Write Back
+write result into register file
+Cycle →
+1
+2
+3
+4
+5
+6
+7
+8
+9
+lw
+IF
+ID
+EX
+MEM
+WB
+add
+IF
+ID
+EX
+MEM
+WB
+sw
+IF
+ID
+EX
+MEM
+WB
+sub
+IF
+ID
+EX
+MEM
+WB
+beq
+IF
+ID
+EX
+MEM
+WB
+In cycle 5 all five stages are busy with five different instructions (lw in WB, add in MEM, sw in EX, sub in ID, beq in IF).
+Pipelined time = (k + n − 1) × T
+stage
+where:
+k
+	= 
+number of pipeline stages (5 for MIPS)
+n
+	= 
+number of instructions
+T
+stage
+	= 
+clock period of the pipeline = slowest stage delay + pipeline-register overhead
+Non-pipelined time = n × T
+single
+Speedup = Non-pipelined time ÷ Pipelined time
+where:
+T
+single
+	= 
+time for one instruction without pipelining (sum of all stage delays)
+Ideal speedup (n very large, equal stages) → k
+where:
+k
+	= 
+number of stages (5-stage → at most 5× faster)
+WORKED EXAMPLE — Same delays as L13 (200, 100, 200, 200, 100 ps). 1000 instructions. Speedup?
+Step 1	
+Single-cycle: T = 800 ps → time = 1000 × 800 = 800,000 ps = 800 ns
+Step 2	
+Pipelined clock = slowest stage = 200 ps (register file stages are padded to 200)
+Step 3	
+Pipelined time = (5 + 1000 − 1) × 200 = 1004 × 200 = 200,800 ps ≈ 200.8 ns
+Step 4	
+Speedup = 800,000 ÷ 200,800 ≈ 3.98
+Answer:  
+≈ 4× (not 5×, because the stages are unequal: the clock must fit the slowest stage, 200 ps, while the average useful work per stage is 160 ps).
+WORKED EXAMPLE — 4-stage pipeline with stage delays 60, 50, 90, 80 ns and 10 ns register delay; 100 instructions
+Step 1	
+T
+stage
+ = max(60, 50, 90, 80) + 10 = 100 ns
+Step 2	
+Pipelined = (4 + 100 − 1) × 100 = 10,300 ns
+Step 3	
+Non-pipelined = 100 × (60 + 50 + 90 + 80) = 100 × 280 = 28,000 ns
+Step 4	
+Speedup = 28,000 ÷ 10,300 ≈ 2.72
+Answer:  
+Speedup ≈ 2.72; throughput ≈ 1 instruction per 100 ns once full.
+What the pipeline registers carry (from the lecture)
+Register
+Width
+Contents
+IF/ID
+64 bits
+instruction (32) + PC + 4 (32) — no control yet
+ID/EX
+147 bits
+9 control bits (WB 2 + M 3 + EX 4), PC + 4, rs value, rt value, sign-extended imm, rt number, rd number
+EX/MEM
+107 bits
+WB + M control (5), branch target, Zero, ALU result, rt value (store data), destination register number
+MEM/WB
+71 bits
+WB control (2), memory data, ALU result, destination register number
+Control travels with the instruction:
+ decoded once in ID, then each group is dropped after the stage that uses it: 9 bits → 5 bits → 2 bits.
+Each stage reads only the register on its left and writes only the register on its right.
+ Two paths go backwards: the branch decision (MEM → PC) and the write-back result (WB → register file).
+Why carry the destination register number?
+ By the time lw reaches WB, the IF stage has fetched 4 newer instructions — the original instruction bits are gone, so the number must travel along.
+Register file in one cycle:
+ WB writes in the first half of the cycle, ID reads in the second half.
+COMMON MISTAKE:  
+Pipelining improves throughput, not single-instruction latency. The pipeline clock is set by the slowest stage. A 5-stage pipeline is at most 5× faster, and only with balanced stages and no hazards.
+L15 · Pipeline Hazards: Data Hazards & Forwarding
+DEFINITION — Hazard
+A situation that prevents the next instruction in the pipeline from executing in its designated clock cycle, because doing so would give a wrong result.
+DEFINITION — Structural Hazard
+Two instructions need the same hardware resource in the same cycle (e.g. one memory for both fetch and data). MIPS avoids it with separate instruction and data memories (caches) and a register file with 2 read + 1 write ports.
+DEFINITION — Data Hazard
+An instruction needs a value that an earlier instruction in the pipeline has not yet produced/written (a RAW dependency).
+DEFINITION — Control Hazard
+The pipeline fetches instructions before knowing the outcome/target of a branch, so it may fetch the wrong instructions.
+Dependency
+Meaning
+Example
+Can it hurt our in-order 5-stage MIPS?
+RAW (Read After Write) — true dependency
+reader needs the writer's result
+add $t0,…  then  sub …,$t0,…
+YES
+WAR (Write After Read) — anti-dependency
+later write must not happen before earlier read
+sub …,$t0,…  then  add $t0,…
+no (reads in ID, writes in WB, in order)
+WAW (Write After Write) — output dependency
+writes must land in order
+add $t0  then  sub $t0
+no (writes in program order)
+Why it happens:
+ registers are READ in stage 2 (ID) and WRITTEN in stage 5 (WB) — three cycles apart.
+Fix 1 — Stall (insert bubbles)
+DEFINITION — Stall (Bubble)
+A deliberate pipeline delay: the dependent instruction is held in its stage while a "bubble" (an instruction with all control bits 0, like nop = sll $zero,$zero,0) moves down the pipe. Done by freezing the PC and IF/ID and zeroing the control bits into ID/EX.
+Distance (writer → reader)
+Reader's ID vs writer's WB
+Stalls WITHOUT forwarding
+WITH forwarding
+1 apart (next instruction)
+2 cycles too early
+2
+0 (1 if writer is lw)
+2 apart
+1 cycle too early
+1
+0
+3 apart
+same cycle (write 1st half, read 2nd half)
+0
+0
+Fix 2 — Forwarding (bypassing)
+DEFINITION — Forwarding (Bypassing)
+Sending a result directly from a later pipeline register (EX/MEM or MEM/WB) to the ALU inputs of a following instruction, instead of waiting for it to be written to the register file. It is done by MUXes in front of the ALU controlled by a forwarding unit.
+The answer exists at the END of EX (in EX/MEM), two cycles before it is written back. We were "waiting for paperwork, not the answer".
+Hardware:
+ two 3-input MUXes (ForwardA for the rs operand, ForwardB for rt) + a forwarding unit that compares register numbers. ID/EX grows by 5 bits to carry the rs number.
+Mux select
+Source
+Meaning
+00
+ID/EX (register file value)
+no hazard
+10
+EX/MEM.ALUResult
+producer is 1 instruction ahead
+01
+MEM/WB (ALU result or loaded data)
+producer is 2 instructions ahead
+EX hazard: if
+(EX/MEM.RegWrite = 1 and EX/MEM.Rd ≠ 0 and EX/MEM.Rd = ID/EX.Rs) → ForwardA = 10
+where:
+EX/MEM.Rd
+	= 
+destination register of the instruction one ahead (rd for R-type, rt for lw/addi)
+ID/EX.Rs
+	= 
+source register of the instruction now entering EX (same test with Rt → ForwardB = 10)
+MEM hazard: if
+(MEM/WB.RegWrite = 1 and MEM/WB.Rd ≠ 0 and NOT(EX hazard) and MEM/WB.Rd = ID/EX.Rs) → ForwardA = 01
+where:
+NOT(EX hazard)
+	= 
+if both match, the newer value (EX/MEM) must win
+Why RegWrite = 1 is checked:
+ sw and beq have junk destination fields — they write nothing, so must not be forwarded.
+Why Rd ≠ 0:
+ writes to $zero are discarded; forwarding them would give a wrong non-zero value.
+Why EX/MEM wins:
+ in add $t1,$t1,$t2 / add $t1,$t1,$t3 / add $t1,$t1,$t4 the third add must use the newest $t1 (from EX/MEM), not the older one.
+The load-use hazard
+DEFINITION — Load-Use Hazard
+A data hazard where an instruction uses the register loaded by the immediately preceding lw. The loaded value is available only at the END of MEM, but the user needs it at the START of its EX in the same cycle, so forwarding alone cannot fix it — exactly one stall is required, then forwarding from MEM/WB.
+DEFINITION — Hazard Detection Unit
+Hardware in the ID stage that detects a load-use hazard and stalls the pipeline for one cycle: it sets PCWrite = 0, IF/IDWrite = 0, and sends zero control bits (a bubble) into ID/EX.
+stall = ID/EX.MemRead and (ID/EX.Rt = IF/ID.Rs or ID/EX.Rt = IF/ID.Rt)
+where:
+ID/EX.MemRead
+	= 
+1 if the instruction in EX is a load
+ID/EX.Rt
+	= 
+the register that load is loading
+IF/ID.Rs, IF/ID.Rt
+	= 
+source registers of the instruction now in ID
+WORKED EXAMPLE — Count cycles: lw $t0,0($t1) · add $t2,$t0,$t3 · sub $t4,$t2,$t5
+Step 1	
+Without hazards, 3 instructions take 5 + 3 − 1 = 7 cycles.
+Step 2	
+(a) No forwarding: lw → add is 1 apart → 2 stalls; add → sub is 1 apart → 2 stalls → 7 + 4 = 11 cycles
+Step 3	
+(b) Forwarding + hazard detection: lw → add is load-use → 1 stall; add → sub forwarded from EX/MEM → 0 → 7 + 1 = 8 cycles
+Answer:  
+(a) 11 cycles, (b) 8 cycles
+WORKED EXAMPLE — Set the forwarding MUXes: add $t1,$t2,$t3 · sub $t4,$t1,$t5 · or $t6,$t1,$t4
+Step 1	
+sub in EX: EX/MEM holds add (Rd = $t1). sub.rs = $t1 → match → ForwardA = 10; sub.rt = $t5 → no match → ForwardB = 00
+Step 2	
+or in EX: EX/MEM holds sub (Rd = $t4); MEM/WB holds add (Rd = $t1)
+Step 3	
+or.rs = $t1 → matches MEM/WB (add) → ForwardA = 01; or.rt = $t4 → matches EX/MEM (sub) → ForwardB = 10
+Answer:  
+sub: A = 10, B = 00;  or: A = 01, B = 10
+WORKED EXAMPLE — Hazard hunt (with forwarding): lw $t0,0($t1) · add $t2,$t0,$t3 · sub $t4,$t2,$t5 · or $t6,$t7,$t8 · and $t9,$t6,$t2
+Step 1	
+lw → add ($t0): load-use, 1 apart → 1 stall, then MEM/WB → ForwardA = 01
+Step 2	
+add → sub ($t2): 1 apart → EX/MEM → ForwardA = 10
+Step 3	
+or → and ($t6): 1 apart → EX/MEM → ForwardA = 10
+Step 4	
+add → and ($t2): 3 apart → register file (write first half, read second half) — no forwarding needed (the stall shifts everyone together, so the distance stays 3)
+Answer:  
+Total = (5 + 5 − 1) + 1 stall = 10 cycles
+Fix 3 — Compiler scheduling
+Reorder independent instructions into the slot after a load so the stall disappears.
+# Before (1 stall):            # After (0 stalls):
+lw   $t0, 0($s1)               lw   $t0, 0($s1)
+add  $t1, $t0, $s2   # uses t0 sub  $t3, $s4, $s5   # independent, moved up
+sub  $t3, $s4, $s5             add  $t1, $t0, $s2   # t0 now forwarded from MEM/WB
+It is legal because sub neither reads nor writes $t0 or $t1 — the results are unchanged; only the timing changes.
+CPI = 1 + (fraction of instructions that stall) × (stall cycles each)
+where:
+CPI
+	= 
+average cycles per instruction (ideal pipeline = 1)
+WORKED EXAMPLE — 30% of instructions use the result of the previous instruction; no forwarding (2 stalls each)
+Step 1	
+CPI = 1 + 0.30 × 2 = 1.6
+Step 2	
+Effective speedup of a 5-stage pipeline = 5 ÷ 1.6 ≈ 3.1 (instead of 5)
+Answer:  
+CPI = 1.6; over a third of the pipeline's benefit is lost — forwarding recovers it.
+NOTE:  
+MIPS = "Microprocessor without Interlocked Pipeline Stages" (Stanford, 1981, John Hennessy). Early MIPS had a "load delay slot": the instruction after a load must not use the loaded register — the compiler had to fill it (or insert nop). Later MIPS chips added hardware interlocks.
+COMMON MISTAKE:  
+Forwarding does NOT fix load-use (1 stall always). Forwarding MUXes are in EX; load-hazard DETECTION is in ID. Without forwarding: 1 apart → 2 stalls, 2 apart → 1, 3 apart → 0.
+L16 · Control Hazards, Branch Prediction, CPI/IPC & Amdahl's Law
+DEFINITION — Branch Penalty
+The number of clock cycles lost when the pipeline fetched wrong instructions after a branch and must flush them. In the basic MIPS pipeline the branch is decided in MEM, so a taken branch costs 3 cycles.
+DEFINITION — Flush
+Discarding (turning into bubbles) the wrong-path instructions already in the pipeline after a misprediction. It is safe because they have not reached MEM/WB, so they changed no register or memory.
+Fixes for control hazards
+Fix 1 — Stall until known:
+ every branch pays 3 cycles. With 20% branches: CPI = 1 + 0.20 × 3 = 1.6.
+Fix 2 — Predict not taken + flush:
+ keep fetching PC + 4; pay only if taken. With 60% taken: CPI = 1 + 0.20 × 0.60 × 3 = 1.36.
+Fix 3 — Decide earlier:
+ move the comparator and target adder into ID → penalty drops to 1 cycle (needs forwarding into ID and new stalls).
+Fix 4 — Branch delay slot (MIPS):
+ the instruction right after a branch ALWAYS executes; the compiler fills it with useful work (or a nop).
+DEFINITION — Branch Prediction
+Guessing the outcome (and target) of a branch before it is resolved so the pipeline can keep fetching. A correct guess costs nothing; a wrong guess (misprediction) causes a flush.
+DEFINITION — Static Prediction
+A fixed rule that never changes while the program runs: always not-taken, always taken, or BTFN (backward taken, forward not taken — good for loops).
+DEFINITION — Dynamic Prediction
+Prediction that learns from each branch's history at run time using hardware tables (1-bit, 2-bit counters, global history, TAGE, perceptron).
+DEFINITION — 2-bit Saturating Counter
+A per-branch predictor with four states (00 strong not-taken, 01 weak not-taken, 10 weak taken, 11 strong taken). Taken moves the count up, not-taken moves it down, saturating at 00 and 11; the left bit is the prediction. Two wrong guesses in a row are needed to change the prediction.
+DEFINITION — Branch Target Buffer (BTB)
+A small cache, indexed by the branch's PC, that stores the predicted target address of recently taken branches so the IF stage can jump to the target immediately.
+WORKED EXAMPLE — 1-bit vs 2-bit predictor on T T T N T T T N (1-bit starts at 1 = taken; 2-bit at 11)
+#
+Outcome
+1-bit state → predicts
+hit?
+2-bit state → predicts
+hit?
+1
+T
+1 → T
+✓
+11 → T
+✓
+2
+T
+1 → T
+✓
+11 → T
+✓
+3
+T
+1 → T
+✓
+11 → T
+✓
+4
+N
+1 → T
+miss
+11 → T
+miss (→10)
+5
+T
+0 → N
+miss
+10 → T
+✓
+ (→11)
+6
+T
+1 → T
+✓
+11 → T
+✓
+7
+T
+1 → T
+✓
+11 → T
+✓
+8
+N
+1 → T
+miss
+11 → T
+miss
+Answer:  
+1-bit: 5/8 correct (misses the exit AND the re-entry). 2-bit: 6/8 (misses only the exits). A loop exit costs the 2-bit counter one miss, not two.
+WORKED EXAMPLE — 2-bit counter starting at 01; outcomes T T N T T T N
+Step 1	
+01 predicts N, actual T → miss → 10
+Step 2	
+10 predicts T, T → hit → 11;  11 predicts T, N → miss → 10
+Step 3	
+10 → T, T hit → 11; 11 → T, T hit; 11 → T, T hit; 11 → T, N → miss → 10
+Answer:  
+3 misses (outcomes 1, 3 and 7); 4 hits
+WORKED EXAMPLE — BTB index — 256-entry BTB, branch at PC = 0x0040003C
+Step 1	
+Instructions are 4-byte aligned, so drop the low 2 bits: 0x0040003C >> 2 = 0x0010000F
+Step 2	
+Index = low log
+2
+ 256 = 8 bits = 0x0F = 15
+Step 3	
+Tag = remaining upper bits = 0x0010000F >> 8 = 0x1000
+Answer:  
+Index 15, tag 0x1000 (PC bits [9:2] give the index)
+The sorted-array mystery:
+ 
+if (data[i] >= 128)
+ on random data is a coin flip (~50% mispredicted → many flushes, 11.5 s). Sorting makes the pattern N…N T…T, which a 2-bit counter predicts ~99.99% correctly (1.9 s) — same work, 6× faster. (With -O2 the compiler removes the branch with a conditional select.)
+Measuring performance
+DEFINITION — CPI (Cycles Per Instruction)
+The average number of clock cycles per instruction for a program. IPC (Instructions Per Cycle) = 1 ÷ CPI. Lower CPI / higher IPC is better.
+DEFINITION — CPU Time
+The actual time a program takes on the CPU = instruction count × CPI × clock period. It is the only honest performance measure.
+CPU time = Instruction count × CPI × Clock period = (IC × CPI) ÷ Clock rate
+where:
+IC
+	= 
+number of instructions executed (set by algorithm, compiler, ISA)
+CPI
+	= 
+average cycles per instruction (set by pipeline, stalls, mispredictions)
+Clock period
+	= 
+1 ÷ clock rate (2 GHz → 0.5 ns), set by slowest stage + technology
+CPI = Base CPI + (branch fraction × misprediction rate × penalty) + (other stall cycles per instruction)
+where:
+penalty
+	= 
+cycles lost per misprediction (3 if decided in MEM, 1 if in ID)
+MIPS rating = IC ÷ (CPU time × 10
+6
+) = Clock rate ÷ (CPI × 10
+6
+)
+where:
+MIPS
+	= 
+millions of instructions per second — misleading: adding nops raises it while the program gets slower
+WORKED EXAMPLE — CPU time — 10
+9
+ instructions, CPI 1.36, 2 GHz
+Step 1	
+Clock period = 1 ÷ 2 GHz = 0.5 ns
+Step 2	
+CPU time = 10
+9
+ × 1.36 × 0.5 ns = 0.68 s
+Answer:  
+0.68 s (IPC = 1 ÷ 1.36 ≈ 0.74)
+WORKED EXAMPLE — Which is faster? Same program of 10
+9
+ instructions. A: 2 GHz, CPI 2.0. B: 1.5 GHz, CPI 1.2
+Step 1	
+Time
+A
+ = 10
+9
+ × 2.0 ÷ (2 × 10
+9
+) = 1.0 s
+Step 2	
+Time
+B
+ = 10
+9
+ × 1.2 ÷ (1.5 × 10
+9
+) = 0.8 s
+Answer:  
+B is faster by 1.0 ÷ 0.8 = 1.25× — even with a slower clock. Only the product matters.
+WORKED EXAMPLE — Branch CPI — 25% branches, 40% taken, predict-not-taken
+Step 1	
+Decided in MEM (penalty 3): CPI = 1 + 0.25 × 0.40 × 3 = 1.30
+Step 2	
+Decided in ID (penalty 1): CPI = 1 + 0.25 × 0.40 × 1 = 1.10
+Answer:  
+1.30 vs 1.10 → moving the decision to ID gives 1.30 ÷ 1.10 ≈ 1.18× speedup
+Amdahl's Law
+DEFINITION — Amdahl's Law
+The overall speedup from improving part of a system is limited by the fraction of time that part is used: Speedup = 1 ÷ ((1 − p) + p ÷ s). Even with infinite improvement the speedup cannot exceed 1 ÷ (1 − p). "Make the common case fast." (Gene Amdahl, IBM, 1967)
+Speedup
+overall
+ = 1 ÷ [ (1 − p) + p ÷ s ]
+where:
+p
+	= 
+fraction of the ORIGINAL execution TIME that the improvement affects (0 to 1)
+s
+	= 
+speedup of that part (e.g. 10× faster, or number of cores)
+1 − p
+	= 
+the untouched (serial) part — still there at full size
+Maximum speedup (s → ∞) = 1 ÷ (1 − p)
+WORKED EXAMPLE — Amdahl numericals
+Step 1	
+30% of time improved 10×: 1 ÷ (0.70 + 0.30 ÷ 10) = 1 ÷ 0.73 ≈ 1.37×
+Step 2	
+80% parallel on 16 cores: 1 ÷ (0.20 + 0.80 ÷ 16) = 1 ÷ (0.20 + 0.05) = 4×; maximum = 1 ÷ 0.20 = 5×
+Step 3	
+90% parallel on 1024 cores: 1 ÷ (0.10 + 0.9 ÷ 1024) ≈ 9.9× (max 10×)
+Step 4	
+Program spends 80% waiting for memory; the core (20%) made 2× faster: 1 ÷ (0.80 + 0.20 ÷ 2) = 1 ÷ 0.90 ≈ 1.11×
+Step 5	
+Reverse problem: p = 0.6, want overall 2×: 0.4 + 0.6/s = 0.5 → 0.6/s = 0.1 → s = 6
+Answer:  
+1.37×; 4× (max 5×); 9.9×; 1.11×; the part must become 6× faster.
+Parallel part p
+50%
+75%
+90%
+95%
+99%
+Max speedup 1 ÷ (1 − p)
+2×
+4×
+10×
+20×
+100×
+COMMON MISTAKE:  
+The basic pipeline decides branches in MEM (3-cycle penalty), not EX. Prediction removes the penalty only when right. A higher MIPS rating does not mean faster. In Amdahl, p is a fraction of TIME, not of code lines; with 30% serial code you can never exceed 3.33×.
+ Unit 5 · Memory Hierarchy, Caches & Virtual Memory (L17–L20)
+L17 · The Memory Wall, DRAM Latency & Locality
+DEFINITION — Memory Wall
+The large and growing gap between processor speed and main-memory (DRAM) latency. From 1986–2000 processor performance grew about 52% per year while DRAM latency improved only about 7% per year, so a DRAM access now costs hundreds of CPU cycles (term by Wulf and McKee, 1995).
+DEFINITION — Moore's Law
+Gordon Moore's observation (1965, revised 1975) that the number of transistors on a chip doubles about every two years at roughly the same cost. (Intel 4004, 1971: 2,300 transistors → NVIDIA B200, 2024: 208 billion.)
+In cycles:
+ one cycle at 4 GHz = 0.25 ns; a DRAM trip ≈ 80–100 ns ≈ 320–400 cycles. A core that starts ~4 instructions per cycle could have done ~1,600 instructions while waiting for one value.
+Where the transistors go:
+ about half of a modern chip's transistors are cache (AMD Zen 2 chiplet: ≈ 1.84 billion of 3.9 billion transistors are SRAM cache storage, at 6 transistors per bit). Cache is the "band-aid" for the memory wall.
+Why the CPU waits ~100 ns, not 20 ns:
+ the request misses L1, L2, L3, crosses the chip, queues at the memory controller, does the DRAM ritual (activate → read → precharge), then travels back. Latency = sum of every step.
+DRAM timing parameters
+Step
+Name
+What it does
+ACTIVATE
+t
+RCD
+ (row-to-column delay)
+copy a whole row into the sense amplifiers (slow step)
+READ
+CL or t
+CAS
+ (column access latency)
+select the column from the open row (fast)
+PRECHARGE
+t
+RP
+ (row precharge)
+close the row, prepare for another row
+Latency (ns) = Cycles ÷ Clock frequency  = CL × (1 ÷ f
+clock
+)
+where:
+CL
+	= 
+CAS latency in memory-clock cycles
+f
+clock
+	= 
+actual memory clock = data rate ÷ 2 (DDR transfers twice per clock)
+WORKED EXAMPLE — DDR4-2666 CL19 vs DDR4-3200 CL16 — which has lower CAS latency?
+Step 1	
+DDR4-2666: clock = 2666 ÷ 2 ≈ 1333 MHz → CL = 19 ÷ 1.333 GHz ≈ 14.25 ns
+Step 2	
+DDR4-3200: clock = 1600 MHz → CL = 16 ÷ 1.6 GHz = 10 ns
+Answer:  
+DDR4-3200 CL16 (10 ns) beats 14.25 ns. Always convert cycles to time — "CL16 at 1600 MHz = 10 ns = CL8 at 800 MHz".
+Locality
+DEFINITION — Principle of Locality
+Programs do not access memory randomly: they reuse recently used data and use data near recently used data. This makes small caches effective.
+DEFINITION — Temporal Locality
+If an address was used recently, the SAME address is likely to be used again soon (loop counters, running sums, the stack, functions called in a loop).
+DEFINITION — Spatial Locality
+If an address was used, NEARBY addresses are likely to be used soon (walking through arrays, struct fields, sequential instructions).
+DEFINITION — Cache Line (Block)
+The unit of data moved between memory levels — typically 64 bytes. A miss brings the whole line, so neighbouring data is already present (exploits spatial locality).
+for (i…) sum += a[i];
+ → 
+sum
+ and 
+i
+ show temporal locality; 
+a[i]
+ shows spatial locality.
+Row order vs column order:
+ C stores 2-D arrays row by row (row-major). 
+for i for j A[i][j]
+ walks memory in order (1 miss per 16 ints); 
+for j for i A[i][j]
+ jumps a whole row (16 KB stride for 4096 ints) each step, so almost every access misses — measured 0.011 s vs 0.20 s (≈ 19× slower).
+Hit rate for a sequential scan = 1 − (element size ÷ line size)
+where:
+element size
+	= 
+bytes per array element (int = 4, double = 8)
+line size
+	= 
+bytes per cache line (e.g. 64)
+WORKED EXAMPLE — Sequential scan hit rates with 64-byte lines
+Step 1	
+int (4 B): 64 ÷ 4 = 16 elements per line → 1 miss + 15 hits → 15/16 = 93.75%
+Step 2	
+double (8 B): 64 ÷ 8 = 8 per line → 1 miss + 7 hits → 7/8 = 87.5%
+Answer:  
+93.75% and 87.5% — pure spatial locality, with zero reuse.
+Average Memory Access Time (AMAT)
+DEFINITION — Hit / Miss
+A hit means the requested data is found in the cache; a miss means it is not and must be fetched from the next level. Hit rate = hits ÷ accesses; miss rate = 1 − hit rate.
+DEFINITION — Miss Penalty
+The extra time needed to fetch a block from the next level of the hierarchy after a miss.
+DEFINITION — AMAT
+Average Memory Access Time = hit time + miss rate × miss penalty. Every access pays the hit time; only misses pay the penalty.
+AMAT = Hit time + Miss rate × Miss penalty
+where:
+Hit time
+	= 
+time to check the cache and return data on a hit (paid by every access)
+Miss rate
+	= 
+fraction of accesses that miss = 1 − hit rate
+Miss penalty
+	= 
+extra time to fetch from the next level on a miss
+WORKED EXAMPLE — L1: 4-cycle hit, 95% hit rate; DRAM 200 cycles
+Step 1	
+Miss rate = 1 − 0.95 = 0.05
+Step 2	
+AMAT = 4 + 0.05 × 200 = 4 + 10 = 14 cycles
+Step 3	
+With 99% hits: 4 + 0.01 × 200 = 6 cycles (no cache: 200 cycles)
+Answer:  
+14 cycles. The 5% of misses cost 10 cycles — more than the 4-cycle hits. Hit rate is everything.
+WORKED EXAMPLE — L1 hit 2 cycles, 90% hit rate, DRAM 150 cycles. AMAT? What hit rate gives AMAT = 5?
+Step 1	
+AMAT = 2 + 0.10 × 150 = 2 + 15 = 17 cycles
+Step 2	
+Target: 2 + m × 150 = 5 → m × 150 = 3 → m = 0.02
+Answer:  
+AMAT = 17 cycles; need miss rate 2% → hit rate 98%
+COMMON MISTAKE:  
+The memory wall is about SPEED, not size. A cache fetches the whole line, not one byte. Temporal = same address again; spatial = nearby addresses. A bigger L1 is slower to search — that is why L2 and L3 exist.
+L18 · Cache Organisation: Direct-Mapped & Set-Associative
+The seating rule (exam hall analogy):
+ a hall with benches 0–9; your bench = last digit of your roll number. To find roll 47, walk to bench 7 and read the name card (first digit 4). Bench number = 
+INDEX
+, name card = 
+TAG
+, "occupied?" flag = 
+VALID bit
+. Students 17 and 27 both want bench 7 → 
+conflict
+.
+DEFINITION — Cache
+A small, fast memory (SRAM) between the CPU and main memory that keeps copies of recently used blocks, so most accesses are served quickly.
+DEFINITION — Direct-Mapped Cache
+A cache in which each memory block can be placed in exactly one line, given by (block number) mod (number of lines). Fast and simple, but blocks that map to the same line keep evicting each other (conflict misses).
+DEFINITION — Set-Associative Cache (N-way)
+A cache divided into sets of N lines (ways); a block maps to exactly one set but may occupy any of the N ways in that set. All N tags in the set are compared in parallel. The usual compromise in real CPUs (L1 ≈ 8–12 ways).
+DEFINITION — Fully Associative Cache
+A cache in which a block may be placed in any line; every tag must be checked on every access. Fewest conflicts but most expensive; used only for small structures (e.g. TLBs).
+DEFINITION — Tag, Index, Offset
+The three fields of an address as seen by a cache. Offset = which byte inside the block; Index = which set/row to look in; Tag = the remaining high bits, stored in the line to identify which block is actually there.
+DEFINITION — Valid Bit / Dirty Bit
+Valid (V) = 1 means the line holds real data (all 0 at power-on). Dirty (D) = 1 means the line was modified by the CPU and differs from memory (used only in write-back caches).
+Offset bits = log
+2
+(Block size in bytes)
+where:
+Block size
+	= 
+bytes per cache line (64 B → 6 bits)
+Number of sets = Cache size ÷ (Block size × Associativity)
+Index bits = log
+2
+(Number of sets)
+where:
+Associativity
+	= 
+ways (seats per row): 1 = direct-mapped; all lines = fully associative (0 index bits)
+Tag bits = Address bits − Index bits − Offset bits
+where:
+Address bits
+	= 
+width of the memory address (e.g. 32)
+Total cache bits = Number of lines × (Data bits + Tag bits + Valid bit + Dirty bit)
+where:
+Data bits
+	= 
+Block size × 8;  Dirty bit only for write-back caches
+TIP:  
+Always read an address from high bits to low: TAG | INDEX | OFFSET. Check: tag + index + offset = address width.
+WORKED EXAMPLE — 32 KB direct-mapped cache, 64-byte blocks, 32-bit addresses
+Step 1	
+Offset = log
+2
+ 64 = 6 bits
+Step 2	
+Lines = 32 KB ÷ 64 B = 32,768 ÷ 64 = 512 → Index = log
+2
+ 512 = 9 bits
+Step 3	
+Tag = 32 − 9 − 6 = 17 bits
+Step 4	
+Bits per line (write-back) = 512 data + 17 tag + 1 V + 1 D = 531
+Step 5	
+Total = 512 × 531 = 271,872 bits; overhead = 512 × 19 = 9,728 bits (1,216 bytes ≈ 3.7%)
+Answer:  
+Tag 17 | Index 9 | Offset 6. A "32 KB" cache really stores ≈ 33 KB.
+WORKED EXAMPLE — 8 KB, 2-way set-associative, 64-byte blocks, 32-bit addresses
+Step 1	
+Offset = log
+2
+ 64 = 6 bits
+Step 2	
+Total lines = 8192 ÷ 64 = 128 → Sets = 128 ÷ 2 = 64 → Index = 6 bits
+Step 3	
+Tag = 32 − 6 − 6 = 20 bits
+Answer:  
+Tag 20 | Index 6 | Offset 6. (Forgetting "÷ ways" is the #1 exam mistake.)
+WORKED EXAMPLE — 16 KB cache, 32-byte blocks, 32-bit addresses: direct-mapped and 4-way
+Step 1	
+Offset = log
+2
+ 32 = 5 bits; lines = 16384 ÷ 32 = 512
+Step 2	
+Direct-mapped: 512 sets → Index 9 → Tag = 32 − 9 − 5 = 18
+Step 3	
+4-way: 512 ÷ 4 = 128 sets → Index 7 → Tag = 32 − 7 − 5 = 20
+Answer:  
+DM: 18 | 9 | 5.  4-way: 20 | 7 | 5. Doubling ways moves one bit from index to tag.
+WORKED EXAMPLE — Which line? 32 KB DM cache, 64-B blocks: address 0x1234ABCD
+Step 1	
+Binary of the low bits: …1010 1011 1100 1101 (0xABCD); offset = low 6 bits = 001101 = 13
+Step 2	
+Index = next 9 bits = (0x1234ABCD >> 6) mod 512. 0x1234ABCD >> 6 = 0x48D2AF; 0x48D2AF mod 512 = 0x0AF = 175
+Step 3	
+Tag = 0x1234ABCD >> 15 = 0x2469
+Answer:  
+Set 175, byte 13 of the block, tag 0x2469
+32 KB, 64 B blocks (512 lines)
+Sets
+Index bits
+Tag bits (32-bit addr)
+Tag checks per access
+1-way (direct-mapped)
+512
+9
+17
+1
+2-way
+256
+8
+18
+2
+4-way
+128
+7
+19
+4
+Fully associative
+1
+0
+26
+512
+Lookup in three steps
+Index:
+ the index bits pick the set directly (like array[index]) — no searching.
+Compare:
+ compare the address tag with the tag of every way in that set, in parallel.
+Decide:
+ a tag matches AND V = 1 → HIT (use the offset to pick the byte). Otherwise MISS → fetch the block from the next level (evict a victim if the set is full).
+WORKED EXAMPLE — Toy cache with 4 lines (blocks numbered 0–15). Trace blocks 0, 4, 8, 0 (LRU)
+Access
+Direct-mapped (line = block mod 4)
+2-way (set = block mod 2)
+Fully associative
+0 (0000)
+miss → line 0
+miss → set 0
+miss
+4 (0100)
+miss, evicts 0
+miss → set 0 (2nd way)
+miss
+8 (1000)
+miss, evicts 4
+miss, evicts LRU = 0
+miss
+0
+miss, evicts 8
+miss, evicts LRU = 4
+HIT
+Misses
+4
+4
+3
+Answer:  
+Three blocks share index 00; 2 ways are not enough for 3 blocks, so only fully associative hits on the last 0.
+WORKED EXAMPLE — Trace blocks 1, 5, 1, 9, 5 on the same toy cache
+Step DM	
+all map to line 1 (1, 5, 9 mod 4 = 1): M, M (evict 1), M (evict 5), M (evict 1), M (evict 9) → 5 misses
+Step 2-way	
+all in set 1: 1 M, 5 M, 1 HIT, 9 M (evict LRU 5), 5 M (evict LRU 1) → 4 misses
+Step FA	
+1 M, 5 M, 1 H, 9 M, 5 H → 3 misses
+Answer:  
+DM 5, 2-way 4, fully associative 3 misses
+The three Cs of misses
+DEFINITION — Compulsory (Cold) Miss
+The first access to a block, which cannot already be in the cache. Cure: larger blocks (bring neighbours early) / prefetching.
+DEFINITION — Capacity Miss
+A miss because the program's working set is larger than the whole cache. Cure: a bigger cache.
+DEFINITION — Conflict Miss
+A miss caused by too many blocks mapping to the same set even though other sets have free space. Cure: higher associativity. Rule: misses that a same-size fully-associative cache would NOT have are conflict misses.
+WORKED EXAMPLE — Classify the misses of trace 0, 4, 8, 0
+Cache
+Total misses
+Compulsory
+Capacity
+Conflict
+Direct-mapped
+4
+3
+0
+1
+2-way
+4
+3
+0
+1
+Fully associative
+3
+3
+0
+0
+Answer:  
+Blocks 0, 4, 8 are first-time accesses (3 compulsory); only 3 blocks for 4 slots → no capacity misses; the final 0 hits in FA, so its miss elsewhere is a conflict miss.
+COMMON MISTAKE:  
+rows/sets = size ÷ (block × ways). Offset comes from the BLOCK size, not the cache size. The index is never stored (the position gives it). Include the dirty bit when counting bits of a write-back cache.
+L19 · Replacement, Write Policies & Multi-Level AMAT
+Replacement policies (who leaves when a set is full?)
+DEFINITION — Replacement Policy
+The rule that selects which block (victim) to evict from a full set when a new block must be brought in. It matters only for associative caches — a direct-mapped cache has no choice.
+DEFINITION — OPT (Bélády's Optimal)
+Evict the block that will be used furthest in the future. It gives the fewest possible misses but needs knowledge of the future, so it is used only as a benchmark (IBM, 1966).
+DEFINITION — LRU (Least Recently Used)
+Evict the block that has not been used for the longest time (based on temporal locality). It must update its ordering on every access (hits too); exact LRU is costly for many ways, so real chips use pseudo-LRU.
+DEFINITION — FIFO (First In, First Out)
+Evict the block that entered the cache earliest; hits do not change the order. Cheap (one pointer per set) but may evict a heavily used block and can suffer Bélády's anomaly (more frames → more misses).
+DEFINITION — Random Replacement
+Evict a randomly chosen block. Almost free in hardware and hard for any access pattern to fool.
+Policy
+Evicts
+State per 4-way set
+Used where
+OPT
+used furthest in future
+needs the future
+theory / benchmark
+LRU
+least recently used
+full order: 5 bits (4! = 24 orders)
+small sets (pseudo-LRU in real chips)
+FIFO
+oldest arrival
+2-bit pointer
+simple designs
+Random
+any block
+nothing
+cheap, large sets
+WORKED EXAMPLE — Reference string 7 0 1 2 0 3 0 4, fully associative, 3 slots — count misses for FIFO, LRU, OPT
+Ref
+FIFO slots
+FIFO
+LRU slots
+LRU
+OPT slots
+OPT
+7
+7
+M
+7
+M
+7
+M
+0
+7 0
+M
+7 0
+M
+7 0
+M
+1
+7 0 1
+M
+7 0 1
+M
+7 0 1
+M
+2
+0 1 2 (out 7)
+M
+0 1 2 (out 7)
+M
+0 1 2 (out 7: never used again)
+M
+0
+0 1 2
+H
+0 1 2
+H
+0 1 2
+H
+3
+1 2 3 (out 0)
+M
+0 2 3 (out 1)
+M
+0 2 3 (out 1)
+M
+0
+2 3 0 (out 1)
+M
+0 2 3
+H
+0 2 3
+H
+4
+3 0 4 (out 2)
+M
+0 3 4 (out 2)
+M
+0 3 4 (out 2 or 3)
+M
+Answer:  
+FIFO 7 misses, LRU 6 misses, OPT 6 misses. FIFO threw out block 0 just before it was needed again.
+Write policies
+DEFINITION — Write-Through
+On a write hit, the data is written to both the cache and main memory at once. Memory is always up to date and no dirty bit is needed, but every store generates memory traffic; a write buffer hides the waiting.
+DEFINITION — Write-Back
+On a write hit, only the cache is updated and its dirty bit is set; memory is updated only when the dirty line is evicted. Fewer memory writes (many stores collapse into one), but memory is temporarily stale. Used by nearly all modern CPU caches.
+DEFINITION — Write Buffer
+A small queue between the cache and memory that holds pending writes so the CPU can continue without waiting; the CPU stalls only if the buffer fills.
+DEFINITION — Write-Allocate / No-Write-Allocate
+Policies for a write MISS. Write-allocate fetches the block into the cache and then writes it (usually paired with write-back). No-write-allocate writes directly to memory without loading the block (usually paired with write-through).
+Write-through
+Write-back
+On a store hit
+write cache AND memory
+write cache only, set D = 1
+Memory traffic
+one write per store
+one line per dirty eviction
+Memory up to date?
+always
+not until eviction
+Dirty bit
+not needed
+needed
+Evicting a line
+just drop it
+write it back first if dirty
+Usual pairing
+no-write-allocate
+write-allocate
+NOTE:  
+Everyday example — "Safely Remove Hardware" for USB drives exists because of write-back (Windows "Better performance" mode). "Quick removal" mode is write-through: slower, but safe to unplug anytime.
+WORKED EXAMPLE — Direct-mapped cache with 2 lines (line = block mod 2). Access sequence R0, W0, W2, W2, R0, W1. Count hits, memory reads and writes.
+Access
+Write-back + write-allocate
+Write-through + no-write-allocate
+R0
+miss → read block 0 (MR 1)
+miss → read block 0 (MR 1)
+W0
+hit → line 0 dirty
+hit → write cache + memory (MW 1)
+W2
+miss → write back dirty 0 (MW 1), read 2 (MR 2), write, dirty
+miss → write memory only (MW 2); cache keeps 0
+W2
+hit
+miss → write memory (MW 3)
+R0
+miss → write back dirty 2 (MW 2), read 0 (MR 3)
+HIT (block 0 still cached)
+W1
+miss → read 1 (MR 4) into line 1, dirty
+miss → write memory (MW 4)
+Answer:  
+WB+allocate: 2 hits, 4 memory reads, 2 memory writes (block 1 is still dirty in the cache). WT+no-allocate: 2 hits, 1 memory read, 4 memory writes.
+Multi-level caches
+DEFINITION — Local Miss Rate
+Misses at a cache level ÷ accesses that reach that level.
+DEFINITION — Global Miss Rate
+Misses at a cache level ÷ ALL CPU memory accesses = product of the local miss rates of that level and all levels above it.
+AMAT = HT
+1
+ + MR
+1
+ × ( HT
+2
+ + MR
+2
+ × P
+mem
+ )     (two levels)
+where:
+HT
+1
+, HT
+2
+	= 
+hit times of L1 and L2
+MR
+1
+, MR
+2
+	= 
+LOCAL miss rates of L1 and L2
+P
+mem
+	= 
+main-memory (DRAM) access time — the penalty of the last level
+AMAT = HT
+1
+ + MR
+1
+ × [ HT
+2
+ + MR
+2
+ × ( HT
+3
+ + MR
+3
+ × P
+mem
+ ) ]
+(three levels — solve inside-out)
+Global miss rate of L
+k
+ = MR
+1
+ × MR
+2
+ × … × MR
+k
+Effective miss penalty with dirty victims = Fetch time + (fraction dirty) × Write-back time
+CPI
+actual
+ = CPI
+base
+ + (memory accesses per instruction) × Miss rate × Miss penalty
+where:
+accesses per instruction
+	= 
+1 (instruction fetch) + fraction of loads/stores, e.g. 1.4
+WORKED EXAMPLE — Follow 10,000 accesses — L1 misses 400, L2 misses 100
+Step 1	
+L1 miss rate = 400 ÷ 10,000 = 4%
+Step 2	
+L2 local miss rate = 100 ÷ 400 = 25%; L2 global miss rate = 100 ÷ 10,000 = 1% (= 4% × 25%)
+Answer:  
+"L2 hit rate 75%" in a question almost always means LOCAL.
+WORKED EXAMPLE — Two levels — L1 1 cycle, 4% miss; L2 10 cycles, 25% local miss; DRAM 150 cycles
+Step 1	
+L2 part = 10 + 0.25 × 150 = 10 + 37.5 = 47.5
+Step 2	
+AMAT = 1 + 0.04 × 47.5 = 1 + 1.9 = 2.9 cycles
+Answer:  
+2.9 cycles
+WORKED EXAMPLE — What does an L2 buy? L1 4 cycles 95% hit; L2 12 cycles 80% local hit; DRAM 200
+Step 1	
+Without L2: 4 + 0.05 × 200 = 14 cycles
+Step 2	
+With L2: 4 + 0.05 × (12 + 0.20 × 200) = 4 + 0.05 × 52 = 6.6 cycles
+Answer:  
+14 → 6.6 cycles (> 2× faster); only 0.05 × 0.20 = 1% of accesses reach DRAM.
+WORKED EXAMPLE — Three levels — L1 4 cycles 5% miss; L2 12 cycles 20% local miss; L3 40 cycles 50% local miss; DRAM 200
+Step 1	
+Innermost: L3 part = 40 + 0.50 × 200 = 140
+Step 2	
+L2 part = 12 + 0.20 × 140 = 40
+Step 3	
+AMAT = 4 + 0.05 × 40 = 6 cycles
+Answer:  
+6 cycles; fraction reaching DRAM = 0.05 × 0.20 × 0.50 = 0.5%
+WORKED EXAMPLE — Three levels — L1 1 cycle 3% miss; L2 8 cycles 30%; L3 30 cycles 40%; DRAM 200
+Step 1	
+L3 part = 30 + 0.40 × 200 = 110
+Step 2	
+L2 part = 8 + 0.30 × 110 = 41
+Step 3	
+AMAT = 1 + 0.03 × 41 = 2.23 cycles
+Answer:  
+2.23 cycles; DRAM fraction = 0.03 × 0.30 × 0.40 = 0.36%
+WORKED EXAMPLE — Mixed units — 2 GHz clock, hit time 2 cycles, miss rate 4%, miss penalty 60 ns
+Step 1	
+Cycle = 1 ÷ 2 GHz = 0.5 ns → hit time = 2 × 0.5 = 1 ns
+Step 2	
+AMAT = 1 + 0.04 × 60 = 3.4 ns = 3.4 ÷ 0.5 = 6.8 cycles
+Answer:  
+3.4 ns (6.8 cycles). Convert everything to ONE unit before adding.
+WORKED EXAMPLE — Bigger L1 or faster L1? A: 1-cycle hit, 6% miss. B: 2-cycle hit, 4% miss.
+Step 1	
+Penalty 20: A = 1 + 0.06 × 20 = 2.2; B = 2 + 0.04 × 20 = 2.8 → A wins
+Step 2	
+Penalty 100: A = 1 + 6 = 7.0; B = 2 + 4 = 6.0 → B wins
+Step 3	
+Break-even: 1 + 0.06P = 2 + 0.04P → P = 50 cycles
+Answer:  
+Cheap misses favour the fast L1; expensive misses favour the big L1.
+WORKED EXAMPLE — Work backwards — L1 1 cycle, 5% miss; L2 10 cycles; DRAM 200. Max L2 local miss rate for AMAT ≤ 2?
+Step 1	
+1 + 0.05 × (10 + 200m) ≤ 2 → 0.05 × (10 + 200m) ≤ 1
+Step 2	
+10 + 200m ≤ 20 → m ≤ 0.05
+Answer:  
+L2 local miss rate ≤ 5%. Check: 1 + 0.05 × (10 + 10) = 2 
+✓
+WORKED EXAMPLE — Dirty victims — L1 hit 1, miss 5%, fetch from L2 20 cycles, 40% of victims dirty (write-back 20 cycles), no write buffer
+Step 1	
+Effective penalty = 20 + 0.40 × 20 = 28
+Step 2	
+AMAT = 1 + 0.05 × 28 = 2.4 cycles (with a write buffer: 1 + 0.05 × 20 = 2.0)
+Answer:  
+2.4 cycles (2.0 with a write buffer)
+WORKED EXAMPLE — CPI with misses — base CPI 1.2, 1.4 accesses/instruction, L1 miss 3%, penalty 80 cycles. Then add L2 (12 cycles, 20% local miss).
+Step 1	
+Stalls = 1.4 × 0.03 × 80 = 3.36 → CPI = 1.2 + 3.36 = 4.56
+Step 2	
+With L2: L1 penalty = 12 + 0.20 × 80 = 28 → stalls = 1.4 × 0.03 × 28 = 1.176 → CPI = 2.376
+Step 3	
+Speedup = 4.56 ÷ 2.376 ≈ 1.92
+Answer:  
+CPI 4.56 → 2.38 (≈ 1.92× faster)
+TIP:  
+L1's miss rate multiplies everything below it, and its hit time is paid on every access — that is why L1 must be small, fast and hit a lot.
+COMMON MISTAKE:  
+Solve nested AMAT inside-out. Local ≠ global miss rate. Write-back updates memory only on eviction of a dirty line. Through/back = what happens on a write HIT; allocate/no-allocate = what happens on a write MISS. Only FIFO can get worse with more slots (Bélády's anomaly) — LRU and OPT never do.
+L20 · Virtual Memory: Pages, Page Tables & TLBs
+The problem without it:
+ programs compiled for the same address collide; any buggy pointer can overwrite the OS; a program can never be bigger than physical RAM. 
+The fix:
+ a translator (MMU) between every program and RAM.
+DEFINITION — Virtual Memory
+A technique in which every program uses its own private virtual address space; the hardware (MMU) translates each virtual address to a physical address. It provides isolation/protection between programs, lets programs be larger than physical RAM (using disk), and lets RAM be allocated in pages only when used.
+DEFINITION — MMU (Memory Management Unit)
+The hardware inside the CPU that translates virtual addresses to physical addresses on every memory access and checks access permissions.
+DEFINITION — Page / Frame
+Virtual memory is divided into fixed-size blocks called pages; physical memory into blocks of the same size called frames (typically 4 KB). Any page can be placed in any free frame.
+DEFINITION — Page Table
+A per-process table in memory (an array indexed by virtual page number) whose entries give the physical frame number and status bits for each page. Its start address is held in the Page Table Base Register (PTBR; CR3 on x86).
+DEFINITION — Page Table Entry (PTE)
+One row of the page table: frame number (PFN) + bits V (valid/present), W (writable), U (user-accessible), A (accessed), D (dirty), and on 64-bit systems NX (no-execute).
+Railway analogy:
+ your ticket names coach B3 (virtual page number); the coach-position board (page table) says B3 stands at position 7 (frame); your berth number 42 (offset) never changes. Every train (program) has its own board.
+Translation: split → look up → glue
+Offset bits = log
+2
+(Page size)
+VPN bits = VA bits − Offset bits
+PFN bits = PA bits − Offset bits
+where:
+VA bits
+	= 
+virtual address width
+PA bits
+	= 
+physical address width
+VPN
+	= 
+virtual page number (which page); PFN
+Physical address = PFN × Page size + Offset   ( = PFN followed by the SAME offset bits )
+where:
+PFN
+	= 
+page_table[VPN]
+Page table size = 2
+VPN bits
+ × PTE size
+where:
+PTE size
+	= 
+bytes per entry (4 on 32-bit systems, 8 on 64-bit)
+TIP:  
+Hex shortcut — with 4 KB pages (12 offset bits = 3 hex digits) the LAST 3 HEX DIGITS are the offset and stay unchanged: swap the front, keep the back. 0x00404064 → VPN 0x00404, offset 0x064.
+WORKED EXAMPLE — Translate (16-bit VA, 4 KB pages). Page table: VPN 0 → 0x3, 1 → 0x7, 2 → invalid, 3 → 0x0, 4 → 0x9 (read-only)
+Access
+VPN
+Offset
+Look-up
+Result
+read 0x0ABC
+0
+ABC
+PFN 0x3
+PA = 0x3ABC
+read 0x1F00
+1
+F00
+PFN 0x7
+PA = 0x7F00
+read 0x2010
+2
+010
+V = 0
+PAGE FAULT → OS
+read 0x3004
+3
+004
+PFN 0x0
+PA = 0x0004 (frame 0 is a real frame!)
+write 0x4123
+4
+123
+W = 0
+PROTECTION FAULT (segmentation fault)
+Answer:  
+Three kinds of answer: a physical address, a page fault (V = 0), or a protection fault (forbidden access).
+WORKED EXAMPLE — Decimal translation — 1 KB pages; page table 0 → 4, 1 → 9, 2 → invalid, 3 → 1. Translate 1100, 2100, 3300.
+Step 1	
+1100: VPN = 1100 ÷ 1024 = 1, offset = 1100 − 1024 = 76 → frame 9 → PA = 9 × 1024 + 76 = 9292
+Step 2	
+2100: VPN = 2 (2048–3071) → invalid → page fault
+Step 3	
+3300: VPN = 3, offset = 3300 − 3072 = 228 → frame 1 → PA = 1024 + 228 = 1252
+Answer:  
+9292; page fault; 1252
+WORKED EXAMPLE — Page-table size — 32-bit VA, 4 KB pages, 4-byte PTEs
+Step 1	
+Offset = log
+2
+ 4096 = 12 bits; VPN = 32 − 12 = 20 bits
+Step 2	
+Entries = 2
+20
+ = 1,048,576
+Step 3	
+Size = 2
+20
+ × 4 B = 4 MB per process (200 processes → 800 MB just for tables!)
+Answer:  
+4 MB. With 48-bit addresses and 8-byte PTEs: 2
+36
+ × 8 = 2
+39
+ B = 512 GB — impossible.
+WORKED EXAMPLE — 36-bit VA, 32-bit PA, 8 KB pages, 4-byte PTEs
+Step 1	
+Offset = log
+2
+ 8192 = 13 bits
+Step 2	
+VPN = 36 − 13 = 23 bits; PFN = 32 − 13 = 19 bits
+Step 3	
+Page table = 2
+23
+ × 4 B = 32 MB
+Answer:  
+Offset 13, VPN 23, PFN 19, page table 32 MB
+DEFINITION — Multi-Level Page Table
+A page table organised as a tree (a "table of tables"): the VPN is split into parts that index successive levels, and second-level tables are created only for regions actually in use. It saves huge amounts of memory for sparse address spaces (x86-64 uses 4 levels), at the cost of more memory accesses per translation on a TLB miss.
+The TLB
+DEFINITION — TLB (Translation Lookaside Buffer)
+A small, fast (usually fully associative) cache inside the CPU that stores recent VPN → PFN translations, so most accesses avoid walking the page table in memory. It stores the VPN as a tag. Because of locality, hit rates of 98%+ are normal.
+Without a TLB every access needs 2 memory accesses (one-level table) or 5 (x86-64's 4-level table) — the memory wall multiplied.
+One 4 KB page holds 1024 ints: walking an int array gives 1 TLB miss then 1023 hits (99.9%).
+Outcome
+What happens
+Cost
+TLB hit
+PFN ready
+~1 cycle
+TLB miss
+walk the page table in RAM, copy entry into TLB, retry
+tens–hundreds of cycles
+Page fault
+V = 0 → trap to OS → load page from disk
+millions of cycles
+EAT = h × (t + m) + (1 − h) × (t + 2m)    (one-level page table)
+where:
+EAT
+	= 
+effective (average) memory access time
+h
+	= 
+TLB hit ratio
+t
+	= 
+TLB search time (paid on BOTH paths)
+m
+	= 
+one main-memory access time
+With a k-level page table, a TLB miss costs t + (k + 1) × m
+WORKED EXAMPLE — t = 20 ns, m = 100 ns, one-level table
+Step 1	
+Hit path = 20 + 100 = 120 ns; miss path = 20 + 200 = 220 ns
+Step 2	
+h = 0.80: EAT = 0.80 × 120 + 0.20 × 220 = 96 + 44 = 140 ns
+Step 3	
+h = 0.98: EAT = 0.98 × 120 + 0.02 × 220 = 117.6 + 4.4 = 122 ns
+Answer:  
+140 ns and 122 ns (no TLB: 200 ns; ideal: 100 ns)
+WORKED EXAMPLE — t = 10 ns, m = 80 ns, two-level table, h = 95%. EAT? What h keeps EAT ≤ 95 ns?
+Step 1	
+Hit = 10 + 80 = 90 ns; miss = 10 + 3 × 80 = 250 ns
+Step 2	
+EAT = 0.95 × 90 + 0.05 × 250 = 85.5 + 12.5 = 98 ns
+Step 3	
+90h + 250(1 − h) ≤ 95 → 250 − 160h ≤ 95 → h ≥ 155 ÷ 160 = 0.969
+Answer:  
+EAT = 98 ns; need h ≥ 96.9%
+Page faults
+DEFINITION — Page Fault
+An exception raised when a program accesses a page whose valid bit is 0 (not in RAM). The OS checks the address is legal, finds a free frame (or evicts a victim, writing it to disk if dirty), loads the page from disk, updates the page table (and TLB), and restarts the instruction.
+DEFINITION — Thrashing
+A state in which the programs need more pages than RAM can hold, so the system spends nearly all its time servicing page faults instead of doing useful work.
+EAT = (1 − p) × m + p × (page-fault service time)
+where:
+p
+	= 
+page-fault rate (probability an access faults)
+m
+	= 
+memory access time
+service time
+	= 
+average time to handle a fault (disk access dominates)
+WORKED EXAMPLE — m = 50 ns; fault service 5 ms (clean victim) or 12 ms (dirty victim); 40% dirty. Largest p for EAT ≤ 60 ns?
+Step 1	
+Average service = 0.6 × 5 + 0.4 × 12 = 3 + 4.8 = 7.8 ms = 7,800,000 ns
+Step 2	
+(1 − p) × 50 + p × 7,800,000 ≤ 60 → 50 + p × 7,799,950 ≤ 60
+Step 3	
+p ≤ 10 ÷ 7,799,950 ≈ 1.28 × 10
+−6
+Answer:  
+p ≤ about 1.3 × 10
+−6
+ — at most one fault per ~780,000 accesses.
+Concept
+Cache
+Virtual memory
+Unit
+block / line (64 B)
+page (4 KB)
+Miss name
+cache miss
+page fault
+Miss cost
+~100s of cycles
+millions of cycles
+Placement
+direct / set / fully associative
+fully associative (any frame)
+Replacement by
+hardware
+OS software
+Write policy
+write-back or write-through
+always write-back (dirty bit)
+COMMON MISTAKE:  
+TLB miss ≠ page fault (RAM walk vs disk). The offset never changes. VPN and PFN widths differ if VA and PA sizes differ. The page table does not store the VPN (it is the row number) — but the TLB does (as a tag). Do not forget t on the TLB-miss path.
+ Unit 6 · Parallelism & Modern Systems (L21–L24)
+L21 · End of Single-Core Scaling: Multicore & MESI
+The story:
+ Intel planned 10 GHz chips; in 2004 it cancelled the 4 GHz Pentium 4 and "Tejas" because of heat (Pentium 4 Prescott ~115 W on one core). In 2006 the Core 2 Duo used TWO slower cores — and was faster. Clock speeds have been stuck at ~3–4 GHz since 2005; speed now comes from more cores.
+DEFINITION — Dennard Scaling
+The observation (Robert Dennard, IBM, 1974) that as transistors shrink, their voltage and current shrink too, so power per unit area stays constant. It gave "free" faster clocks for 30 years and broke down around 2005 because of leakage current and the inability to lower voltage below ~1 V.
+DEFINITION — Power Wall
+The limit on clock frequency caused by heat: since dynamic power 
+∝
+ C·V²·f and a higher frequency needs a higher voltage, power rises roughly with f³, and chips cannot remove that heat. This forced the move from faster single cores to multicore.
+DEFINITION — Multicore Processor
+A single chip containing two or more independent processor cores, each with its own private caches (L1, L2), usually sharing an L3 cache and main memory.
+DEFINITION — Leakage (Static) Power
+Power wasted by current that flows through tiny transistors even when they are switched off — like a dripping tap.
+Moore's Law (1965)
+Dennard Scaling (1974)
+About
+HOW MANY transistors
+HOW MUCH HEAT per mm²
+Says
+transistor count doubles ~ every 2 years
+shrink → voltage & current shrink → same power density
+Status
+slowed but continuing
+broke around 2005
+P
+dynamic
+ = C × V
+²
+ × f
+where:
+P
+	= 
+dynamic (switching) power
+C
+	= 
+switched capacitance (fixed by the design — "size of the bucket")
+V
+	= 
+supply voltage — SQUARED ("water pressure")
+f
+	= 
+clock frequency ("how often you fill the bucket")
+Ratio form:  P
+new
+ ÷ P
+old
+ = (V
+new
+ ÷ V
+old
+)
+²
+ × (f
+new
+ ÷ f
+old
+)
+WORKED EXAMPLE — Raise the clock by 20% (needs 20% more voltage too)
+Step 1	
+P
+new
+ = C × (1.2V)² × (1.2f) = 1.44 × 1.2 × CV²f
+Step 2	
+= 1.728 × P
+Answer:  
+20% more speed costs ≈ 73% more power and heat.
+WORKED EXAMPLE — A core runs at 3 GHz, 1.0 V, 60 W. To reach 3.6 GHz it needs 1.2 V. New power?
+Step 1	
+Ratio = (1.2 ÷ 1.0)² × (3.6 ÷ 3.0) = 1.44 × 1.2 = 1.728
+Step 2	
+P
+new
+ = 60 × 1.728 ≈ 103.7 W
+Answer:  
+≈ 104 W
+WORKED EXAMPLE — Two cores at 80% voltage and 80% frequency vs one full-speed core
+Step 1	
+One slow core: (0.8)² × 0.8 = 0.512 × P
+Step 2	
+Two slow cores: 2 × 0.512 = 1.02 × P (about the same power)
+Step 3	
+Work: 2 × 0.8 = 1.6 × (if the program splits across both cores)
+Answer:  
+60% more work for the same power. (At 75%: power 2 × 0.75³ = 0.84 P, work 1.5×.) Catch: only helps if software is parallel — Amdahl's Law.
+Cache coherence
+DEFINITION — Cache Coherence Problem
+In a multicore with private caches, several caches can hold copies of the same memory location; if one core writes its copy, other cores may keep reading the stale old value, giving wrong results silently.
+DEFINITION — Cache Coherence
+The guarantee that all cores see a consistent value for each memory location: a read returns the most recent write to that location, and writes to the same location are seen by all cores in the same order.
+DEFINITION — Write-Invalidate Protocol
+A coherence method in which a core that writes a shared block first sends an invalidate message so that all other copies are discarded; later readers fetch the fresh value. Real CPUs (MESI) use this. (Write-update instead broadcasts the new value on every write — much more traffic.)
+The bug, step by step (write-back caches):
+ both cores read X = 0 → core 0 writes X = 5 in its own cache (memory still 0) → core 1 reads X, hits in its own cache, gets 0. WRONG — and nothing crashes.
+MESI protocol
+DEFINITION — MESI Protocol
+A write-invalidate cache coherence protocol in which every cache line is in one of four states: Modified (only this cache has it, and it is changed — memory is stale), Exclusive (only this cache has it, unchanged), Shared (unchanged; other caches may have copies), Invalid (no valid copy).
+State
+Who has it?
+Memory up to date?
+Read
+Write
+M — Modified
+only me (dirty)
+NO — I hold the only correct copy
+hit
+hit, silent
+E — Exclusive
+only me (clean)
+yes
+hit
+hit, silent → M
+S — Shared
+me, maybe others (clean)
+yes
+hit
+broadcast invalidate first → M
+I — Invalid
+not me
+—
+miss: fetch
+miss: fetch + invalidate others → M
+"Changed AND shared" is never allowed — that would mean disagreeing copies.
+E is useful
+ because private data can be written with no bus message (E → M silently).
+M matters
+ because if another core asks for the line, I must supply my copy (memory is old) and it is written back.
+Event (at my cache)
+Transition
+My read miss, no other copy
+I → E
+My read miss, others have it
+I → S (others in E/M → S; an M owner supplies data)
+My write to E
+E → M (silent)
+My write to S or I
+→ M; others → I (invalidate broadcast)
+Another core reads my M line
+M → S (I supply data, memory updated)
+Another core writes a line I hold
+M/E/S → I
+WORKED EXAMPLE — MESI trace — both caches start Invalid
+Step
+Core 0
+Core 1
+Why
+Core 1 reads X
+I
+E
+nobody else has it
+Core 1 writes X
+I
+M
+E → M is silent, no bus message
+Core 0 reads X
+S
+S
+Core 1 supplies the value, memory updated
+Core 0 writes X
+M
+I
+Core 0 broadcasts "invalidate X"
+Answer:  
+Final: Core 0 = M, Core 1 = I. Memory is stale only in state M; E lets a core write with no bus message.
+DEFINITION — Snooping
+A coherence mechanism in which all caches sit on a shared bus and each cache listens to ("snoops") every bus message, updating its own line states. Simple and fast for a few cores.
+DEFINITION — Directory-Based Coherence
+A coherence mechanism that keeps a table (directory) recording which caches hold each block, so messages are sent only to those caches. Scales to many cores (dozens to 100+).
+COMMON MISTAKE:  
+The power wall is about heat, not battery. Moore ≠ Dennard. Coherence is about correctness first. S means others MAY have a copy (not "at least two"). A write to E needs no bus message.
+L22 · Memory Consistency, Atomics & Synchronisation
+NOTE:  
+This lecture's slides were not in the merged PDF, so this section covers the standard syllabus content for this title.
+DEFINITION — Thread
+An independent sequence of instructions within a program that can run in parallel with other threads and shares the same memory (address space).
+DEFINITION — Race Condition
+A bug in which the result depends on the unpredictable timing (interleaving) of threads that access shared data without proper synchronisation, at least one of them writing.
+DEFINITION — Critical Section
+A piece of code that accesses shared data and must be executed by only one thread at a time (mutual exclusion).
+DEFINITION — Memory Consistency Model
+The rules that define the ORDER in which memory operations (loads and stores to DIFFERENT addresses) by one core become visible to other cores. It answers "when does a write become visible?" — whereas coherence answers "what value does one address have?".
+DEFINITION — Sequential Consistency (SC)
+The strictest intuitive model (Lamport, 1979): the result is as if all operations of all cores were executed in some single global order, and each core's operations appear in that order in its program order.
+DEFINITION — Atomic Operation
+An operation (such as read-modify-write) that executes as one indivisible step: no other core can see or modify the location in the middle of it.
+DEFINITION — Memory Fence (Barrier Instruction)
+An instruction that forces all memory operations before it to complete (become visible) before any after it, preventing the hardware/compiler from reordering across it (e.g. MIPS 
+sync
+, x86 
+mfence
+, ARM 
+dmb
+).
+Why 
+count++
+ is not safe
+count++
+ is really three instructions: 
+load
+ count → 
+add
+ 1 → 
+store
+ count. Two threads can interleave:
+Time
+Thread A
+Thread B
+count in memory
+1
+lw $t0 ← count (0)
+0
+2
+lw $t0 ← count (0)
+0
+3
+addi $t0 = 1
+addi $t0 = 1
+0
+4
+sw count ← 1
+1
+5
+sw count ← 1
+1 (should be 2!)
+One update is lost. If each of two threads does count++ 1000 times, the final value can be anything up to 2000 (and even much less). Fix: make the read-modify-write atomic, or protect it with a lock.
+Coherence vs consistency
+Coherence
+Consistency
+Concerns
+ONE memory location
+ORDER across DIFFERENT locations
+Question
+will all cores agree on X's value?
+when do my writes to X and Y become visible, and in what order?
+Mechanism
+MESI, snooping, directories
+memory model rules + fences
+Why hardware reorders
+Cores use 
+store buffers
+: a store waits in a buffer while later loads go ahead. So on x86 (model called 
+TSO — Total Store Order
+) a later load can complete before an earlier store to a different address becomes visible.
+ARM, POWER and RISC-V use 
+weak (relaxed) models
+: almost any reordering is allowed unless a fence is used. This gives more speed; the programmer/compiler adds fences where order matters.
+WORKED EXAMPLE — The classic "both read 0" test — initially x = 0, y = 0
+Core 1:  x = 1;  r1 = y;        Core 2:  y = 1;  r2 = x;
+Step SC	
+Under sequential consistency at least one store happens before both loads in the single global order, so r1 = r2 = 0 is IMPOSSIBLE.
+Step TSO	
+On x86 each store can sit in its core's store buffer while the following load reads memory, so r1 = 0 and r2 = 0 CAN happen.
+Step Fix	
+put a fence between the store and the load on each core (x = 1; fence; r1 = y).
+Answer:  
+Real hardware is not sequentially consistent; correct parallel code must use atomics, locks or fences.
+Atomic hardware primitives
+Primitive
+What it does atomically
+Test-and-Set (TAS)
+read the old value and set the location to 1
+Atomic exchange (swap)
+swap a register with a memory location
+Fetch-and-Add
+read the old value and add a number to it
+Compare-and-Swap (CAS)
+if mem == expected then mem ← new; return success/fail
+LL/SC (MIPS 
+ll
+/
+sc
+, RISC-V 
+lr
+/
+sc
+)
+load-linked reads and "watches" an address; store-conditional writes only if nobody wrote it since, returning 1 (success) or 0 (fail)
+DEFINITION — Load-Linked / Store-Conditional (LL/SC)
+A pair of instructions for atomic read-modify-write in RISC ISAs: 
+ll
+ loads a value and starts monitoring the address; 
+sc
+ stores only if no other core has written that address since the 
+ll
+, setting the register to 1 on success and 0 on failure (then the code retries).
+DEFINITION — Lock (Mutex) / Spinlock
+A synchronisation variable that ensures mutual exclusion: a thread acquires the lock before entering a critical section and releases it after. A spinlock waits by repeatedly testing the lock in a loop.
+DEFINITION — Barrier (synchronisation)
+A point in a parallel program where every thread must wait until all threads have arrived before any continues.
+# MIPS atomic increment of the word at 0($s0) using ll/sc
+retry:  ll   $t0, 0($s0)        # load-linked: t0 = count, start watching
+        addi $t0, $t0, 1        # t0 = count + 1
+        sc   $t0, 0($s0)        # store only if untouched; t0 = 1 success / 0 fail
+        beq  $t0, $zero, retry  # someone else wrote in between: try again
+
+# Spinlock acquire/release (lock word at 0($a0): 0 = free, 1 = taken)
+lock:   ll   $t0, 0($a0)
+        bne  $t0, $zero, lock   # already taken: spin
+        li   $t1, 1
+        sc   $t1, 0($a0)        # try to take it
+        beq  $t1, $zero, lock   # lost the race: retry
+        # ... critical section ...
+unlock: sw   $zero, 0($a0)      # release (plus a fence/sync on weak models)
+DEFINITION — False Sharing
+A performance problem in which two cores write DIFFERENT variables that happen to lie in the SAME cache line, so the line ping-pongs between their caches (invalidations) even though no data is actually shared. Fix: pad/align the variables onto separate lines.
+COMMON MISTAKE:  
+Coherence does not guarantee ordering between different addresses — that is consistency. A plain load + store pair is NOT atomic. Spinning on a lock wastes cycles; locks around tiny critical sections can become a bottleneck (Amdahl's serial part).
+L23 · ILP, SIMD/Vector, GPUs (SIMT) & TPUs (Systolic Arrays)
+The one question:
+ the clock stopped getting faster (power wall), so how do we get MORE WORK per tick? Four tricks, from most flexible to most efficient.
+Trick 1 — Instruction-Level Parallelism (ILP)
+DEFINITION — Instruction-Level Parallelism (ILP)
+Executing multiple independent instructions from a single program at the same time within one core (overlapping them), e.g. through pipelining, superscalar issue and out-of-order execution.
+DEFINITION — Superscalar Processor
+A CPU core with several execution units that can issue (start) more than one independent instruction in the same clock cycle (e.g. 2-wide, 4-wide; Intel Golden Cove decodes 6/cycle, Apple M1 big core 8).
+DEFINITION — Out-of-Order Execution
+Executing later independent instructions while an earlier one waits (e.g. for memory), then committing results in the original program order using a reorder buffer, so the program never notices.
+DEFINITION — Reorder Buffer (ROB)
+A buffer that holds results of instructions executed out of order until all earlier instructions have finished, then commits (retires) them in program order.
+WORKED EXAMPLE — 2-wide superscalar: 1: a = x + y; 2: b = a × 2; 3: c = p + q; 4: d = r − s; 5: e = b + c
+Step 1	
+Dependencies: 2 needs 1; 5 needs 2 and 3; 3 and 4 are independent.
+Step 2	
+Tick 1: 1 and 3 · Tick 2: 2 and 4 · Tick 3: 5
+Answer:  
+3 ticks instead of 5 (same instructions, same answers — we only overlapped independent ones).
+WORKED EXAMPLE — 2-wide core: 1: a = b + c; 2: d = a + 1; 3: e = f + g; 4: h = d + e. Ticks?
+Step 1	
+Tick 1: 1 and 3 (independent) · Tick 2: 2 (needs a) · Tick 3: 4 (needs d and e)
+Answer:  
+3 ticks
+Four running sums:
+ splitting 
+s += a[i]
+ into s0, s1, s2, s3 (each adding every 4th element) does the SAME number of additions (+3 to combine) but breaks one long dependency chain into four independent ones, so the pipelined adder stays busy. It cuts the WAITING, not the work.
+Limits of ILP:
+ dependency chains, branch mispredictions, and the large area/power cost of hunting for independent instructions. Cores that could issue 6–8 per tick average about 2 on real code.
+Trick 2 — SIMD
+DEFINITION — SIMD (Single Instruction, Multiple Data)
+A form of data parallelism in which one instruction performs the same operation on several data elements at once, held side by side in a wide (vector) register. Each element position is a "lane". Examples: Intel SSE (4 floats), AVX (8), AVX-512 (16), ARM NEON (4).
+DEFINITION — Vector Processor / Vectorisation
+A processor (or compiler transformation) that operates on whole vectors of data with single instructions; vectorisation converts a scalar loop into SIMD instructions.
+SIMD instructions needed = ⌈N ÷ L⌉
+where:
+N
+	= 
+number of data elements
+L
+	= 
+lanes per instruction (elements per vector register)
+WORKED EXAMPLE — SIMD counts
+Step 1	
+Add two arrays of 1,000 numbers with AVX (8 per instruction): 
+⌈
+1000 ÷ 8
+⌉
+ = 125 instructions (vs 1,000 scalar)
+Step 2	
+Brighten a 12-megapixel photo: 12 M × 3 colours = 36 M additions; with 16-lane AVX-512: 36 M ÷ 16 = 2.25 M instructions
+Step 3	
+Measured: 
+c[i] = a[i] + b[i]
+ — scalar (addss) 0.76 s vs AVX2 (vaddps) 0.13 s ≈ 6× (not 8×: loads/stores and loop overhead)
+Answer:  
+125 instructions; 2.25 million instructions; ≈ 6× speedup
+Limits of SIMD:
+ only 8–16 lanes inside one core; all lanes must do the same operation (an if-statement per element makes some lanes sit idle).
+Trick 3 — GPU (SIMT)
+DEFINITION — GPU (Graphics Processing Unit)
+A processor with thousands of simple cores optimised for throughput on massively data-parallel work (graphics, AI), as opposed to a CPU's few complex cores optimised for single-thread latency.
+DEFINITION — SIMT (Single Instruction, Multiple Threads)
+The GPU execution model: the programmer writes code for ONE thread (e.g. one pixel); the GPU runs many threads, grouped into warps of 32 that execute the same instruction together on different data.
+DEFINITION — Warp
+A group of 32 GPU threads that share one instruction fetch and execute in lock-step. When one warp waits for memory, the GPU instantly switches to another ready warp (each keeps its own registers on chip) — this hides memory latency.
+DEFINITION — Branch (Warp) Divergence
+When threads in one warp take different paths of an if-else, the warp must execute both paths one after the other with some threads idle each time, wasting throughput.
+CPU
+GPU
+Cores
+few (4–16), complex, fast
+thousands, simple, slower clock
+Optimised for
+latency of one thread; any code with branches
+throughput on millions of similar items
+Hides memory latency with
+big caches, out-of-order execution
+switching between many warps
+Memory bandwidth
+~90 GB/s (desktop)
+~3,350 GB/s (H100 with HBM)
+Analogy
+4 master chefs
+langar kitchen with hundreds of helpers
+WORKED EXAMPLE — Warp divergence — half the threads take a 10-tick path, half a 6-tick path
+Step 1	
+The warp has one instruction stream, so it runs path P, then path Q.
+Step 2	
+Time = 10 + 6 = 16 ticks (half the threads idle during each part)
+Answer:  
+16 ticks (vs 10 if all took the same 10-tick path). Likewise P = 12, Q = 8 → 20 ticks.
+AlexNet (2012):
+ trained on two GTX 580 gaming GPUs (512 cores each) in 5–6 days and won ImageNet by >10 points — the start of modern deep learning on GPUs.
+Trick 4 — TPU (systolic array)
+DEFINITION — TPU (Tensor Processing Unit)
+Google's domain-specific AI accelerator (in use from 2015) built around a large grid of multiply-accumulate units for matrix multiplication; TPU v1 had a 256 × 256 array (65,536 MACs, 92 trillion operations/s). It is extremely efficient at matrix maths but cannot run general code — a CPU must feed it.
+DEFINITION — Systolic Array
+A grid of simple processing cells (multiply-accumulate) in which data values pulse rhythmically from cell to cell (A's rows enter from the left, B's columns from the top); each cell multiplies the pair it receives, adds to its running total and passes the values on. Each number is fetched from memory once and reused many times.
+DEFINITION — Multiply-Accumulate (MAC)
+The operation acc ← acc + a × b, the core operation of neural networks and matrix multiplication.
+Why:
+ one neuron = Σ input × weight (e.g. 1×5 + 2×7 = 19). Moving data costs far more energy than computing: a multiply ≈ 3.7 pJ, an on-chip SRAM read ≈ 5 pJ, a DRAM read ≈ 640 pJ (≈ 170 multiplies). A systolic array fetches each value once and passes it hand to hand.
+WORKED EXAMPLE — Matrix multiply (what a 2 × 2 systolic array computes): A = [[1, 2], [3, 4]], B = [[5, 6], [7, 8]]
+Step 1	
+C
+11
+ = 1×5 + 2×7 = 19;  C
+12
+ = 1×6 + 2×8 = 22
+Step 2	
+C
+21
+ = 3×5 + 4×7 = 43;  C
+22
+ = 3×6 + 4×8 = 50
+Step 3	
+Tick timeline: tick 1 top-left does 1×5; tick 2 top-left adds 2×7 (=19 
+✓
+), top-right 1×6, bottom-left 3×5; tick 3 top-right finishes 22, bottom-left 43, bottom-right starts 3×6; tick 4 bottom-right finishes 50.
+Answer:  
+C = [[19, 22], [43, 50]]; 8 multiplies + 4 adds; the bottom-right cell finishes last (tick 4). A 256 × 256 layer needs ≈ 16.7 million MACs.
+WORKED EXAMPLE — A = [[2, 0], [1, 3]], B = [[1, 4], [2, 1]]
+Step 1	
+C
+11
+ = 2×1 + 0×2 = 2;  C
+12
+ = 2×4 + 0×1 = 8
+Step 2	
+C
+21
+ = 1×1 + 3×2 = 7;  C
+22
+ = 1×4 + 3×1 = 7
+Answer:  
+C = [[2, 8], [7, 7]]; bottom-right finishes last (tick 4)
+Trick
+Analogy
+Best at
+Limit
+ILP (CPU core)
+smart cook
+any code, full of ifs and chains
+dependency chains, mispredictions, cost
+SIMD lanes
+multi-blade chopper
+same op on a row of numbers
+few lanes, all must do the same op
+GPU (SIMT)
+langar kitchen
+same small program on millions of items
+divergence, data hunger
+TPU (systolic)
+assembly line
+huge matrix multiplies
+does little else
+Which trick?
+ game drawing a 4K screen → GPU; your Python script → CPU core (ILP); face unlock → Neural Engine/TPU-style; turning up a song's volume → SIMD.
+L24 · Heterogeneous Computing, Security (Spectre/Meltdown) & Wrap-Up
+DEFINITION — Heterogeneous Computing
+Using different kinds of processors in one system (CPU big and little cores, GPU, NPU/TPU, DSP, camera and security units), each running the type of work it is best at, to maximise performance per watt.
+DEFINITION — big.LITTLE
+A heterogeneous CPU design (Arm, 2011) that pairs a few big, fast, power-hungry out-of-order cores with several small, efficient cores running the SAME ISA; the OS scheduler moves threads between them (e.g. Intel P-cores + E-cores; Apple A17 Pro: 2 performance + 4 efficiency cores).
+DEFINITION — Unified Memory
+A design (e.g. Apple M-series) where CPU, GPU and neural engine share one physical memory, so data does not need to be copied over a bus (PCIe) between separate memories — saving time and energy.
+DEFINITION — NPU / Neural Engine
+An on-chip accelerator specialised for neural-network inference (matrix/tensor operations), like a small TPU.
+DEFINITION — DPU (Data Processing Unit)
+A data-centre chip dedicated to moving and processing network/storage data so the CPU does not have to.
+Example — one photo on a phone:
+ camera unit captures pixels → neural engine finds faces and removes noise → GPU applies filters → big CPU core saves the file → LITTLE core uploads later. The 
+OS scheduler
+ picks big/LITTLE cores; 
+libraries and drivers
+ decide CPU vs GPU vs NPU.
+Data centre:
+ CPU = manager (OS, splitting jobs), GPU = workforce (training), TPU/AI chip = specialist (matrix maths at scale), DPU = postal service (network data).
+Security: Spectre and Meltdown (2018)
+DEFINITION — Speculative Execution
+Executing instructions before it is known that they are needed (e.g. past a predicted branch); if the guess was wrong the results are discarded. It hides latency and is used by all high-performance CPUs.
+DEFINITION — Side-Channel Attack
+An attack that learns secret data not from the program's outputs but from indirect physical effects such as timing, power or cache state.
+DEFINITION — Spectre
+A class of attacks (2018) that tricks a CPU's branch predictor into speculatively executing code that reads secret data; although the wrong-path results are discarded, they leave traces in the cache, which the attacker measures by timing (cache side channel) to recover the secret. It affects nearly all modern CPUs.
+DEFINITION — Meltdown
+An attack (2018, mainly Intel CPUs) that exploits out-of-order execution: a user program reads kernel memory, and the data is used speculatively before the permission check raises a fault, leaving cache traces that reveal it. Fixed mainly by separating kernel and user page tables (KPTI) and in newer hardware.
+How Spectre (variant 1, bounds-check bypass) works:
+Train:
+ call 
+if (x < size) y = array2[array1[x] × 4096];
+ many times with valid x so the predictor learns "taken".
+Flush:
+ evict array2 from the cache.
+Attack:
+ call with a huge, out-of-bounds x. The CPU predicts "taken" and speculatively reads the secret byte array1[x], then loads array2[secret × 4096] into the cache before the misprediction is noticed and squashed.
+Measure (flush+reload):
+ time accesses to each array2[k × 4096]; the one that is fast (cached) reveals k = secret.
+Lesson:
+ "flushing undoes the wrong-path work" — except the CACHE. Architecture state is restored, micro-architectural state is not.
+Spectre
+Meltdown
+Exploits
+branch prediction + speculative execution
+out-of-order execution past a permission check
+Reads
+memory of another program/process (same privilege)
+kernel memory from user space
+Leak channel
+cache timing
+cache timing
+Affected
+almost all modern CPUs (Intel, AMD, ARM)
+mainly Intel (some ARM)
+Mitigations
+lfence/speculation barriers, retpoline, index masking, microcode
+KPTI (kernel page-table isolation), hardware fixes
+Real consequences and the wrap-up
+Cost to the world (L24):
+ cobalt, tin, tantalum and tungsten from mines in DR Congo (including child labour); huge ultra-pure water use by fabs (Taiwan's 2021 drought); data centres used ~415 TWh (~1.5% of world electricity) in 2024 and evaporate large amounts of water for cooling; low-paid data-labelling workers; 62 million tonnes of e-waste in 2022, only 22% properly recycled. Architects can help: performance per watt, less data movement, efficient chips for cheap phones, repairable long-lasting devices, closed-loop cooling.
+India's chip moment:
+ ~20% of the world's chip-design engineers work in India; the India Semiconductor Mission funds fabs and packaging (Tata–PSMC fab at Dholera, Micron at Sanand); ISRO's Vikram 3201 is an Indian-made 32-bit processor.
+Where the field is heading:
+ AI hardware, chiplets & 3D stacking (HBM), open RISC-V, secure-by-design chips, energy-efficient computing.
+EXAM POINT:  
+The whole course in five sentences: (1) every computation reduces to Boolean logic in gates made of transistors; (2) a CPU turns instructions into control signals, made fast by pipelining, prediction and out-of-order execution; (3) the memory hierarchy works because locality is real; (4) parallelism comes in many shapes — cores, SIMD lanes, GPU threads, systolic arrays; (5) real chips are heterogeneous, imperfect and costly to the planet.
+ Unit 7 · Labs & Section B: Coding and Debugging
+How Section B is marked (any 4 of 6 × 5 marks)
+Expect four kinds of question: 
+(1) write
+ a short Verilog module or MIPS program; 
+(2) trace
+ code and give register/memory values or output; 
+(3) find and fix bugs
+; 
+(4) hand-assemble/decode
+ an instruction. Every program below was run in a simulator (Icarus Verilog for Verilog, SPIM — same syntax as MARS — for MIPS) and the outputs shown are real.
+TIP:  
+For a 5-mark coding answer: write the code with a comment on every important line, state which registers hold which variables at the top, and (for Verilog) show a 3–4 line testbench or the expected truth table. Comments are cheap marks.
+Verilog Essentials (Labs 01–07)
+DEFINITION — Verilog (HDL)
+A Hardware Description Language used to describe digital circuits as text so they can be simulated and synthesised into real gates. A design is made of modules with input/output ports.
+Concept
+Meaning / rule
+module … endmodule
+one hardware block with ports (input, output)
+wire
+a connection; driven by 
+assign
+ or by a module output
+reg
+a variable assigned inside 
+always
+ (not necessarily a flip-flop)
+assign y = a & b;
+continuous assignment → combinational logic
+always @(*)
+combinational block; @(*) puts every input in the sensitivity list
+always @(posedge clk)
+sequential block → flip-flops updated at the rising edge
+= (blocking)
+use in combinational always blocks
+<= (non-blocking)
+use in sequential (clocked) always blocks
+&   ~   ^   and the bar symbol
+bitwise AND, NOT, XOR, and OR (the vertical bar)
+{a, b}
+concatenation;  {4{x}} = replicate x four times
+4'b1010, 8'hFF, 3'd5
+sized literals: binary, hex, decimal
+initial, #10, $display, $monitor, $finish
+testbench-only: start block, delay, print, stop
+$dumpfile / $dumpvars
+write a VCD waveform to view in GTKWave
+Lab 01 · Logic gates in Verilog
+// Lab 01: all basic gates in one module (dataflow style)
+module gates (
+    input  wire a, b,
+    output wire y_and, y_or, y_not, y_nand, y_nor, y_xor, y_xnor
+);
+    assign y_and  = a & b;
+    assign y_or   = a | b;
+    assign y_not  = ~a;
+    assign y_nand = ~(a & b);
+    assign y_nor  = ~(a | b);
+    assign y_xor  = a ^ b;
+    assign y_xnor = ~(a ^ b);
+endmodule
+
+// Testbench: apply all 4 input combinations and print the truth table
+module tb_gates;
+    reg  a, b;
+    wire y_and, y_or, y_not, y_nand, y_nor, y_xor, y_xnor;
+    integer i;
+    gates dut (.a(a), .b(b), .y_and(y_and), .y_or(y_or), .y_not(y_not),
+               .y_nand(y_nand), .y_nor(y_nor), .y_xor(y_xor), .y_xnor(y_xnor));
+    initial begin
+        $dumpfile("gates.vcd"); $dumpvars(0, tb_gates);   // waveform for GTKWave
+        $display("a b | AND OR NOT NAND NOR XOR XNOR");
+        for (i = 0; i < 4; i = i + 1) begin
+            {a, b} = i;          // 00, 01, 10, 11
+            #10;
+            $display("%b %b |  %b   %b   %b    %b    %b   %b    %b",
+                     a, b, y_and, y_or, y_not, y_nand, y_nor, y_xor, y_xnor);
+        end
+        $finish;
+    end
+endmodule
+Simulation output:
+a b | AND OR NOT NAND NOR XOR XNOR
+0 0 |  0   0   1    1    1   0    1
+0 1 |  0   1   1    1    0   1    0
+1 0 |  0   1   0    1    0   1    0
+1 1 |  1   1   0    0    0   0    1
+Lab 02 · K-map minimisation, checked in Verilog
+The 8-minterm SOP F = Σm(0, 2, 5, 7, 8, 10, 13, 15) and the K-map result F = B
+′
+D
+′
+ + BD are compared on all 16 input rows.
+// Lab 02: original SOP F = sum m(0,2,5,7,8,10,13,15)
+//         vs minimised  F = B'D' + BD
+module f_original (input wire a, b, c, d, output wire f);
+    assign f = (~a&~b&~c&~d) | (~a&~b&c&~d) | (~a&b&~c&d) | (~a&b&c&d) |
+               ( a&~b&~c&~d) | ( a&~b&c&~d) | ( a&b&~c&d) | ( a&b&c&d);
+endmodule
+
+module f_min (input wire a, b, c, d, output wire f);
+    assign f = (~b & ~d) | (b & d);      // = ~(b ^ d)
+endmodule
+
+// Exhaustive check: both circuits must agree on all 16 rows
+module tb_kmap;
+    reg  a, b, c, d;
+    wire f1, f2;
+    integer i, errors = 0;
+    f_original u1 (a, b, c, d, f1);
+    f_min      u2 (a, b, c, d, f2);
+    initial begin
+        for (i = 0; i < 16; i = i + 1) begin
+            {a, b, c, d} = i; #5;
+            if (f1 !== f2) begin
+                errors = errors + 1;
+                $display("MISMATCH at m%0d", i);
+            end
+        end
+        if (errors == 0) $display("PASS: minimised circuit matches all 16 rows");
+        $finish;
+    end
+endmodule
+Output: 
+PASS: minimised circuit matches all 16 rows
+ — 8 four-input ANDs + an 8-input OR became 2 ANDs + 1 OR (or one XNOR).
+Lab 03 · Build a 4-bit adder (half adder → full adder → ripple)
+// Lab 03: half adder -> full adder -> 4-bit ripple-carry adder (structural)
+module half_adder (input wire a, b, output wire sum, carry);
+    assign sum   = a ^ b;
+    assign carry = a & b;
+endmodule
+
+module full_adder (input wire a, b, cin, output wire sum, cout);
+    wire s1, c1, c2;
+    half_adder ha1 (.a(a),  .b(b),   .sum(s1),  .carry(c1));   // A + B
+    half_adder ha2 (.a(s1), .b(cin), .sum(sum), .carry(c2));   // + Cin
+    assign cout = c1 | c2;                                      // either carry
+endmodule
+
+module ripple_adder4 (
+    input  wire [3:0] a, b,
+    input  wire       cin,
+    output wire [3:0] sum,
+    output wire       cout
+);
+    wire c1, c2, c3;                       // internal carries ripple upward
+    full_adder fa0 (a[0], b[0], cin, sum[0], c1);
+    full_adder fa1 (a[1], b[1], c1,  sum[1], c2);
+    full_adder fa2 (a[2], b[2], c2,  sum[2], c3);
+    full_adder fa3 (a[3], b[3], c3,  sum[3], cout);
+endmodule
+
+module tb_adder;
+    reg  [3:0] a, b;  reg cin;
+    wire [3:0] sum;   wire cout;
+    integer i, j, errors = 0;
+    ripple_adder4 dut (a, b, cin, sum, cout);
+    initial begin
+        cin = 0;
+        for (i = 0; i < 16; i = i + 1)
+            for (j = 0; j < 16; j = j + 1) begin
+                a = i; b = j; #5;
+                if ({cout, sum} !== a + b) errors = errors + 1;
+            end
+        a = 4'd13; b = 4'd11; #5;
+        $display("13 + 11 = %0d (cout=%b sum=%b)", {cout, sum}, cout, sum);
+        $display("errors = %0d", errors);
+        $finish;
+    end
+endmodule
+Output: 
+13 + 11 = 24 (cout=1 sum=1000)
+ and 
+errors = 0
+ over all 256 input pairs. The 5th bit (cout = 1) is the unsigned overflow of a 4-bit result.
+TIP:  
+A one-line behavioural adder is also correct: 
+assign {cout, sum} = a + b + cin;
+ — the structural version shows the hardware; the behavioural one lets the synthesis tool choose (e.g. carry-lookahead).
+Lab 04 · Arithmetic unit: add/subtract with flags
+// Lab 04: 4-bit add/subtract unit with flags (two's complement)
+// sub = 0 : result = a + b      sub = 1 : result = a - b = a + ~b + 1
+module addsub4 (
+    input  wire [3:0] a, b,
+    input  wire       sub,
+    output wire [3:0] result,
+    output wire       carry,     // unsigned overflow / no-borrow
+    output wire       overflow,  // signed overflow  = Cin(MSB) xor Cout(MSB)
+    output wire       zero,
+    output wire       negative
+);
+    wire [3:0] b_in = b ^ {4{sub}};          // invert b when subtracting
+    wire [4:0] full = a + b_in + sub;        // +1 completes two's complement
+    assign result   = full[3:0];
+    assign carry    = full[4];
+    // signed overflow: operands (as added) share a sign but result differs
+    assign overflow = (a[3] == b_in[3]) && (result[3] != a[3]);
+    assign zero     = (result == 4'b0000);
+    assign negative = result[3];
+endmodule
+
+// Small ALU: op 00 add, 01 sub, 10 and, 11 or
+module alu4 (input wire [3:0] a, b, input wire [1:0] op, output reg [3:0] y);
+    always @(*) begin
+        case (op)
+            2'b00: y = a + b;
+            2'b01: y = a - b;
+            2'b10: y = a & b;
+            2'b11: y = a | b;
+            default: y = 4'b0000;
+        endcase
+    end
+endmodule
+
+module tb_addsub;
+    reg [3:0] a, b; reg sub;
+    wire [3:0] r; wire c, v, z, n;
+    addsub4 dut (a, b, sub, r, c, v, z, n);
+    initial begin
+        a = 4'd5;    b = 4'd4;    sub = 0;   // +5 + +4 -> overflow
+        #5 $display("+5 + +4 = %b V=%b", r, v);
+        a = 4'd5;    b = 4'd3;    sub = 1;   // +5 - +3 = 0010
+        #5 $display("+5 - +3 = %b V=%b", r, v);
+        a = 4'b1010; b = 4'b1011; sub = 0;   // -6 + -5 -> overflow
+        #5 $display("-6 + -5 = %b V=%b", r, v);
+        a = 4'd6;    b = 4'b1100; sub = 0;   // +6 + -4 = 0010
+        #5 $display("+6 + -4 = %b V=%b", r, v);
+        $finish;
+    end
+endmodule
+Output:
++5 + +4 = 1001 V=1      (overflow: +9 does not fit in -8..+7)
++5 - +3 = 0010 V=0
+-6 + -5 = 0101 V=1      (overflow: -11 does not fit)
++6 + -4 = 0010 V=0      (opposite signs never overflow)
+Key idea:
+ subtraction uses the SAME adder: b is XORed with 
+sub
+ (inverts it when sub = 1) and 
+sub
+ is also the carry-in (+1) — that is two's complement A − B = A + B
+′
+ + 1.
+Lab 05 · Flip-flop waveform: latch vs flip-flop
+// Lab 05: D latch (level-sensitive) vs D flip-flop (edge-triggered)
+module d_latch (input wire d, en, output reg q);
+    always @(*)
+        if (en) q = d;            // transparent while en = 1, else holds
+endmodule
+
+module d_ff (input wire d, clk, rst, output reg q);
+    always @(posedge clk or posedge rst)   // asynchronous reset
+        if (rst) q <= 1'b0;
+        else     q <= d;          // samples d only at the rising edge
+endmodule
+
+module tb_ff;
+    reg d = 0, clk = 0, rst = 1;
+    wire q_latch, q_ff;
+    d_latch L (.d(d), .en(clk), .q(q_latch));
+    d_ff    F (.d(d), .clk(clk), .rst(rst), .q(q_ff));
+    always #5 clk = ~clk;                      // period 10
+    initial begin
+        $dumpfile("ff.vcd"); $dumpvars(0, tb_ff);
+        $monitor("t=%0t clk=%b d=%b | latch=%b ff=%b",
+                 $time, clk, d, q_latch, q_ff);
+        #2  rst = 0;
+        #4  d = 1;    // t=6 : clk high -> latch follows at once, ff waits
+        #2  d = 0;    // t=8 : latch follows again
+        #4  d = 1;    // t=12: clk low -> latch holds
+        #10 d = 0;    // t=22
+        #10 $finish;
+    end
+endmodule
+Output (rst released at t = 2; clock rises at t = 5, 15, 25):
+t=5  clk=1 d=0 | latch=0 ff=0
+t=6  clk=1 d=1 | latch=1 ff=0  <- latch follows d at once; ff waits for an edge
+t=8  clk=1 d=0 | latch=0 ff=0     <- latch follows again
+t=12 clk=0 d=1 | latch=0 ff=0     <- clk low: latch holds
+t=15 clk=1 d=1 | latch=1 ff=1     <- rising edge: ff samples d = 1
+t=22 clk=0 d=0 | latch=1 ff=1     <- both hold
+t=25 clk=1 d=0 | latch=0 ff=0     <- rising edge: ff samples d = 0
+Lab 06 · 8-bit register file
+// Lab 06: 8 x 8-bit register file
+// 2 read ports (combinational), 1 write port (synchronous)
+module regfile8x8 (
+    input  wire       clk,
+    input  wire       we,              // write enable
+    input  wire [2:0] waddr,           // which register to write
+    input  wire [7:0] wdata,
+    input  wire [2:0] raddr1, raddr2,  // two read addresses
+    output wire [7:0] rdata1, rdata2
+);
+    reg [7:0] regs [0:7];              // 8 registers x 8 bits = 64 flip-flops
+    integer i;
+    initial for (i = 0; i < 8; i = i + 1) regs[i] = 8'd0;
+
+    // write: decoder (waddr) + write enable, happens on the clock edge
+    always @(posedge clk)
+        if (we) regs[waddr] <= wdata;
+
+    // reads: two 8:1 multiplexers, no clock needed
+    assign rdata1 = regs[raddr1];
+    assign rdata2 = regs[raddr2];
+endmodule
+
+module tb_regfile;
+    reg clk = 0, we = 0; reg [2:0] wa, r1, r2; reg [7:0] wd;
+    wire [7:0] d1, d2;
+    regfile8x8 rf (clk, we, wa, wd, r1, r2, d1, d2);
+    always #5 clk = ~clk;
+    initial begin
+        we = 1; wa = 3'd2; wd = 8'd10; #10;    // R2 = 10
+        wa = 3'd5; wd = 8'd25;         #10;    // R5 = 25
+        we = 0; wa = 3'd2; wd = 8'd99; #10;    // ignored: we = 0
+        r1 = 3'd2; r2 = 3'd5; #1;
+        $display("R2=%0d R5=%0d sum=%0d", d1, d2, d1 + d2);   // 10 25 35
+        $finish;
+    end
+endmodule
+Output: 
+R2=10 R5=25 sum=35
+ — the third write is ignored because we = 0. Reads are 
+assign
+ (combinational, two 8:1 MUXes); writes are inside 
+always @(posedge clk)
+ (decoder + write-enable).
+Lab 07 · FSM sequence detector (Moore, "1011", overlapping)
+// Lab 07: Moore FSM that detects 1011 (overlapping). Output z = 1 in state S4.
+module seq1011_moore (
+    input  wire clk, rst, x,
+    output wire z
+);
+    localparam S0 = 3'd0,   // nothing matched
+               S1 = 3'd1,   // "1"
+               S2 = 3'd2,   // "10"
+               S3 = 3'd3,   // "101"
+               S4 = 3'd4;   // "1011" found
+    reg [2:0] state, next;
+
+    // 1) state register (sequential)
+    always @(posedge clk or posedge rst)
+        if (rst) state <= S0;
+        else     state <= next;
+
+    // 2) next-state logic (combinational)
+    always @(*) begin
+        case (state)
+            S0: next = x ? S1 : S0;
+            S1: next = x ? S1 : S2;
+            S2: next = x ? S3 : S0;
+            S3: next = x ? S4 : S2;
+            S4: next = x ? S1 : S2;   // overlap: reuse the tail of 1011
+            default: next = S0;       // unused codes go back to reset
+        endcase
+    end
+
+    // 3) output logic (Moore: depends on state only)
+    assign z = (state == S4);
+endmodule
+
+module tb_seq;
+    reg clk = 0, rst = 1, x = 0;
+    wire z;
+    reg [10:0] pattern = 11'b10110110111;   // sent MSB first
+    integer i;
+    seq1011_moore dut (clk, rst, x, z);
+    always #5 clk = ~clk;
+    initial begin
+        #12 rst = 0;
+        for (i = 10; i >= 0; i = i - 1) begin
+            x = pattern[i];
+            @(posedge clk); #1;
+            $display("in=%b state=%0d z=%b", x, dut.state, z);
+        end
+        $finish;
+    end
+endmodule
+Input 1 0 1 1 0 1 1 0 1 1 1 → z = 1 after the 4th, 7th and 10th bits (three overlapping matches):
+in=1 state=1 z=0
+in=0 state=2 z=0
+in=1 state=3 z=0
+in=1 state=4 z=1    <- 1011 found
+in=0 state=2 z=0    <- tail "10" reused (overlap)
+in=1 state=3 z=0
+in=1 state=4 z=1
+...
+Three-block FSM template:
+ (1) state register 
+always @(posedge clk)
+; (2) next-state logic 
+always @(*)
+ with 
+case
+; (3) output logic (
+assign
+ for Moore). Always include 
+default
+ and a reset.
+Extra · Synchronous mod-10 counter
+// Extra: 4-bit synchronous up-counter with enable and synchronous mod-10 wrap
+module counter_mod10 (input wire clk, rst, en, output reg [3:0] q);
+    always @(posedge clk)
+        if (rst)            q <= 4'd0;
+        else if (en) begin
+            if (q == 4'd9)  q <= 4'd0;     // mod-10: 0..9
+            else            q <= q + 4'd1;
+        end
+endmodule
+
+module tb_counter;
+    reg clk = 0, rst = 1, en = 1; wire [3:0] q;
+    integer i;
+    counter_mod10 c (clk, rst, en, q);
+    always #5 clk = ~clk;
+    initial begin
+        #12 rst = 0;
+        for (i = 0; i < 12; i = i + 1) begin
+            @(posedge clk); #1 $write("%0d ", q);
+        end
+        $display(""); $finish;
+    end
+endmodule
+Output: 
+1 2 3 4 5 6 7 8 9 0 1 2
+ (wraps after 9 — synchronous reset, no glitches).
+MIPS Essentials (Labs 09–12)
+Item
+Meaning
+.data / .text
+start the data section / code section
+.word 5, 7
+32-bit integers in memory
+.byte, .space 40
+single bytes / reserve 40 bytes
+.asciiz "hi"
+string with a 0 terminator
+.globl main
+make the label main visible (program entry)
+li $t0, 5
+load immediate (pseudo-instruction)
+la $a0, label
+load the address of a label (pseudo)
+move $t0, $t1
+copy register (pseudo for add $t0, $t1, $zero)
+lw / sw
+load / store a 4-byte word
+lb / lbu / sb
+load byte signed / unsigned, store byte
+mul $d, $s, $t
+multiply (low 32 bits)
+sll / srl / sra
+shift left logical / right logical / right arithmetic
+blt, bgt, ble, bge
+pseudo-branches (assembler builds them from slt + bne/beq)
+Syscall ($v0 =)
+Action
+Arguments / result
+1
+print integer
+$a0 = integer
+4
+print string
+$a0 = address of .asciiz string
+5
+read integer
+result in $v0
+8
+read string
+$a0 = buffer, $a1 = length
+10
+exit program
+—
+11
+print character
+$a0 = character
+12
+read character
+result in $v0
+Lab 09 · Introduction to MIPS assembly (read two numbers, print sum)
+# Lab 09: read two integers, print their sum (MARS / SPIM)
+        .data
+prompt: .asciiz "Enter two integers:\n"
+msg:    .asciiz "Sum = "
+newline:.asciiz "\n"
+
+        .text
+        .globl main
+main:   li   $v0, 4            # syscall 4 = print string
+        la   $a0, prompt       # $a0 = address of the string
+        syscall
+
+        li   $v0, 5            # syscall 5 = read integer -> $v0
+        syscall
+        move $t0, $v0          # t0 = first number
+
+        li   $v0, 5
+        syscall
+        move $t1, $v0          # t1 = second number
+
+        add  $t2, $t0, $t1     # t2 = t0 + t1
+
+        li   $v0, 4
+        la   $a0, msg
+        syscall
+        li   $v0, 1            # syscall 1 = print integer in $a0
+        move $a0, $t2
+        syscall
+        li   $v0, 4
+        la   $a0, newline
+        syscall
+
+        li   $v0, 10           # syscall 10 = exit
+        syscall
+Run with input 7 and 5 → 
+Sum = 12
+. Pattern for every syscall: 
+put the code in $v0, the argument in $a0, then 
+syscall
+.
+Lab 10 · Assembly style comparison (vector add C[i] = A[i] + B[i], 3 elements)
+; CISC (x86-like): arithmetic can read memory directly
+mov eax, [A]      ; eax = A[0]
+add eax, [B]      ; + B[0]     (memory operand)
+mov [C], eax
+mov eax, [A+4]
+add eax, [B+4]
+mov [C+4], eax
+mov eax, [A+8]
+add eax, [B+8]
+mov [C+8], eax    ; 9 instructions, variable length
+# RISC (MIPS): only lw/sw touch memory   ($s0=&A, $s1=&B, $s2=&C)
+lw  $t0, 0($s0)
+lw  $t1, 0($s1)
+add $t2, $t0, $t1
+sw  $t2, 0($s2)
+lw  $t0, 4($s0)
+lw  $t1, 4($s1)
+add $t2, $t0, $t1
+sw  $t2, 4($s2)
+lw  $t0, 8($s0)
+lw  $t1, 8($s1)
+add $t2, $t0, $t1
+sw  $t2, 8($s2)   # 12 instructions, all 32 bits, each simple
+CISC: 9 instructions (denser code). RISC: 12 instructions, but every one is fixed-length and single-step — easy to pipeline.
+Lab 11 · Hand-assemble MIPS instructions — practice set
+Instruction
+Fields (binary)
+Hex
+addi $t0, $zero, 5
+001000 00000 01000 0000000000000101
+0x20080005
+add $t1, $s1, $s2
+000000 10001 10010 01001 00000 100000
+0x02324820
+add $t0, $t1, $t2
+000000 01001 01010 01000 00000 100000
+0x012A4020
+sub $t5, $t6, $t7
+000000 01110 01111 01101 00000 100010
+0x01CF6822
+lw $t0, 8($sp)
+100011 11101 01000 0000000000001000
+0x8FA80008
+lw $t1, 16($sp)
+100011 11101 01001 0000000000010000
+0x8FA90010
+sw $t4, 12($sp)
+101011 11101 01100 0000000000001100
+0xAFAC000C
+beq $s0, $s1, +3
+000100 10000 10001 0000000000000011
+0x12110003
+addi $t0, $t0, −1
+001000 01000 01000 1111111111111111
+0x2108FFFF
+sll $t1, $t0, 2
+000000 00000 01000 01001 00010 000000
+0x00084880
+NOTE:  
+For sll the source register is in the 
+rt
+ field and rs = 0; the shift amount goes in shamt. Negative immediates are written in 16-bit two's complement (−1 = 0xFFFF).
+Lab 12 · Iterative factorial
+# Lab 12: iterative factorial
+# int fact(int n){ int r = 1; while (n > 1) { r = r * n; n--; } return r; }
+        .data
+ask:    .asciiz "n = "
+ans:    .asciiz "n! = "
+        .text
+        .globl main
+main:   li   $v0, 4
+        la   $a0, ask
+        syscall
+        li   $v0, 5            # read n
+        syscall
+        move $a0, $v0          # argument in $a0
+        jal  fact              # result comes back in $v0
+        move $s0, $v0          # keep it safe
+        li   $v0, 4
+        la   $a0, ans
+        syscall
+        li   $v0, 1
+        move $a0, $s0
+        syscall
+        li   $v0, 10
+        syscall
+
+# ---- leaf function: no jal inside, so $ra need not be saved ----
+fact:   li   $v0, 1            # r = 1
+loop:   slti $t0, $a0, 2       # t0 = (n < 2)
+        bne  $t0, $zero, done  # exit when n <= 1
+        mul  $v0, $v0, $a0     # r = r * n
+        addi $a0, $a0, -1      # n--
+        j    loop
+done:   jr   $ra               # return r in $v0
+Input 5 → 
+n! = 120
+. 
+fact
+ is a 
+leaf
+ function (no 
+jal
+ inside), so it does not need to save $ra or use the stack.
+Recursive factorial (full program)
+# Recursive factorial with a proper stack frame
+        .text
+        .globl main
+main:   li   $v0, 5            # read n
+        syscall
+        move $a0, $v0
+        jal  fact
+        move $a0, $v0          # print result
+        li   $v0, 1
+        syscall
+        li   $v0, 10
+        syscall
+
+fact:   addi $sp, $sp, -8      # prologue: make room for 2 words
+        sw   $ra, 4($sp)       # save return address (we call jal below)
+        sw   $a0, 0($sp)       # save n
+        slti $t0, $a0, 2       # n < 2 ?
+        beq  $t0, $zero, recur
+        li   $v0, 1            # base case: return 1
+        j    exit
+recur:  addi $a0, $a0, -1      # fact(n - 1)
+        jal  fact
+        lw   $a0, 0($sp)       # restore n
+        mul  $v0, $a0, $v0     # n * fact(n - 1)
+exit:   lw   $ra, 4($sp)       # epilogue
+        addi $sp, $sp, 8
+        jr   $ra
+Input 6 → 
+720
+. Compare with the iterative version: recursion needs a stack frame per call (saves $ra and n).
+Arrays: sum, maximum, count evens
+# Sum, maximum and count of even numbers in an array
+        .data
+arr:    .word 7, -3, 12, 5, 20, 8
+n:      .word 6
+s1:     .asciiz "sum = "
+s2:     .asciiz "\nmax = "
+s3:     .asciiz "\nevens = "
+        .text
+        .globl main
+main:   la   $s0, arr          # s0 = base address
+        lw   $s1, n            # s1 = n
+        li   $t0, 0            # i = 0
+        li   $s2, 0            # sum = 0
+        lw   $s3, 0($s0)       # max = arr[0]
+        li   $s4, 0            # evens = 0
+loop:   slt  $t1, $t0, $s1     # i < n ?
+        beq  $t1, $zero, end
+        sll  $t2, $t0, 2       # offset = i * 4
+        add  $t2, $s0, $t2     # address of arr[i]
+        lw   $t3, 0($t2)       # t3 = arr[i]
+        add  $s2, $s2, $t3     # sum += arr[i]
+        slt  $t4, $s3, $t3     # max < arr[i] ?
+        beq  $t4, $zero, noMax
+        move $s3, $t3          # max = arr[i]
+noMax:  andi $t5, $t3, 1       # lowest bit: 0 means even
+        bne  $t5, $zero, odd
+        addi $s4, $s4, 1       # evens++
+odd:    addi $t0, $t0, 1       # i++
+        j    loop
+end:    li $v0, 4
+        la $a0, s1
+        syscall
+        li $v0, 1
+        move $a0, $s2
+        syscall
+        li $v0, 4
+        la $a0, s2
+        syscall
+        li $v0, 1
+        move $a0, $s3
+        syscall
+        li $v0, 4
+        la $a0, s3
+        syscall
+        li $v0, 1
+        move $a0, $s4
+        syscall
+        li $v0, 10
+        syscall
+Output: 
+sum = 49
+, 
+max = 20
+, 
+evens = 3
+. Address of arr[i] = base + i × 4 (
+sll $t2, $t0, 2
+). Even test: lowest bit = 0 (
+andi $t5, $t3, 1
+).
+Functions: sum 1..n, Fibonacci, string length
+# Sum 1..n (function), Fibonacci (iterative) and string length
+        .data
+str:    .asciiz "MIPS"
+        .text
+        .globl main
+main:   li   $a0, 10
+        jal  sumN              # v0 = 1 + 2 + ... + 10 = 55
+        move $a0, $v0
+        li   $v0, 1
+        syscall
+        li   $a0, ' '
+        li   $v0, 11           # print character
+        syscall
+
+        li   $a0, 10
+        jal  fib               # fib(10) = 55
+        move $a0, $v0
+        li   $v0, 1
+        syscall
+        li   $a0, ' '
+        li   $v0, 11
+        syscall
+
+        la   $a0, str
+        jal  strlen            # 4
+        move $a0, $v0
+        li   $v0, 1
+        syscall
+        li   $v0, 10
+        syscall
+
+sumN:   li   $v0, 0            # s = 0
+        li   $t0, 1            # i = 1
+sLoop:  slt  $t1, $a0, $t0     # n < i  means i > n
+        bne  $t1, $zero, sEnd
+        add  $v0, $v0, $t0     # s += i
+        addi $t0, $t0, 1
+        j    sLoop
+sEnd:   jr   $ra
+
+fib:    li   $t0, 0            # a = fib(0)
+        li   $t1, 1            # b = fib(1)
+        beq  $a0, $zero, fZero
+fLoop:  addi $a0, $a0, -1
+        beq  $a0, $zero, fEnd
+        add  $t2, $t0, $t1     # t = a + b
+        move $t0, $t1          # a = b
+        move $t1, $t2          # b = t
+        j    fLoop
+fEnd:   move $v0, $t1
+        jr   $ra
+fZero:  li   $v0, 0
+        jr   $ra
+
+strlen: li   $v0, 0            # count = 0
+lLoop:  lb   $t0, 0($a0)       # load one byte (char)
+        beq  $t0, $zero, lEnd  # stop at the '\0' terminator
+        addi $v0, $v0, 1
+        addi $a0, $a0, 1       # next byte (chars are 1 byte, not 4)
+        j    lLoop
+lEnd:   jr   $ra
+Output: 
+55 55 4
+. Note strings use 
+lb
+ and step by 1 byte; integer arrays use 
+lw
+ and step by 4 bytes.
+Tracing Practice (what is the result?)
+WORKED EXAMPLE — Trace this loop
+        li   $t0, 5
+        li   $t1, 0
+L:      add  $t1, $t1, $t0
+        addi $t0, $t0, -1
+        bne  $t0, $zero, L
+Step 1	
+Iterations: t1 = 5, 9, 12, 14, 15 while t0 = 4, 3, 2, 1, 0
+Answer:  
+$t1 = 15 (= 5 + 4 + 3 + 2 + 1), $t0 = 0, the loop body runs 5 times.
+WORKED EXAMPLE — Trace shifts and logic — $t0 = 0x0000000F initially
+sll  $t1, $t0, 4       # t1 = ?
+srl  $t2, $t1, 2       # t2 = ?
+or   $t3, $t1, $t0     # t3 = ?
+andi $t4, $t3, 0x3C    # t4 = ?
+Step 1	
+sll by 4 = × 16 → 0xF0 (240)
+Step 2	
+srl by 2 = ÷ 4 → 0x3C (60)
+Step 3	
+0xF0 OR 0x0F = 0xFF
+Step 4	
+0xFF AND 0x3C = 0x3C
+Answer:  
+t1 = 0xF0, t2 = 0x3C, t3 = 0xFF, t4 = 0x3C
+WORKED EXAMPLE — slt with negative numbers — $t0 = −1 (0xFFFFFFFF), $t1 = 1
+Step 1	
+slt $t2, $t0, $t1 → signed: −1 < 1 → t2 = 1
+Step 2	
+sltu $t3, $t0, $t1 → unsigned: 4,294,967,295 < 1 is false → t3 = 0
+Answer:  
+t2 = 1, t3 = 0 — the same bits mean different numbers (L4).
+Debugging Guide
+MIPS bug checklist
+Bug
+Symptom
+Fix
+index not multiplied by 4
+"unaligned address" error / wrong element
+sll $t, $i, 2 before adding the base
+if-else without 
+j Done
+then-part falls into else-part
+add 
+j Done
+ at the end of the then-part
+branch condition not reversed
+body runs when it should not
+branch AWAY on the opposite test (bne for ==)
+$ra not saved in non-leaf function
+program loops forever / returns to wrong place
+push $ra in prologue, pop before jr $ra
+$t register used after a call
+value silently changed
+use an $s register (saved) or save $t on the stack
+$s register used but not saved
+caller's value destroyed
+save/restore $s in prologue/epilogue
+unbalanced stack
+caller's data corrupted
+every addi $sp,−N matched by +N
+lw on chars / +4 on strings
+wrong characters
+lb and +1 for bytes
+off-by-one (<= vs <)
+one extra/missing iteration
+check the loop exit test with a small n
+writing to $zero
+result always 0
+choose a real destination register
+syscall code in wrong register
+wrong system call
+code goes in $v0, argument in $a0
+WORKED EXAMPLE — Debug 1 — array sum crashes
+# buggy                                 # fixed
+loop: slt  $t1, $t0, $a1                loop: slt  $t1, $t0, $a1
+      beq  $t1, $zero, end                    beq  $t1, $zero, end
+      add  $t2, $a0, $t0   # BUG              sll  $t2, $t0, 2      # i * 4
+      lw   $t3, 0($t2)                        add  $t2, $a0, $t2
+      add  $v0, $v0, $t3                      lw   $t3, 0($t2)
+      addi $t0, $t0, 1                        add  $v0, $v0, $t3
+      j    loop                               addi $t0, $t0, 1
+                                              j    loop
+Answer:  
+Bug — the index was not scaled by 4 (words are 4 bytes), so i = 1 gives an unaligned address. Fix: 
+sll $t2, $t0, 2
+ before adding the base.
+WORKED EXAMPLE — Debug 2 — max function always returns b
+        slt  $t0, $a1, $a0     # t0 = (b < a)
+        beq  $t0, $zero, Else
+        move $v0, $a0          # v0 = a
+Else:   move $v0, $a1          # BUG: runs after the then-part too
+        jr   $ra
+Answer:  
+The then-part falls through into Else. Fix: add 
+jr $ra
+ (or 
+j Done
+) right after 
+move $v0, $a0
+.
+WORKED EXAMPLE — Debug 3 — function never returns
+outer:  jal  inner             # BUG: overwrites $ra of outer
+        addi $v0, $v0, 1
+        jr   $ra               # jumps back to itself forever
+Answer:  
+A non-leaf function must save $ra: add 
+addi $sp,$sp,-4; sw $ra,0($sp)
+ before 
+jal inner
+, and 
+lw $ra,0($sp); addi $sp,$sp,4
+ before 
+jr $ra
+.
+WORKED EXAMPLE — Debug 4 — value lost across a call
+        li   $t0, 100          # want to keep 100
+        jal  print_something   # callee may change $t0
+        add  $v0, $v0, $t0     # BUG: $t0 may no longer be 100
+Answer:  
+$t registers are caller-saved. Use 
+$s0
+ instead (and have the callee save $s0), or save $t0 on the stack before 
+jal
+ and reload it after.
+WORKED EXAMPLE — Debug 5 — string length off
+strlen: li   $v0, 0
+loop:   lw   $t0, 0($a0)       # BUG 1: loads 4 characters
+        beq  $t0, $zero, end
+        addi $v0, $v0, 1
+        addi $a0, $a0, 4       # BUG 2: skips 3 characters
+        j    loop
+end:    jr   $ra
+Answer:  
+Characters are bytes: use 
+lb $t0, 0($a0)
+ and 
+addi $a0, $a0, 1
+.
+Verilog bug checklist
+Bug
+What goes wrong
+Fix
+blocking 
+=
+ in a clocked block
+shift register collapses — all stages get d in one clock
+use non-blocking 
+<=
+ in 
+always @(posedge clk)
+incomplete sensitivity list 
+always @(a)
+simulation ignores changes in b
+use 
+always @(*)
+if
+ without 
+else
+ / 
+case
+ without 
+default
+ in combinational logic
+an unwanted latch is inferred
+assign every output in every path (add else/default)
+assigning a 
+wire
+ inside 
+always
+compile error
+declare it 
+reg
+using 
+assign
+ on a 
+reg
+compile error
+make it a 
+wire
+, or assign inside always
+result too narrow (
+wire [3:0] s = a + b
+)
+carry lost
+widen: 
+wire [4:0] s = a + b
+no reset in an FSM/counter
+starts in X / random state
+add (a)synchronous reset
+testbench without delays (#)
+outputs never update / race
+add #delays or @(posedge clk)
+port connected in wrong order
+wrong signals wired
+use named connections 
+.a(a)
+WORKED EXAMPLE — Debug 6 — 3-stage shift register behaves like 1 stage
+// buggy                                   // fixed
+always @(posedge clk) begin                always @(posedge clk) begin
+    q1 = d;                                    q1 <= d;
+    q2 = q1;   // gets the NEW q1 (= d)        q2 <= q1;   // gets the OLD q1
+    q3 = q2;                                   q3 <= q2;
+end                                        end
+Answer:  
+With blocking 
+=
+, each line uses the value just assigned, so q1 = q2 = q3 = d after one clock. Non-blocking 
+<=
+ reads all old values first, then updates together — a real shift register.
+WORKED EXAMPLE — Debug 7 — accidental latch in a 2:1 MUX
+// buggy                                   // fixed
+always @(*) begin                          always @(*) begin
+    if (s) y = b;      // no else!             if (s) y = b;
+end                                            else   y = a;
+                                           end   // or: assign y = s ? b : a;
+Answer:  
+When s = 0 nothing assigns y, so it must remember its old value — a latch is inferred. Give every path an assignment.
+ Unit 8 · Section A Practice (MCQs, Puzzles, Match) & Formula Sheet
+MCQs (try first, then check the key)
+1. The output of an XOR gate when both inputs are 1 is:
+(a) 1   (b) 0   (c) undefined   (d) depends on the clock
+2. Which gates are universal?
+(a) AND and OR   (b) XOR and XNOR   (c) NAND and NOR   (d) NOT only
+3. A·(A + B) simplifies to:
+(a) B   (b) A + B   (c) A   (d) AB
+4. K-map columns for two variables are ordered:
+(a) 00, 01, 10, 11   (b) 00, 01, 11, 10   (c) 11, 10, 01, 00   (d) any order
+5. How many select lines does a 16:1 MUX need?
+(a) 16   (b) 8   (c) 4   (d) 2
+6. 0xFF interpreted as an 8-bit signed (two's complement) number is:
+(a) 255   (b) −1   (c) −127   (d) −0
+7. The range of 8-bit two's complement is:
+(a) −127…+127   (b) −128…+127   (c) 0…255   (d) −128…+128
+8. Signed overflow is detected by:
+(a) carry out of MSB   (b) Cin(MSB) 
+⊕
+ Cout(MSB)   (c) MSB of result   (d) zero flag
+9. A latch is triggered by the clock's:
+(a) rising edge   (b) falling edge   (c) level   (d) frequency
+10. In an SR latch the forbidden input is:
+(a) S = 0, R = 0   (b) S = 1, R = 0   (c) S = 0, R = 1   (d) S = 1, R = 1
+11. How many flip-flops does a mod-12 counter need?
+(a) 3   (b) 4   (c) 6   (d) 12
+12. A Moore machine's output depends on:
+(a) input only   (b) state and input   (c) state only   (d) clock only
+13. An SRAM cell uses:
+(a) 1 transistor + 1 capacitor   (b) 4 transistors   (c) 6 transistors   (d) 2 capacitors
+14. The Von Neumann bottleneck exists because:
+(a) the ALU is slow   (b) code and data share one bus   (c) memory is small   (d) too many registers
+15. In RISC, the only instructions that access memory are:
+(a) add/sub   (b) branch/jump   (c) load/store   (d) all instructions
+16. In MIPS, the register that always reads 0 is:
+(a) $at   (b) $zero   (c) $sp   (d) $v0
+17. jal Label stores the return address in:
+(a) $sp   (b) $v0   (c) $ra   (d) $a0
+18. Which MIPS registers must a called function preserve?
+(a) $t0–$t9   (b) $a0–$a3   (c) $s0–$s7   (d) $v0–$v1
+19. Which instruction uses every block of the single-cycle datapath?
+(a) add   (b) sw   (c) beq   (d) lw
+20. The ideal speedup of a 5-stage pipeline is:
+(a) 2×   (b) 5×   (c) 10×   (d) 1×
+21. The load-use hazard costs (with forwarding):
+(a) 0 stalls   (b) 1 stall   (c) 2 stalls   (d) 3 stalls
+22. Which dependency can cause a hazard in the in-order 5-stage MIPS pipeline?
+(a) RAW   (b) WAR   (c) WAW   (d) none
+23. A 2-bit saturating predictor changes its prediction after:
+(a) one misprediction   (b) two mispredictions in a row   (c) every branch   (d) never
+24. 80% of a program is parallel. Maximum speedup with infinite cores is:
+(a) 4×   (b) 5×   (c) 8×   (d) unlimited
+25. AMAT with hit time 4 cycles, miss rate 5%, miss penalty 200 cycles is:
+(a) 10   (b) 14   (c) 24   (d) 204
+26. A 32 KB direct-mapped cache with 64-byte blocks has how many index bits?
+(a) 6   (b) 9   (c) 15   (d) 17
+27. A miss that would not occur in a fully associative cache of the same size is a:
+(a) compulsory miss   (b) capacity miss   (c) conflict miss   (d) coherence miss
+28. Which policy can suffer Bélády's anomaly?
+(a) LRU   (b) OPT   (c) FIFO   (d) none
+29. With 4 KB pages, the number of offset bits is:
+(a) 4   (b) 10   (c) 12   (d) 20
+30. The TLB caches:
+(a) data blocks   (b) instructions   (c) virtual-to-physical translations   (d) page faults
+31. In MESI, the state in which memory holds a stale value is:
+(a) M   (b) E   (c) S   (d) I
+32. Dynamic power is proportional to:
+(a) C·V·f   (b) C·V²·f   (c) C²·V·f   (d) V/f
+33. A group of 32 GPU threads executing together is a:
+(a) block   (b) lane   (c) warp   (d) core
+34. The core cell of a TPU's systolic array performs:
+(a) branch prediction   (b) multiply-accumulate   (c) address translation   (d) cache lookup
+35. Spectre leaks secrets mainly through:
+(a) the register file   (b) cache timing   (c) the TLB valid bit   (d) the clock
+Q
+Ans
+Q
+Ans
+Q
+Ans
+Q
+Ans
+Q
+Ans
+1
+b
+8
+b
+15
+c
+22
+a
+29
+c
+2
+c
+9
+c
+16
+b
+23
+b
+30
+c
+3
+c
+10
+d
+17
+c
+24
+b
+31
+a
+4
+b
+11
+b
+18
+c
+25
+b
+32
+b
+5
+c
+12
+c
+19
+d
+26
+b
+33
+c
+6
+b
+13
+c
+20
+b
+27
+c
+34
+b
+7
+b
+14
+b
+21
+b
+28
+c
+35
+b
+Puzzles (2 marks each) — with solutions
+WORKED EXAMPLE — P1. Find x if x
+16
+ + 0x1F = 0x40
+Step 1	
+0x40 − 0x1F = 64 − 31 = 33 = 0x21
+Answer:  
+x = 0x21
+WORKED EXAMPLE — P2. Which 4-bit two's-complement number equals its own negative (other than 0)?
+Step 1	
+−8 = 1000 → invert 0111 → +1 = 1000 again
+Answer:  
+1000 (−8), the lone extra negative with no positive twin.
+WORKED EXAMPLE — P3. Using only NAND gates, what is the minimum number of 2-input gates for (a) NOT (b) AND (c) OR (d) XOR?
+Answer:  
+1, 2, 3, 4
+WORKED EXAMPLE — P4. A circuit has 6 inputs. How many rows in its truth table, and how many cells in its K-map?
+Answer:  
+2
+6
+ = 64 rows and 64 cells (K-maps are practical up to 4–5 variables).
+WORKED EXAMPLE — P5. A 3-bit ripple counter goes 011 → 100. Which wrong values appear on the pins while the change ripples?
+Step 1	
+Q0 flips first: 011 → 010 (2); then Q1 flips: 010 → 000 (0); then Q2 flips: 000 → 100 (4)
+Answer:  
+2 and 0 appear briefly before the correct 4.
+WORKED EXAMPLE — P6. lw $t0, 0($s0) is followed directly by add $t1, $t0, $t0 and then sub $t2, $t1, $t0. With forwarding, how many cycles do the 3 instructions take?
+Step 1	
+Ideal = 5 + 3 − 1 = 7; load-use → +1 stall; add → sub forwarded (0)
+Answer:  
+8 cycles
+WORKED EXAMPLE — P7. LRU, 2 slots, fully associative: A B A C B A. How many hits?
+Step 1	
+A M, B M, A H (LRU = B), C M (evict B), B M (evict A), A M (evict C)
+Answer:  
+1 hit (5 misses)
+WORKED EXAMPLE — P8. Two cores, both lines start I. Core 0 reads X, Core 1 reads X, Core 1 writes X. Final states?
+Step 1	
+C0 read → C0 E; C1 read → both S; C1 write → C1 M, C0 I
+Answer:  
+Core 0 = I, Core 1 = M
+WORKED EXAMPLE — P9. A virtual address is 0x00403A7C with 4 KB pages, and page 0x00403 maps to frame 0x1C2. Physical address?
+Step 1	
+Offset = last 3 hex digits = A7C; frame 0x1C2
+Answer:  
+PA = 0x1C2A7C
+WORKED EXAMPLE — P10. Doubling the associativity of a cache (same size, same block) changes index and tag bits how?
+Answer:  
+Index decreases by 1 bit and tag increases by 1 bit (sets halve).
+Match the Following (4 marks each) — with answers
+Set 1 · Column A
+Column B (shuffled)
+1. Half adder
+(p) many inputs → one output
+2. Multiplexer
+(q) code → one-hot output
+3. Decoder
+(r) Sum = A 
+⊕
+ B, Carry = AB
+4. Full adder
+(s) adds A, B and C
+in
+Answer: 1–r, 2–p, 3–q, 4–s
+Set 2 · Column A
+Column B (shuffled)
+1. Temporal locality
+(p) nearby addresses used soon
+2. Spatial locality
+(q) first access to a block
+3. Compulsory miss
+(r) same address reused soon
+4. Conflict miss
+(s) free lines exist, but not in this set
+Answer: 1–r, 2–p, 3–q, 4–s
+Set 3 · Column A
+Column B (shuffled)
+1. Structural hazard
+(p) branch outcome not known yet
+2. Data hazard
+(q) two instructions need the same hardware
+3. Control hazard
+(r) value loaded is needed by the next instruction
+4. Load-use hazard
+(s) value needed before it is produced
+Answer: 1–q, 2–s, 3–p, 4–r
+Set 4 · Column A
+Column B (shuffled)
+1. $sp
+(p) return address
+2. $ra
+(q) function arguments
+3. $a0–$a3
+(r) top of the stack
+4. $v0
+(s) return value / syscall code
+Answer: 1–r, 2–p, 3–q, 4–s
+Set 5 · Column A
+Column B (shuffled)
+1. ILP
+(p) one instruction on 8–16 data lanes
+2. SIMD
+(q) grid of multiply-accumulate cells
+3. GPU (SIMT)
+(r) independent instructions overlapped in one core
+4. TPU
+(s) warps of 32 threads
+Answer: 1–r, 2–p, 3–s, 4–q
+Set 6 · Column A
+Column B (shuffled)
+1. Write-through
+(p) fetch the block on a write miss
+2. Write-back
+(q) every store also updates memory
+3. Write-allocate
+(r) memory updated only when a dirty line is evicted
+4. TLB
+(s) caches page-table translations
+Answer: 1–q, 2–r, 3–p, 4–s
+Set 7 · Column A
+Column B (shuffled)
+1. Von Neumann
+(p) separate instruction and data memories
+2. Harvard
+(q) unified DRAM + split L1-I/L1-D
+3. Modified Harvard
+(r) one memory, one bus for code and data
+4. CISC
+(s) variable-length, memory operands
+Answer: 1–r, 2–p, 3–q, 4–s
+Likely Subjective Questions (5 marks) — where to find the answer
+Question
+Go to
+Define Boolean algebra; prove De Morgan's theorems with a truth table
+L1
+Minimise a 4-variable function with a K-map (with don't-cares)
+L2
+Show that NAND is a universal gate
+L2
+Explain MUX, DEMUX and decoder; implement a function using a MUX
+L3
+Half adder vs full adder; ripple-carry adder and its delay
+L3
+Number conversions; two's complement; overflow detection
+L4
+Latch vs flip-flop; setup/hold time; metastability; max clock frequency
+L5
+Ripple vs synchronous counters; shift register types
+L6
+Register file structure; Moore vs Mealy; design a sequence detector
+L7
+SRAM vs DRAM; memory hierarchy; refresh
+L8, L17
+Von Neumann vs Harvard; bottleneck; modified Harvard
+L9
+CISC vs RISC; why RISC pipelines well; micro-ops
+L10
+MIPS instruction formats; decode/encode an instruction
+L11
+Translate if/else, loops and recursive functions to MIPS
+L12
+Single-cycle datapath and control signals; critical path
+L13
+Pipelining: speedup numerical, pipeline registers
+L14
+Data hazards, forwarding conditions, load-use stall
+L15
+Control hazards, 2-bit predictor, CPI/CPU time, Amdahl's law
+L16
+Locality, AMAT, cache address split, replacement, write policies
+L17–L19
+Virtual memory, page table size, TLB EAT, page faults
+L20
+Power wall (P = CV²f), multicore, MESI trace
+L21
+Consistency vs coherence, atomics, locks
+L22
+ILP, SIMD, GPU, TPU comparison
+L23
+Heterogeneous computing, Spectre and Meltdown
+L24
+ Formula Sheet (one-page revision)
+All Formulas in One Place
+Topic
+Formula
+Symbols
+Positional value
+N = Σ d
+i
+ × b
+i
+b = base, d
+i
+ = digit at position i
+Two's complement value
+−b
+n−1
+·2
+n−1
+ + Σ b
+i
+·2
+i
+MSB has negative weight
+Signed range (n bits)
+−2
+n−1
+ … 2
+n−1
+ − 1
+unsigned: 0 … 2
+n
+ − 1
+Negate (two's comp.)
+−x = x
+′
+ + 1
+invert all bits, add 1
+Signed overflow
+V = C
+in
+(MSB) 
+⊕
+ C
+out
+(MSB)
+unsigned overflow = C
+out
+(MSB)
+Full adder
+S = A 
+⊕
+ B 
+⊕
+ C
+in
+; C
+out
+ = AB + C
+in
+(A 
+⊕
+ B)
+half adder: S = A 
+⊕
+ B, C = AB
+2:1 MUX
+Y = S
+′
+A + SB
+2
+n
+:1 MUX → n selects
+Bits to count N things
+⌈
+log
+2
+ N
+⌉
+FFs for mod-N counter / N-state FSM
+Ripple adder delay
+n × t
+FA
+n = bits
+Ripple counter f
+max
+1 ÷ (n × t
+pd
+)
+t
+pd
+ = FF delay
+Clock period
+T ≥ t
+cq
+ + t
+logic,max
+ + t
+setup
+f
+max
+ = 1 ÷ T
+Hold check
+t
+cq
+ + t
+logic,min
+ ≥ t
+hold
+fastest path
+Flip-flops
+D: Q⁺ = D; T: Q⁺ = T 
+⊕
+ Q; JK: Q⁺ = JQ
+′
+ + K
+′
+Q; SR: Q⁺ = S + R
+′
+Q
+DRAM refresh per row
+refresh period ÷ rows
+64 ms ÷ 8192 = 7.8 µs
+Bandwidth
+bits per cycle × f
+÷ 8 for bytes
+Branch target
+(PC + 4) + imm × 4
+jump: PC[31:28] ‖ addr × 4
+Single-cycle period
+t
+IMem
+ + t
+Reg
+ + t
+ALU
+ + t
+DMem
+ + t
+RegW
+lw path
+Pipeline time
+(k + n − 1) × T
+stage
+k stages, n instructions
+Pipeline speedup
+(n × T
+single
+) ÷ ((k + n − 1) × T
+stage
+)
+ideal → k
+CPI with stalls
+1 + Σ (fraction × stall cycles)
+IPC = 1 ÷ CPI
+Branch CPI
+1 + branch% × mispredict% × penalty
+penalty 3 (MEM), 1 (ID)
+CPU time
+IC × CPI × T
+clk
+ = IC × CPI ÷ f
+MIPS rating
+f ÷ (CPI × 10
+6
+)
+misleading measure
+Amdahl
+1 ÷ [(1 − p) + p ÷ s]
+max = 1 ÷ (1 − p)
+DRAM latency (ns)
+cycles ÷ f
+clock
+f
+clock
+ = data rate ÷ 2
+AMAT (1 level)
+HT + MR × MP
+AMAT (2 levels)
+HT
+1
+ + MR
+1
+ × (HT
+2
+ + MR
+2
+ × P
+mem
+)
+solve inside-out
+Global miss rate
+MR
+1
+ × MR
+2
+ × …
+local rates multiplied
+Dirty-victim penalty
+fetch + dirty% × write-back
+CPI with cache misses
+CPI
+base
+ + accesses/instr × MR × MP
+Cache offset bits
+log
+2
+(block size)
+Cache sets
+size ÷ (block × ways)
+index = log
+2
+(sets)
+Cache tag bits
+address bits − index − offset
+Cache total bits
+lines × (8 × block + tag + V + D)
+D only for write-back
+Page offset bits
+log
+2
+(page size)
+VPN = VA − offset; PFN = PA − offset
+Page table size
+2
+VPN
+ × PTE size
+Physical address
+PFN × page size + offset
+TLB EAT (1-level)
+h(t + m) + (1 − h)(t + 2m)
+k-level miss: t + (k + 1)m
+Page-fault EAT
+(1 − p) × m + p × service time
+Dynamic power
+P = C × V² × f
+ratio: (V ratio)² × (f ratio)
+SIMD instruction count
+⌈
+N ÷ lanes
+⌉
+Warp divergence time
+time(path 1) + time(path 2)
+Key Numbers to Remember
+Fact
+Value
+2
+10
+ / 2
+20
+ / 2
+30
+ / 2
+32
+1,024 (K) / 1,048,576 (M) / ≈ 1.07 billion (G) / ≈ 4.29 billion
+MIPS registers / instruction size
+32 registers × 32 bits / 4 bytes, PC + 4
+MIPS formats
+R: 6-5-5-5-5-6 · I: 6-5-5-16 · J: 6-26
+Pipeline registers (lecture)
+IF/ID 64, ID/EX 147, EX/MEM 107, MEM/WB 71 bits; control 9 → 5 → 2
+Stalls without forwarding
+1 apart: 2 · 2 apart: 1 · 3 apart: 0
+Branch penalty (basic MIPS)
+3 cycles (decided in MEM)
+Latency ladder (4 GHz)
+reg 1 · L1 ~4 · L2 ~14 · L3 ~45 · DRAM ~350 cycles
+Cache line / page size
+64 bytes / 4 KB
+SRAM vs DRAM cell
+6T vs 1T1C; DRAM refresh 64 ms
+Processor vs DRAM growth
+≈ 52%/yr vs ≈ 7%/yr (memory wall)
+Clock plateau
+≈ 3–4 GHz since ~2005 (power wall)
+GPU warp
+32 threads
+TPU v1
+256 × 256 = 65,536 MACs, 92 TOPS

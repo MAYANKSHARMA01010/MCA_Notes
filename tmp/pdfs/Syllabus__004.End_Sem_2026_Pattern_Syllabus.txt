@@ -1,0 +1,114 @@
+
+--- PAGE 1 ---
+1
+End-Semester Examination 2026
+Modern Computer Architecture (MCA)
+Question Pattern & Syllabus
+Maximum Marks: 100     |     Duration: 3 Hours
+1. Examination Pattern
+Section Question type
+Attempt / calculation
+Marks
+A
+MCQs
+20 × 1
+20
+A
+Puzzles
+4 × 2
+8
+A
+Match the Following
+3 × 4
+12
+B
+Coding / Debugging
+Any 4 of 6; 4 × 5
+20
+C
+Subjective Questions
+Any 8 of 10; 8 × 5
+40
+Total
+40 + 20 + 40
+100
+2. Lecture Syllabus
+No.
+Lecture Title
+L1
+Digital Foundations I: Boolean Algebra
+L2
+Logic Minimisation & Universal Gates
+L3
+Combinational Building Blocks
+L4
+Number Systems & Two's Complement
+L5
+Latches, Flip-Flops & Timing
+L6
+Registers, Counters & Shift Registers
+L7
+Register Files & Finite State Machines
+L8
+SRAM vs DRAM & The Memory Stack
+L9
+Von Neumann vs Harvard Architectures
+L10
+CISC vs RISC: Design Philosophies
+L11
+MIPS32 & RISC-V: Registers and Instruction Formats
+L12
+C-to-MIPS Translation: Control Flow, Loops & Functions
+L13
+Fetch-Decode-Execute & Single-Cycle MIPS Datapath
+L14
+Introduction to Pipelining: 5-Stage MIPS Pipeline
+L15
+Pipeline Hazards: Data Hazards & Forwarding
+L16
+Control Hazards, Branch Prediction, CPI/IPC & Amdahl's Law
+L17
+The Memory Wall, DRAM Latency & Locality
+L18
+Cache Organisation: Direct-Mapped & Set-Associative
+L19
+Replacement, Write Policies & Multi-Level AMAT
+L20
+Virtual Memory: Pages, Page Tables & TLBs
+L21
+End of Single-Core Scaling: Multicore & MESI
+L22
+Memory Consistency, Atomics & Synchronisation
+L23
+ILP, SIMD/Vector, GPUs (SIMT) & TPUs (Systolic Arrays)
+L24
+Heterogeneous Computing, Security (Spectre/Meltdown) & Wrap-Up
+3. Lab Syllabus
+No.
+Lab Title
+No.
+Lab Title
+01
+Logic Gates in Verilog
+07
+FSM Sequence Detector Design
+02
+K-Map Minimisation Lab
+08
+Memory Timing Analysis
+03
+Build a 4-bit Adder
+09
+Introduction to MIPS Assembly
+04
+Arithmetic Unit Simulation
+10
+Assembly Style Comparison
+05
+Flip-Flop Waveform Lab
+11
+Hand-Assemble MIPS Instructions
+06
+8-bit Register File Build
+12
+Iterative Factorial in MIPS

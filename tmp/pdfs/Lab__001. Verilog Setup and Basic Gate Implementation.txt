@@ -1,0 +1,432 @@
+
+--- PAGE 1 ---
+Lab: 0001
+Verilog Setup & Basic Gate
+Implementation.
+CSA222: Modern Computer Architecture
+The journey from a single transistor to the GPUs that train modern AI 
+— starting with 1s and 0s.
+Where It All Begins
+
+
+--- PAGE 2 ---
+Why Hardware Description Languages Exist? 
+The mental-model shift everything else in this lecture depends on.
+
+
+--- PAGE 3 ---
+20 Billion Switches, One Idea
+
+
+--- PAGE 4 ---
+1947: The Switch That Replaced the Vacuum Tube
+
+
+--- PAGE 5 ---
+The Integrated Circuit: From Wires to Wafers
+
+
+--- PAGE 6 ---
+1971: The First CPU on a Single Chip
+
+
+--- PAGE 7 ---
+Moore's Law: The Prediction That Ran the Industry
+
+
+--- PAGE 8 ---
+How Small Is 3nm, Really?
+
+
+--- PAGE 9 ---
+From A Few Gates to Billions
+
+
+--- PAGE 10 ---
+Why One Island Makes Almost Every Advanced Chip
+
+
+--- PAGE 11 ---
+Apple Silicon: One Chip, Every Concept in This Course
+
+
+--- PAGE 12 ---
+1847 + 1937: The Math That Was Waiting for the Transistor
+
+
+--- PAGE 13 ---
+How a chip is actually manufactured?
+
+
+--- PAGE 14 ---
+From Your First assign Statement to a Physical Chip: 
+The Full Pipeline
+
+
+--- PAGE 15 ---
+Prerequisites
+This lecture assumes nothing about prior coding or HDL exposure.
+L1
+Boolean algebra recap
+L1's four core gates and truth tables 
+give the circuits we'll use as running 
+examples — helpful, not required.
+0
+Zero coding background
+No prior programming or HDL 
+experience is assumed anywhere in 
+this lecture. Every construct is 
+introduced from first principles.
+Everything here becomes muscle memory in Lab 1 — Verilog Setup & Basic Gate Implementation.
+
+
+--- PAGE 16 ---
+What You'll Build Today
+By the end of this lab, you'll have all seven core gates running in simulation.
+NOT
+AND
+1 if either input is 1
+OR
+Inverts the input
+NAND
+0 if both  inputs are 1
+PLUS
+a single self-checking testbench, a generated VCD file, and a GTKWave screenshot of all four gates switching 
+together.
+NOR
+1 if both inputs are 0
+XOR
+1 if either input is 1
+XNOR
+1 if both inputs are same
+1 if both inputs are 1
+
+
+--- PAGE 17 ---
+Software Brain vs. Hardware Brain
+One CPU executing instructions in order, versus thousands of gates switching at once.
+Software: sequential
+A program counter steps through instructions one at a time. 
+"Turn on lamp 1, then lamp 2, then lamp 3" is a loop — each line 
+waits for the last to finish.
+for (i=0;i<4;i++) lamp[i]=1;
+Hardware: concurrent
+Four real lamps wired to four real switches all respond the 
+instant power arrives — simultaneously, not in a queue. 
+Verilog describes this concurrency directly.
+assign lamp = switch;  // ×4, at once
+Every bug this mismatch causes in Lab 1 traces back to reading Verilog like a to-do list instead of a wiring diagram.
+
+
+--- PAGE 18 ---
+Simulation vs. Synthesis
+An HDL file is compiled two completely different ways, for two completely different purposes.
+▶
+Simulation
+Runs your Verilog on a normal CPU, modeling circuit behaviour 
+over simulated time. Produces console output and waveforms. 
+Nothing physical is built — this is everything Lab 1 does.
+⚙
+Synthesis
+A synthesis tool (Synopsys, Cadence) reads the same style of 
+Verilog and generates a real gate-level netlist — the actual 
+circuit that gets fabricated on silicon.
+Same language, two audiences: a simulator that pretends to be hardware, and a synthesizer that builds it for real.
+
+
+--- PAGE 19 ---
+Verilog, VHDL, SystemVerilog
+Three HDLs exist in industry today. Here's why this course uses Verilog.
+Verilog (1984)
+C-like syntax, compact, the most widely taught HDL for digital design courses. IEEE 1364. What 
+this course uses.
+VHDL (1987)
+Ada-derived, strongly typed, verbose. Dominant in defense, aerospace, and some European 
+industry.
+SystemVerilog (2005)
+A superset of Verilog adding verification and object-oriented features. IEEE 1800 — where Verilog 
+leads.
+This course uses Verilog: compact syntax, the fastest on-ramp to writing your first working circuit.
+
+
+--- PAGE 20 ---
+A Brief History
+Forty years old, still the industry's default teaching language for RTL design.
+1984
+Gateway Design Automation creates Verilog as a proprietary simulator language.
+1989
+Cadence acquires Gateway; Verilog spreads across the industry.
+1995
+IEEE 1364-1995 — Verilog becomes an open standard.
+2001
+IEEE 1364-2001 — ANSI-style ports, generate blocks, signed arithmetic.
+2005
+IEEE 1800 — SystemVerilog folds Verilog in as its foundation.
+
+
+--- PAGE 21 ---
+Verilog in the Real Flow
+From the RTL you'll write to the silicon that ships.
+
+
+--- PAGE 22 ---
+56 / 58
+RTL → Silicon
+Every line of Verilog this lecture covers eventually passes through this exact pipeline.
+RTL
+(your .v files)
+→
+Logic
+Synthesis
+→
+Gate-Level
+Netlist
+→
+Place &
+Route
+→
+Fabrication
+Simulation (this whole lecture, and all of Lab 1) happens entirely at the RTL stage — before anything is synthesized, placed, or 
+fabricated.
+⚙
+Tools of the trade
+Simulators: Icarus Verilog, Synopsys VCS, Siemens Questa. Synthesis: Synopsys Design Compiler, Cadence Genus. Waveform viewers: 
+GTKWave. Lab 1 uses the free, open-source column of this list.
+
+
+--- PAGE 23 ---
+Program Structure
+The container every Verilog design lives inside — and two ways to write its header.
+
+
+--- PAGE 24 ---
+module / endmodule & Ports
+Every design unit — however large — is delimited by exactly this pair of keywords.
+ANATOMY OF A MODULE
+module and_gate (
+  input  wire a,   // a port — a connection point to the outside world
+  input  wire b,
+  output wire y
+);
+  assign y = a & b;  // the body — what the module does
+endmodule
+module <name> (<port list>);  is a function signature for hardware — the name and ports are the interface; everything before 
+endmodule is the implementation.
+
+
+--- PAGE 25 ---
+Comments, Whitespace & Identifiers
+The small syntax rules that make everything else readable.
+//
+Comments
+// runs to end of line. /* ... */ spans 
+multiple lines. Verilog is otherwise 
+silent about documentation — a 
+comment header naming each 
+module's purpose is a house 
+convention, not a language rule.
+␣
+Whitespace
+Free-format — spaces, tabs, and 
+newlines are interchangeable and don't 
+affect meaning. Indentation is purely 
+for humans, same as in C
+Aa
+Case sensitivity
+Verilog is case-sensitive: and_gate 
+and AND_GATE are different identifiers. 
+Keywords (module, input, assign...) are 
+always lowercase.
+
+
+--- PAGE 26 ---
+Data Types
+Four possible values, two fundamentally different kinds of signal.
+
+
+--- PAGE 27 ---
+Nets vs. Variables
+The theory behind Lab 1's #1 rule: wire for assign, reg for always.
+Nets — wire
+A net represents a physical wire. It has no value of its own — it 
+continuously reflects whatever drives it (a gate, a module 
+port, an assign statement). Declared with wire (or the rarer 
+wor/wand/tri).
+wire y;   assign y = a & b;
+Variables — reg, integer, real, time
+A variable holds a value between procedural assignments. reg 
+is the workhorse; integer, real, and time exist for testbench 
+convenience. Despite the name, reg does not always mean a 
+hardware flip-flop.
+reg y;   always @(*) y = a & b;
+
+
+--- PAGE 28 ---
+Vectors & Buses
+Bundling bits into a multi-bit signal — and picking individual bits back out.
+DECLARING AND INDEXING A VECTOR
+wire [7:0] data;   // an 8-bit vector, bit 7 = MSB, bit 0 = LSB
+ 
+data[0]         // bit-select — a single bit
+data[7:4]       // part-select — the top nibble
+wire [3:0] nib = data[3:0];  // assigning a slice to a narrower wire
+Convention: [MSB:LSB] — this course always declares vectors most-significant-bit first, e.g. [7:0], never [0:7].
+
+
+--- PAGE 29 ---
+Arithmetic & Relational Operators
+The same symbols you already know from software — with one hardware caveat.
+Arithmetic
++  −  *  /  %  — addition, subtraction, multiplication, division, 
+modulo. Division and modulo are simulation-friendly but 
+expensive (or unsynthesizable) in real hardware — used 
+sparingly outside testbenches.
+sum = a + b;   rem = a % b;
+Relational
+<   >   <=   >=  — compare magnitude, always return a single bit: 1 
+(true), 0 (false), or x if either operand contains an x.
+wire gt = (a > b);
+
+
+--- PAGE 30 ---
+Logical & Bitwise Operators
+Two families that look similar and behave completely differently.
+Logical  &&  ||  !
+Treat their entire operand as one true/false value (any 
+nonzero = true) and always return a single bit. Used for 
+conditions — if, while.
+if (a && !b) ...
+Bitwise  &  |  ^  ^~  ~
+Operate bit-by-bit across a vector, returning a vector the 
+same width as the operands. This is what and_gate's assign y 
+= a & b; actually uses.
+wire [3:0] y = a & b;  // per-bit AND
+
+
+--- PAGE 31 ---
+The assign Statement
+"Continuous" means exactly that — this line re-evaluates the instant its inputs change.
+CONTINUOUS ASSIGNMENT
+wire y;
+assign y = a & b;   // re-fires on every change to a or b
+⚡
+No clock, no trigger, no waiting
+This is what makes assign the right tool for combinational logic — a real AND gate has no concept of "running once." It just always reflects 
+its inputs, and assign models that directly.
+
+
+--- PAGE 32 ---
+Exercise 1 · Build an AND Gate
+One module. Two inputs. One output. The simplest possible Verilog.
+and_gate.v
+// 2-input AND gate
+module and_gate (
+  input  wire a,
+  input  wire b,
+  output wire y
+);
+  assign y = a & b;
+endmodule
+NOTES
+assign
+is continuous — y updates the moment a or b changes.
+&
+is bitwise AND. For 1-bit signals, that's just AND.
+wire
+ports default to wire — you can omit it. Shown for 
+clarity.
+
+
+--- PAGE 33 ---
+Exercise 1 · Write the Testbench
+Drive every input combination. Watch the output. Record the waveform.
+and_tb.v
+module and_tb;
+  reg  a, b;
+  wire y;
+  and_gate dut (.a(a), .b(b), .y(y));
+  initial begin
+    $dumpfile("and.vcd");
+    $dumpvars(0, and_tb);
+    a=0; b=0; #10;
+    a=0; b=1; #10;
+    a=1; b=0; #10;
+    a=1; b=1; #10;
+    $finish;
+  end
+endmodule
+KEY POINTS
+Testbench has no ports — it's the top of 
+the simulation.
+`reg` for the inputs because they're 
+driven inside a procedural block.
+`#10` = wait 10 time units before next 
+change.
+`$dumpvars` records every signal under 
+and_tb into the VCD.
+
+
+--- PAGE 34 ---
+Exercise 2 · Add OR, NOT, XOR
+Same pattern as AND. Just three more modules. Three operators to remember.
+or_gate.v
+module or_gate (
+  input  a,
+  input  b,
+  output y
+);
+  assign y = a | b;
+endmodule
+not_gate.v
+module not_gate (
+  input  a,
+  output y
+);
+  assign y = ~a;
+endmodule
+xor_gate.v
+module xor_gate (
+  input  a,
+  input  b,
+  output y
+);
+  assign y = a ^ b;
+endmodule
+OPERATORS  ·  & AND   | OR   ~ NOT   ^ XOR
+
+
+--- PAGE 35 ---
+Common Errors · And the Fix
+Four mistakes that will eat 30 minutes if you don't recognize them.
+syntax error near `endmodule`
+Missing semicolon at the end of an `assign` line. Verilog won't tell you the right line — look one above.
+yourgate.v: undefined identifier `and_gate`
+You forgot to compile and_gate.v alongside the testbench. Pass BOTH files to iverilog.
+VCD opens but is empty in GTKWave
+You forgot `$dumpfile` and `$dumpvars` in the testbench. Without them, nothing is recorded.
+Output stuck at X (red)
+An input was never assigned. In Verilog, unassigned wires default to X (unknown), not 0.
+
+
+--- PAGE 36 ---
+Take These Home
+Three short stretch problems. Solutions discussed at the start of Lab 2.
+01
+NAND  and NOR from primitives
+Implement a NAND gate using only the AND and NOT modules from this lab. Verify against its truth table.
+02
+Add an XNOR module
+Add `xnor_gate.v` to your set. Update top.v and the testbench to exercise all five gates together.
+
+
+--- PAGE 37 ---
+END OF LAB 01
+Seven gates.
+A whole CPU ahead.
+Questions?
+
+
+--- PAGE 38 ---
+Thanks 
+for 
+watching!

@@ -1,0 +1,336 @@
+
+--- PAGE 1 ---
+Lab: 0101 
+The Day Your Circuit
+Learns to Remember.
+CSA222: Modern Computer Architecture
+From Combinational to Sequential - II
+How a circuit gains memory — and how a clock keeps that memory sane.
+
+
+--- PAGE 2 ---
+L05 · MODERN COMPUTER ARCHITECTURE
+16 / 34
+The Clock: The System Heartbeat
+One periodic signal synchronises every ﬂip-ﬂop in the chip.
+WHY ONE CLOCK
+Every ﬂip-ﬂop updates on the same edge.
+That shared instant is what keeps a 
+whole chip's state consistent — everyone 
+steps together.
+The clock is the drummer the entire 
+orchestra follows. Lose sync, lose 
+everything.
+
+
+--- PAGE 3 ---
+
+
+--- PAGE 4 ---
+L05 · MODERN COMPUTER ARCHITECTURE
+17 / 34
+Level-Triggered vs Edge-Triggered
+The diﬀerence between 'listen the whole time' and 'listen for one instant'.
+LEVEL-TRIGGERED (latch)
+Active during an entire clock LEVEL (high or low).
+Transparent — output tracks input the whole window.
+Simpler, fewer gates.
+Risky: data can slip through unintentionally.
+EDGE-TRIGGERED (flip-flop)
+Active only at the clock EDGE (rising or falling).
+Samples input at one instant, then locks.
+More gates, but predictable.
+The safe choice for pipelines & registers.
+↑ rising edge
+An edge is a MOMENT (0→1 transition), not a duration. That's why edge-triggering 
+samples cleanly.
+
+
+--- PAGE 5 ---
+LAB 05 · MODERN COMPUTER ARCHITECTURE
+15 / 30
+Transparency Is Sometimes a Problem
+Anything that wiggles on D while E is high lands on Q. Glitches included. That's why CPUs don't use latches for the critical path.
+D LATCH · TRANSPARENT
+D FLIP-FLOP · EDGE TRIGGERED
+Same noisy D. Same clock. Latch propagates everything. Flip-ﬂop ignores everything except the value at the rising edge.
+
+
+--- PAGE 6 ---
+L05 · MODERN COMPUTER ARCHITECTURE
+18 / 34
+The D Flip-Flop
+Samples D on the rising clock edge, then holds it for the whole cycle.
+The small triangle on the clock input is the universal symbol for 
+'edge-triggered'.
+THE RULE
+At each rising edge of CLK:
+Q ← D (sampled once).
+Between edges: Q is frozen, no matter what D does.
+So D can wiggle all it wants — only its value AT the 
+edge is captured. This solves the transparency 
+problem completely.
+
+
+--- PAGE 7 ---
+L05 · MODERN COMPUTER ARCHITECTURE
+19 / 34
+How Edge-Triggering Works: Master-Slave
+Two latches in series on opposite clock phases — data can only advance one step per cycle.
+Master captures D while CLK is high; slave passes it on the falling edge. Result: one clean 
+update per cycle.
+THE HAND-OFF
+The two latches are NEVER transparent 
+at the same time.
+When the master listens, the slave is 
+locked — and vice versa.
+So data can't race straight through. It's a 
+two-stage airlock for one bit.
+
+
+--- PAGE 8 ---
+LAB 05 · MODERN COMPUTER ARCHITECTURE
+16 / 30
+From Latch to Flip-Flop · The Clock
+An edge-triggered ﬂip-ﬂop is a latch that opens for an instant on the clock edge — too brieﬂy for glitches to pass.
+
+
+--- PAGE 9 ---
+LAB 05 · MODERN COMPUTER ARCHITECTURE
+17 / 30
+D Flip-Flop · Verilog
+Procedural this time. The `always @(posedge clk)` block tells the simulator: 'evaluate this only at the rising edge of clk'.
+d_ff.v
+// Positive-edge-triggered D flip-flop
+module d_ff (
+  input  wire clk,
+  input  wire d,
+  output reg  q   // reg, not wire
+);
+  always @(posedge clk) begin
+    q <= d;       // nonblocking
+  end
+endmodule
+THREE THINGS NEW
+• output reg — q is now a procedural variable. wire 
+can't be assigned inside always.
+• always @(posedge clk) — the block runs once 
+each time clk goes 0→1. Never any other time.
+• <= (nonblocking) — the update happens at the 
+end of the time step. Next slide explains why this 
+matters.
+
+
+--- PAGE 10 ---
+LAB 05 · MODERN COMPUTER ARCHITECTURE
+19 / 30
+D Flip-Flop · Testbench
+Drive a clock. Drive D with deliberate noise between edges. Verify Q only changes on rising edges.
+ff_tb.v
+module ff_tb;
+  reg clk, d; wire q;
+  d_ff dut(.clk(clk), .d(d), .q(q));
+  initial clk = 0;
+  always #5 clk = ~clk;  // period = 10 ns
+  initial begin
+    $dumpfile("ff.vcd"); $dumpvars(0, ff_tb);
+    d = 0; #3;   // before 1st edge
+    d = 1; #1;   // glitch up
+    d = 0; #1;   // glitch down - edge at t=5
+    d = 1; #6;   // settle to 1
+    d = 1; #10;  // hold across 2 edges
+    d = 0; #10;
+    $finish;
+  end
+endmodule
+EXPECTED Q
+• Q stays 0 until t=5.
+• At t=5 (rising edge), D was 0 → Q stays 0.
+• At t=15, D = 1 → Q goes to 1.
+• All intermediate glitches on D are ignored.
+
+
+--- PAGE 11 ---
+LAB 05 · MODERN COMPUTER ARCHITECTURE
+20 / 30
+D Flip-Flop · What the Waveform Shows
+CLK ticks. D wiggles. Q updates only at the up-arrows. Everything else gets thrown away.
+Notice Q ignores all the glitches on D between edges. It samples only at the four red arrows.
+
+
+--- PAGE 12 ---
+LAB 05 · MODERN COMPUTER ARCHITECTURE
+21 / 30
+Side by Side · D Latch vs D Flip-Flop
+Same circuit symbol, very diﬀerent behaviour. Memorize this table — it's the most-asked digital-design interview question.
+D Latch
+D Flip-Flop
+Control signal
+Enable (level)
+Clock (edge)
+Output during 'active'
+Q follows D continuously
+Q samples once, then holds
+Transparent?
+Yes — D wiggles, Q wiggles
+No — Q is opaque between edges
+Glitches on D propagate?
+Yes
+No
+Verilog body
+assign (or always @(*))
+always @(posedge clk)
+Output type
+wire
+reg
+Used in modern CPUs?
+Rarely — special cases only
+Everywhere — pipelines, registers
+
+
+--- PAGE 13 ---
+L05 · MODERN COMPUTER ARCHITECTURE
+24 / 34
+Setup Time & Hold Time
+Data must be STABLE in a window around the clock edge — before and after.
+THE ANALOGY
+Taking a photo of a moving object.
+The subject must hold still just before 
+AND just after the shutter clicks, or the 
+picture blurs.
+Same for a ﬂip-ﬂop: change D inside the 
+setup/hold window and the captured bit is a 
+blur — undeﬁned.
+
+
+--- PAGE 14 ---
+LAB 05 · MODERN COMPUTER ARCHITECTURE
+23 / 30
+Setup & Hold Time · The Fine Print
+The ﬂip-ﬂop only samples reliably if D is stable for a small window around the rising edge. Violate that window and Q goes metastable.
+t_setup
+how long D must be
+stable BEFORE the edge
+t_hold
+how long D must be
+stable AFTER the edge
+t_cq
+delay from the edge
+to Q being valid
+WHAT GOES WRONG
+If D changes inside the [edge − t_setup, edge + t_hold] window, the ﬂip-ﬂop captures neither 0 nor 1 cleanly. Q 
+enters a metastable state — somewhere between rails — and may stay there for many gate-delays before snapping 
+to one or the other. This is why CPU pipelines have synchronizers at every clock-domain crossing.
+
+
+--- PAGE 15 ---
+LAB 05 · MODERN COMPUTER ARCHITECTURE
+24 / 30
+When to Use a Latch
+Flip-ﬂops won the war, but latches still show up in three speciﬁc places. Knowing why matters more than memorizing them.
+01
+SRAM cells
+Every bit of cache is two cross-coupled 
+inverters — essentially an SR latch. 
+There are billions of these on a modern 
+die.
+02
+Time-borrowing
+In pipelines too tight for one clock 
+period, designers insert a latch 
+between two ﬂop stages. The latch lets 
+a slow operation 'borrow' time from 
+the next cycle.
+03
+Asynchronous resets
+Reset logic is often latched, not ﬂopped 
+— you want to be sure the reset signal 
+sticks even if the clock isn't running 
+yet.
+Everywhere else — pipeline registers, control state, the PC, ALU result registers — it's ﬂip-ﬂops.
+
+
+--- PAGE 16 ---
+LAB 05 · MODERN COMPUTER ARCHITECTURE
+25 / 30
+Common Errors · And the Fix
+Five traps that catch most students. Glance now and save yourself half an hour of waveform-staring.
+✕
+Declared q as wire inside the flip-flop
+Procedural assignments need reg. Verilog will refuse to compile and the error 
+message points at the wrong line. Change wire to reg.
+✕
+Used `=` instead of `<=` in posedge block
+Compiles ﬁne, often even simulates ﬁne. But cascaded stages get the wrong values 
+when clk-skew matters. Use <= in every posedge block, every time.
+✕
+Forgot the begin/end on multiline blocks
+Verilog only ties the ﬁrst statement to the @(posedge). Subsequent lines run as 
+combinational logic. Wrap multi-line bodies in begin ... end.
+✕
+Drove S and R high simultaneously in SR test
+iverilog will report 'X' on q after release. That's not a bug — it's the forbidden state. 
+Re-read slide 9 and gate your inputs.
+✕
+Built a flip-flop and called it a latch
+If your D propagates only at posedge clk, you have a ﬂip-ﬂop. A real latch uses 
+always @(*) or continuous assigns with an enable wire.
+
+
+--- PAGE 17 ---
+LAB 05 · MODERN COMPUTER ARCHITECTURE
+27 / 30
+Why This Matters · What's Next
+Every register on the CPU you'll build later is a row of D ﬂip-ﬂops. Every pipeline stage is a ﬂop. Today is the foundation of all of that.
+TODAY
+One bit, one flop
+You built the elementary unit of digital memory. From here, 
+everything scales.
+TOMORROW
+Registers, banks
+Stack 32 ﬂip-ﬂops side by side, share a clock — you have a 32-bit 
+register. Build 32 of those, you have the register ﬁle.
+REAL CHIPS
+Pipelines and pacing
+Every stage boundary in a CPU pipeline is a row of ﬂops. Their 
+setup/hold determines the max clock frequency.
+BEYOND
+FSMs and control
+Combine ﬂops with combinational logic and you have a ﬁnite-state 
+machine. That's how every controller in a CPU works.
+You just learned, in 90 minutes, the storage cell that ships in every CPU on Earth.
+
+
+--- PAGE 18 ---
+LAB 05 · MODERN COMPUTER ARCHITECTURE
+28 / 30
+Rapid-Fire Recap
+Three questions — shout the answers.
+Q1
+S = R = 1 on an SR latch is called…
+forbidden
+Q2
+A D latch is transparent when E equals…
+1
+Q3
+A D flip-flop samples D on the clock's…
+rising edge
+All three instant? You've got the foundation — Lab 06 builds registers and register ﬁles from exactly this cell.
+
+
+--- PAGE 19 ---
+LAB 05 · MODERN COMPUTER ARCHITECTURE
+29 / 30
+LAB 05 · MODERN COMPUTER ARCHITECTURE
+29 / 30
+✓
+One latch. One flip-flop.
+One bit that remembers.
+Next: registers, register ﬁles, and the ﬁrst real piece of a datapath.
+END OF LAB 05 · LATCHES AND FLIP-FLOPS
+
+
+--- PAGE 20 ---
+Thanks 
+for 
+watching!

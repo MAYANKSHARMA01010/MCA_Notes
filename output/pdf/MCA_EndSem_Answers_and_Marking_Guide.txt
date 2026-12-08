@@ -1,0 +1,270 @@
+Answers & Marking Guide
+
+MCA END-SEMESTER 2026 | Companion to final practice paper
+
+Use after completing the timed mock. This is a suggested rubric for newly composed questions, not an official university marking scheme. Award equivalent correct methods and carry forward arithmetic errors where the method remains valid. Maximum attempted score: A 40 + B 20 + C 40 = 100.
+
+Section A1 | MCQ key
+
+Q | Key | Reason
+1 | B | A + A'B = (A+A')(A+B) = A+B.
+2 | D | A'B + AB' is XOR.
+3 | A | 100+50=150; 150-256=-106; equal positive signs produce negative result.
+4 | C | 2^9=512 is insufficient; 2^10=1024.
+5 | C | 16 x 32=512 storage bits; log2(16)=4 address bits.
+6 | A | Both NOR outputs are forced to zero.
+7 | B | Conventional SRAM uses feedback; DRAM uses capacitor charge.
+8 | D | Split L1 paths over unified main memory is modified Harvard.
+9 | C | C denotes the compressed extension.
+10 | A | Logical immediates andi/ori/xori are zero-extended.
+11 | B | Store writes data memory, uses an immediate, and does not write a register.
+12 | D | CISC instructions can decode into RISC-like internal micro-operations.
+13 | C | The dependent EX stage must wait for the load to finish MEM.
+14 | A | The later producer in program order supplies the newest value.
+15 | B | 01 increments to 10; the MSB becomes 1. One miss can flip a WEAK state.
+16 | D | 512 lines /4=128 sets; index=7, offset=6, tag=19.
+17 | C | Write-back marks dirty lines; coherence may force an earlier write-back.
+18 | A | Present translation is fetched from the page table in RAM.
+19 | B | Power ratio = 0.9^2 x 0.8 = 0.648.
+20 | D | Divergent paths execute under different lane masks.
+
+Section A2 | Puzzles
+
+21. States: 1101, 0110, 0011, 0001. Apply XOR using the old Q0 each time. [0.5 each]
+
+22. M,M,H,M,H,M,M,H: 5 misses [1]. Final LRU to MRU: 3,0,1 [1]. Inserting block 3 evicts 0; reloading 0 evicts 2.
+
+23. AMAT = 1 + 0.10(8 + 0.25 x 80) = 3.8 cycles [1]. Global memory-reference fraction = 0.10 x 0.25 = 2.5% [1].
+
+24. State pairs: (E,I), (S,S), (M,I), (S,S) [1 for final pair]. Last read returns 7; memory becomes 7 [0.5 each].
+
+Section A3 | Matching
+
+25: 1-c, 2-d, 3-b, 4-a. 26: 1-c, 2-a, 3-d, 4-b. 27: 1-b, 2-d, 3-a, 4-c. [1 per pair]
+
+Coverage of the question pool
+
+Syllabus module | Questions
+Digital foundations | 1-3, 25, 28, 34
+Sequential circuits and memory | 4-7, 25, 29-30, 35
+Organisation and ISA | 8-10, 12, 26, 31-33
+Datapath and pipelining | 11, 13-15, 26, 36-38
+Memory hierarchy and virtual memory | 16-18, 21-24, 27, 39-41
+Multicore and modern systems | 19-20, 27, 42-43
+
+Source alignment and scope
+
+The supplied endsem pattern controls the 100-mark structure and choices. Contest 1 and midsem inform digital-logic/ISA question style; the midsem bonus informs Q36. Contest 2 Sets A/B inform the pipeline, AMAT, cache and TLB numericals; the Contest 2 bonus informs Q40. Values and tasks were composed or adapted for a balanced mock, not asserted to be future exam questions.
+
+All six syllabus modules are represented across the question pool. Late topics in Q42 and Q43(c) rely primarily on the consolidated notes: the supplied late lecture decks do not fully cover the memory-consistency/security titles. Lab_Index.csv explicitly marks several instructor-note sessions unavailable; these are not treated as available PDFs. The existing worked practice packs are supplementary practice, not evidence of official endsem weighting.
+
+Primary files: Syllabus/004.End_Sem_2026_Pattern_Syllabus.pdf; Notes/MCA_EndSem_Notes.docx; Exam/001-006; Lecture/ PDFs; Lab/ available PDFs; Practice/Questions and Practice/Answers. The mock has no invented extra bonus section.
+
+Section B | Verilog solutions
+
+28. Explicitly extend operands so the carry is preserved. For subtraction, the sign relationship is tested using the effective second operand bx. Carry is independent of signed overflow.
+
+```
+module addsub4(
+  input wire [3:0] a, b, input wire sub,
+  output wire [3:0] result,
+  output wire carry, overflow
+);
+  wire [3:0] bx;
+  wire [4:0] full;
+  assign bx = b ^ {4{sub}};
+  assign full = {1'b0,a} + {1'b0,bx} + {4'b0000,sub};
+  assign result = full[3:0];
+  assign carry = full[4];
+  assign overflow = (~(a[3] ^ bx[3])) & (a[3] ^ result[3]);
+endmodule
+```
+
+Rubric: correct interface/widths [1]; conditional inversion [0.5], add carry-in [0.5], five-bit sum and result/carry extraction [1]; correct signed-overflow equation [2]. An equivalent addition/subtraction sign-test is accepted.
+
+29. Blocking assignments update q[0] before q[1] reads it, then q[1] before q[2] reads it. Thus all stages get the current d at each non-reset edge. [fault 1, effect 1]
+
+```
+always @(posedge clk) begin
+  if (rst) q <= 3'b000;
+  else begin
+    q[0] <= d;
+    q[1] <= q[0];
+    q[2] <= q[1];
+  end
+end
+```
+
+Correct nonblocking updates including reset [2]. Correct trace is 001,010,101; final 101 [1]. Equivalent q &lt;= {q[1:0],d} is accepted.
+
+30. Reset is synchronous because rst is tested only at the rising clock edge.
+
+```
+module mod10(input wire clk, rst, en, output reg [3:0] q);
+  always @(posedge clk) begin
+    if (rst) q <= 4'd0;
+    else if (en) begin
+      if (q >= 4'd9) q <= 4'd0;
+      else q <= q + 4'd1;
+    end
+  end
+endmodule
+```
+
+Interface/synchronous reset [1]; increment and 9-to-0 wrap [2]; disabled hold and recovery for 10-15 [1]; nonblocking sequential assignments [1]. An explicit q&lt;=q hold is optional.
+
+Section B | MIPS solutions
+
+31. Error 1: bne exits when i&lt;n, rather than when i&gt;=n. Error 2: the word index is added as bytes without scaling by four. [1 each]
+
+```
+sum_array:
+  li   $v0, 0
+  li   $t0, 0
+Loop:
+  slt  $t1, $t0, $a1
+  beq  $t1, $zero, Done
+  sll  $t2, $t0, 2
+  addu $t2, $a0, $t2
+  lw   $t3, 0($t2)
+  addu $v0, $v0, $t3
+  addi $t0, $t0, 1
+  j    Loop
+Done:
+  jr   $ra
+```
+
+Correct branch [1], scaled address [1]. Return n=0: 0; A={4,-3,7}: 8 [0.5 each]. Equivalent pointer-stride solution accepted.
+
+32. The accumulator starts at 1, so n=0 returns 1 without entering the multiply body.
+
+```
+fact:
+  li   $v0, 1
+  li   $t0, 1
+FLoop:
+  slt  $t1, $a0, $t0       # n < i?
+  bne  $t1, $zero, FDone
+  mult $v0, $t0
+  mflo $v0
+  addi $t0, $t0, 1
+  j    FLoop
+FDone:
+  jr   $ra
+```
+
+Initial value [1]; exit and complete range 1..n [2]; multiply/update [1]; return and no clobber of callee-saved registers [1]. mul is accepted. This leaf function has no need to save $ra.
+
+33(a). Fields: opcode 100011 | rs 10001 | rt 01010 | immediate 1111111111110100. Immediate -12 = 0xFFF4. Word: 0x8E2AFFF4. [opcode/register fields 1, signed immediate 1, assembled word 1]
+
+33(b). immediate = (target - (PC+4))/4 = (0x0040000C - 0x00400024)/4 = -24/4 = -6 = 0xFFFA. [PC+4 and scaling 1, correct signed encoding 1]
+
+Section C | Digital logic, timing and datapath
+
+34(a). K-map rows AB and columns CD both follow 00,01,11,10. [correct map 1, quads 1]
+
+AB / CD | 00 | 01 | 11 | 10
+00 | 1 | 0 | 0 | 1
+01 | 0 | 1 | 1 | 0
+11 | 0 | 1 | 1 | 0
+10 | 1 | 0 | 0 | 1
+
+Corner quad {0,2,8,10}: B=0,D=0. Central quad {5,7,13,15}: B=1,D=1. F = B'D' + BD [1]. With AB as the select code, inputs are I0=D', I1=D, I2=D', I3=D [0.5 each]; A and C do not affect the function.
+
+35(a). Tmin = 0.08+0.62+0.05 = 0.75 ns [1]. fmax = 1/0.75 ns = 1.333 GHz [1].
+(b) Hold arrival = 0.03+0.02 = 0.05 ns &lt; 0.07 ns, so violation is 0.02 ns. Add at least 0.02 ns (20 ps) to the minimum data path [1]. Lowering frequency does not fix this same-edge hold requirement [1].
+(c) SRAM 6T, no refresh; DRAM 1T1C, refresh [1].
+
+36(a). PC -&gt; instruction memory -&gt; decode; read rs=$s0 for the base and rt=$t2 for store data. Sign-extend immediate 12; ALUSrc selects it; ALU adds base+12; the result addresses data memory; register rt data goes to the memory write-data input. MemWrite performs the store. PC advances to PC+4. [fetch/address path 1, separate store-data path 1]
+
+Signal | Value | Reason
+Branch | 0 | No conditional branch
+MemtoReg | X | Register write is disabled
+MemRead | 0 | No data-memory read
+MemWrite | 1 | Store word
+ALUSrc | 1 | ALU receives the extended immediate
+RegWrite | 0 | No register destination is written
+RegDst | X | No register destination is written
+
+Control rubric [2]: 0.5 each for MemWrite, ALUSrc and RegWrite; 0.5 for the remaining four consistent entries. A fixed 0/1 on a genuine don't-care is harmless if the student explicitly notes it is ignored. (c) lw includes instruction fetch, register read, effective-address ALU, memory read and result selection/write-back; sw does not complete the load-to-register path. The clock must fit the longest supported path [1].
+
+Section C | Pipeline, prediction and cache
+
+37(a). One load-use bubble. Chart below uses ID* for a held decode stage. IF* marks a fetched instruction held behind the stall; MEM/WB results feed EX as needed.
+
+Instruction | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10
+lw | IF | ID | EX | MEM | WB |  |  |  |  | 
+add |  | IF | ID | ID* | EX | MEM | WB |  |  | 
+sub |  |  | IF | IF* | ID | EX | MEM | WB |  | 
+or |  |  |  |  | IF | ID | EX | MEM | WB | 
+and |  |  |  |  |  | IF | ID | EX | MEM | WB
+
+Load-use stall and placement [1], later dependencies handled by forwarding [1], total 5+5-1+1 = 10 cycles [1]. In particular, and receives t3 from EX/MEM and t2 from MEM/WB.
+
+(b) Order: lw; or; add; sub; and. The or uses only s3,s4 and writes t3; it can move ahead of add/sub without changing their operands or side effects. It fills the load-delay interval. All remaining RAW dependencies are forwarded. 9 cycles. [legal move/reason 1, cycle count 1]
+
+38(a). Predictions are made using the state BEFORE the outcome updates it.
+
+Step | State before | Predict | Actual | Next state | Result
+1 | 01 | N | N | 00 | Hit
+2 | 00 | N | T | 01 | Miss
+3 | 01 | N | T | 10 | Miss
+4 | 10 | T | N | 01 | Miss
+5 | 01 | N | N | 00 | Hit
+6 | 00 | N | T | 01 | Miss
+
+4 mispredictions. [state trajectory 1, predictions/results 1, total 1]
+(b) CPI = 1 + 0.20 x 0.10 x 3 = 1.06 [1]. Time = 10^8 x 1.06 / (2 x 10^9) = 0.053 s = 53 ms [1].
+
+39(a). Lines=16384/32=512; sets=512/4=128 [1 together]. Offset=5, index=7, tag=32-5-7=20 [1 together].
+(b) Blocks are 0,4,0,1,5,1. Direct mapped: index = block mod 4. Two-way: index = block mod 2.
+
+Byte address | 0 | 64 | 0 | 16 | 80 | 16
+Direct mapped | M | M | M | M | M | M
+2-way LRU | M | M | H | M | M | H
+
+Direct mapped: 6 misses; 2-way: 4 misses. Each trace/count [1]; explanation [1]: blocks 0/4 conflict in one direct-mapped line and blocks 1/5 in another. Two ways let each pair coexist; its four misses are first touches.
+
+Section C | Memory hierarchy and virtual memory
+
+40(a). Work from the bottom upwards. All miss rates are local; all service costs below a miss are incremental.
+
+```
+L3 service = 12 + 0.50(80) = 52 ns
+L2 service =  4 + 0.25(52) = 17 ns
+Cache AMAT =  1 + 0.10(17) = 2.70 ns
+Translation overhead = 0.30 + 0.02(40) = 1.10 ns
+Effective AMAT = 2.70 + 1.10 = 3.80 ns
+```
+
+Nested expression and L3/L2 service [1]; cache AMAT [1]; translation/effective total [1].
+(b) No L3: L2 service = 4+0.25(80)=24 ns. Cache AMAT=1+0.10(24)=3.4 ns. Effective=4.5 ns [1].
+(c) Full L1/L2/L3 configuration meets 4 ns with 0.2 ns margin; no-L3 design exceeds it by 0.5 ns [1]. Do not multiply TLB miss probability into cache miss rates: the question defines separate additive penalties.
+
+41(a). Page size=8192=2^13 B. Offset=13 bits; VPN=32-13=19 bits. Entries=2^19=524288. Size=2^19 x 8=2^22 B=4 MiB. [bit split 1, entries/size 1]
+(b) 0x6123 = 3 x 0x2000 + 0x123, so VPN=3 and offset=0x123. PA=0xA x 0x2000 + 0x123 = 0x14123 [1]. With 8 KiB pages the split is 13 bits, so retaining only the last three hex digits is not a general translation rule.
+(c) TLB hit: 10+80=90 ns; miss: 10+2(80)=170 ns. EAT=0.95(90)+0.05(170)=94 ns [1].
+(d) A TLB miss can be resolved using a present, permitted PTE in RAM. A page fault requires OS handling because a referenced virtual page is absent from RAM (under the stated demand-paging model); it is not implied by the TLB miss [1].
+
+Sanity checks for memory questions
+
+A lower-level local miss rate applies only to traffic reaching that level. Translation and cache time must use the explicitly stated serial/overlap model. Dirty write-back cost must not be invented when the question excludes it. Page offset bits survive translation unchanged; page and cache-line sizes are different quantities.
+
+Section C | Multicore, accelerators and security
+
+42(a). M: one valid owner, dirty relative to memory. E: one valid owner, clean. S: clean and potentially shared. I: no valid local copy. E permits the silent E to M transition on a write. [states/cleanliness 1.5, silent write 0.5]
+
+Order | Thread A | Thread B | Memory count
+1 | load count -&gt; 0 |  | 0
+2 |  | load count -&gt; 0 | 0
+3 | local value = 0+1 |  | 0
+4 |  | local value = 0+1 | 0
+5 | store 1 |  | 1
+6 |  | store 1 | 1
+
+(b) The lost-update interleaving [1]. An atomic fetch-add, a correct LL/SC retry loop, or a lock acquired using an atomic primitive makes the critical read-modify-write indivisible [1]. A plain load/store flag without atomic acquisition is insufficient.
+(c) Coherence provides per-location agreement/order; the memory model governs visibility/order across different locations. A producer must publish data with release ordering, and a consumer must observe the flag with acquire ordering, or use equivalent correct lock/fence synchronisation. MESI alone does not supply that program-level ordering [1].
+
+43(a). S6 = 1/[(1-0.75)+0.75/6] = 1/0.375 = 8/3 = 2.667 times [1]. Infinite-core limit=1/0.25=4 times [1].
+(b) CPU for branch-heavy control: low latency and flexible control flow; GPU for large batches of independent pixels: many parallel threads/lanes; TPU-style array for large dense matrices: repeated multiply-accumulate with local operand reuse [0.5 per justified mapping].
+(c) A transient instruction can touch a secret-dependent cache line. Squashing its architectural register/memory results need not remove that cache footprint; later timing observations can reveal which line was touched [0.5]. Classic Spectre manipulates prediction to induce victim transient execution, such as a bounds-check bypass [0.5]. Classic Meltdown transiently accesses privileged data before the permission fault prevents architectural completion on vulnerable hardware [0.5].

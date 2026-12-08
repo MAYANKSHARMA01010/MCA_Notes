@@ -1,0 +1,1095 @@
+
+--- PAGE 1 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+1
+MCA / CONTEST 2
+Numerical practice
+36 challenging problems - worked answers
+Strictly aligned to the Contest 2 syllabus: pipelining, hazards, prediction and performance, DRAM and
+locality, cache organisation, replacement and write policies, virtual memory, multicore and MESI.
+All question tasks require numerical results, execution schedules, address calculations, or state/traffic
+traces. There are no standalone theory essays. Solutions include the reasoning needed to derive and
+check each result.
+Coverage
+01-04 Pipeline timing, registers and throughput
+05-08 Stalls, forwarding and instruction scheduling
+09-12 Prediction, CPI, IPC, MIPS and Amdahl
+13-16 DRAM, latency, locality and AMAT
+17-20 Cache address fields, associativity and conflicts
+21-24 Replacement, writes, multi-level AMAT and probability
+25-28 Page tables, translation, TLBs and page faults
+29-33 Power scaling, multicore, MESI and coherence traffic
+34-36 Combined numerical design challenges
+Source: Syllabus/003.Contest_2_Syllabus.pdf. This edition adapts the earlier 36-problem set to a numerical-only question
+format. Use matching question numbers across all files.
+
+
+--- PAGE 2 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+2
+Calculation conventions
+KiB/MiB/GiB/TiB are powers of two. GB/s is decimal. Addresses are byte addresses. Cache capacity
+counts data only unless otherwise stated.
+Q5-Q7 use a single-issue, in-order IF-ID-EX-MEM-WB pipeline. WB writes in the first half-cycle; ID reads
+in the second. An ID read can see a same-cycle WB write. Stage outputs are available at the end of their
+stage.
+Full forwarding supplies EX inputs from EX/MEM and MEM/WB. Store data is also forwarded in EX. No
+same-cycle MEM-to-EX path exists, so an immediate load-use dependence needs one stall.
+For finite five-stage sequences, include four fill/drain cycles and count the final instruction through its
+WB/pass-through slot. The common model has no branch delay slots. Basic branches resolve in MEM
+with a three-cycle error penalty; explicit question assumptions override this.
+A local miss rate is conditional on reaching that level. Lookup times are incremental. Base CPI may
+already include hit time. Add stalls only as specified; no overlap is assumed unless explicitly allowed.
+Cold caches/TLBs are stated explicitly. LRU updates on hits and misses; FIFO only on insertion. Each
+MESI and page-fault question defines its own accounting conventions.
+Write the unit with every intermediate result. For traces, decide the hit/miss or prediction using the state
+BEFORE updating it. Several questions intentionally make a lower miss rate or higher IPC a misleading
+guide to total runtime.
+Suggested practice order
+Attempt 4-6 questions per sitting, then check the worked solutions. For a final mixed challenge, solve
+Q34-Q36 without opening the answer file. The first two sections establish exact timing before the later
+multi-topic problems.
+
+
+--- PAGE 3 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+3
+01 / Pipeline foundations
+Finite batches defeat ideal speedup
+Single-cycle logic delay = 180+120+160+240+100 = 800 ps. Its time is 800N ps; throughput is 1.25 billion
+instructions/s.
+Five stages: T = max(180,120,160,240,100)+20 = 260 ps. Latency = 5(260) = 1300 ps. Throughput =
+1/260 ps = 3.84615 billion instructions/s. Batch time = (N+4)260 ps.
+Six stages: T = max(180,120,160,120,120,100)+20 = 200 ps. Latency = 1200 ps. Throughput = 5 billion
+instructions/s. Batch time = (N+5)200 ps.
+Five-stage limiting speedup = 800/260 = 3.07692, so 3.5 is impossible for every finite N.
+Six stages: 800N/[200(N+5)] >= 3.5 gives 4N >= 3.5N+17.5, hence N >= 35. At N=35, both sides give
+exactly 3.5.
+A pipeline improves the interval between completed instructions. Its first-instruction latency can be greater
+than the single-cycle latency.
+
+
+--- PAGE 4 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+4
+02 / Pipeline foundations
+Find the optimal stage boundaries
+One partition has stages [90]; [130+70]; [160]; [80]; [110+60]. Its maximum logic delay is 200 ps, so
+T=215 ps.
+To get below 200 ps, the adjacent pairs 90+130, 130+70, 70+160 and 160+80 are forbidden. Only
+80+110=190 and 110+60=170 can merge. They overlap, and merging all three gives 250 ps. Thus fewer
+than five stages cannot be reached from seven blocks under a bound below 200 ps. This proves
+optimality.
+Five-stage time = (64+4)215 = 14,620 ps.
+Seven-stage period = 160+15=175 ps; time = (64+6)175 = 12,250 ps.
+Single-cycle period = sum(blocks)=700 ps; time=64(700)=44,800 ps.
+Speedups over single-cycle: 44,800/14,620=3.06430 and 44,800/12,250=3.65714. Seven stages win this
+batch by 14,620/12,250=1.19347.
+Minimizing the number of stages and minimizing total time are different optimization problems.
+
+
+--- PAGE 5 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+5
+03 / Pipeline foundations
+Rebuild the pipeline-register budget
+A register number needs log2(64)=6 bits.
+Register
+Calculation
+Bits
+IF/ID
+32+48
+80
+ID/EX
+9+48+64+64+64+6+6
+261
+EX/MEM
+5+48+1+64+64+6
+188
+MEM/WB
+2+64+64+6
+136
+Subtotal = 80+261+188+136 = 665 bits.
+Forwarding rs identifier adds 6 bits; four valid bits add 4. Final total = 675 bits.
+Increase over 389 = 286 bits, or 286/389 = 73.5219%.
+The stated baseline counts selected register fields. It is not a complete estimate of all extra hardware
+required for pipelining: muxes, bypass wires, interlocks and control logic also cost hardware.
+
+
+--- PAGE 6 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+6
+04 / Pipeline foundations
+Laundry with an unequal bottleneck
+With one dryer, the first load completes at 30+40+20=90 min. The dryer is the bottleneck, so later loads
+complete every 40 min. Makespan = 90+11(40)=530 min.
+A feasible schedule washes load k during [30(k-1),30k], dries it during [30+40(k-1),70+40(k-1)], and folds
+it during [70+40(k-1),90+40(k-1)]. Every load is ready before its dryer starts.
+Single-load latency without queueing is 90 min; steady throughput is 1/40 load/min = 1.5 loads/hour.
+Serial time is 12(90)=1080 min. Speedup=1080/530=2.03774.
+With two dryers, washer throughput is 1/30, aggregate dryer capacity is 2/40, and folding capacity is 1/20.
+Washing now limits throughput.
+Start washing every 30 min, alternate dryers, and fold each load after drying. Each dryer is reused every
+60 min, exceeding its required 40 min. Completions occur at 90,120,...,420 min.
+Makespan=420 min; latency=90 min; throughput=2 loads/hour; speedup=1080/420=2.57143. Replicating
+the bottleneck changes throughput without shortening a load's own processing path.
+Completion times for loads 1, 2 and 12: one dryer [90,130,530] minutes; two dryers [90,120,420] minutes.
+
+
+--- PAGE 7 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+7
+05 / Hazards and forwarding
+A dependency chain with two load-use interlocks
+With forwarding, I1->I2 and I4->I5 each require one load-use bubble. Other RAW dependencies can be
+bypassed or read from the register file.
+Instruction
+EX cycle, forwarding
+WB/pass-through cycle
+I1
+3, register operands
+5
+I2
+5, r1 from MEM/WB
+7
+I3
+6, r2 from EX/MEM
+8
+I4
+7, base r4 from EX/MEM
+9
+I5
+9, r5 from MEM/WB
+11
+I6
+10, r6 from EX/MEM
+12
+I7
+11, store data r2 from EX/MEM
+13
+I8
+12, r2 from MEM/WB; r6 from register
+file
+14
+Two bubbles give 8+4+2=14 cycles. I7 does not actually write a register at its final pass-through stage.
+Without forwarding, a consumer's ID must be at least the producer's WB. If producer EX is e, WB is e+2;
+consumer EX must be >=e+3. Also preserve increasing EX cycles.
+The earliest EX cycles are [3,6,9,12,15,18,21,22]. Final WB is cycle 24: 12 stall cycles beyond the ideal
+12.
+Forwarding speedup for this sequence is 24/14=1.71429 at the same clock. An extra stall can make an
+older operand available in the register file, so forwarding must be determined from actual cycles.
+
+
+--- PAGE 8 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+8
+06 / Hazards and forwarding
+Schedule a four-iteration kernel
+The original order has four immediate load->add pairs, each costing one bubble. add->store is handled by
+EX store-data forwarding. Time = 12+4+4 = 20 cycles.
+Use two temporary registers and process pairs:
+lw r1,0(rA)
+lw r2,4(rA)
+add r1,r1,rC
+sw r1,0(rB)
+add r2,r2,rC
+sw r2,4(rB)
+lw r1,8(rA)
+lw r2,12(rA)
+add r1,r1,rC
+sw r1,8(rB)
+add r2,r2,rC
+sw r2,12(rB)
+Each load has at least one intervening instruction before its add, eliminating load-use bubbles. Stores get
+the newest value through the EX bypass. Reusing a temporary after its store has read the value is safe.
+Single issue needs at least 12 instruction-entry cycles, followed by four fill/drain cycles under the
+prescribed completion convention. The schedule reaches this lower bound: 16 cycles.
+Speedup=20/16=1.25.
+The non-aliasing assumption matters: moving a later load before an earlier store could change the
+program if A and B overlap.
+
+
+--- PAGE 9 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+9
+07 / Hazards and forwarding
+Dependencies are not all pipeline stalls
+RAW edges: I1->I2 on r1; I2->I3 on r4; I3->I4 on r2; I4->I5 on r1; I2->I5 on r4. Count=5. I1->I5 is not a true
+dataflow edge because I4 overwrites r1 first.
+WAR constraints: I1->I3 on r2, and I2->I4 on r1. Count=2.
+WAW constraint: I1->I4 on r1. Count=1.
+With forwarding, every result is an ALU result and is available for the next instruction's EX. No stalls;
+total=5+4=9 cycles. I5 takes r1 from I4's EX/MEM, while its r4 is already available through normal
+register-file timing.
+Without forwarding, earliest EX cycles are [3,6,9,12,15]. The final WB is cycle 17. Eight stalls are
+required; the RAW edge I2->I5 introduces no additional wait beyond the longer chain.
+Reads occur in ID in program order and writes occur in WB in program order. A later write cannot pass an
+earlier read or earlier write. This is why the WAR/WAW name constraints exist in the program but cannot
+become ordering hazards here. Variable-latency out-of-order completion would change that conclusion.
+WAR stall cycles=0; WAW stall cycles=0 in both forwarding configurations.
+
+
+--- PAGE 10 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+10
+08 / Hazards and forwarding
+Remove a structural hazard, pay a clock penalty
+Unified design cycles = N+4+structural+data+control = 200+4+80+24+6(3)=326.
+Time=326(300)=97,800 ps=97.8 ns. Finite-batch CPI=326/200=1.63.
+Split design cycles=200+4+24+18=246. Time=246(330)=81,180 ps=81.18 ns. CPI=246/200=1.23.
+Speedup=97.8/81.18=1.20473. A 10% longer clock still wins because the cycle count drops sufficiently.
+Break-even clock T satisfies 246T=97,800, so T=397.56098 ps. To strictly win, T must be below this
+value; equality ties.
+The additive assumption is essential. In a detailed execution trace, a fetch stall may coincide with a data
+interlock or recovery bubble. Such overlaps must be counted once, not once per hazard category.
+
+
+--- PAGE 11 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+11
+09 / Branches and performance
+A two-bit predictor can tie a one-bit predictor
+Predict before updating. T increments a two-bit state, N decrements it, with saturation at 0 and 3.
+#
+Outcome
+1-bit before
+2-bit before
+1-bit error
+2-bit error
+1
+T
+N
+01
+yes
+yes
+2
+T
+T
+10
+no
+no
+3
+T
+T
+11
+no
+no
+4
+N
+T
+11
+yes
+yes
+5
+T
+N
+10
+yes
+no
+6
+T
+T
+11
+no
+no
+7
+N
+T
+11
+yes
+yes
+8
+N
+N
+10
+no
+yes
+Both predictors return to their initial states after eight outcomes, so rows 9-16 repeat rows 1-8 exactly.
+Each dynamic predictor misses 8/16 and ends at N or 01 respectively.
+Always-T misses the six N outcomes; always-N misses the ten T outcomes.
+Policy
+Miss fraction
+CPI = 1+0.25m(3)
+IPC = 1/CPI
+1-bit
+0.5
+1.375
+0.727273
+2-bit
+0.5
+1.375
+0.727273
+Always-T
+0.375
+1.28125
+0.780488
+Always-N
+0.625
+1.46875
+0.680851
+Extra hysteresis helps some patterns, especially loop exits, but does not guarantee a lower error rate on
+every pattern.
+
+
+--- PAGE 12 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+12
+10 / Branches and performance
+Destructive aliasing in the prediction table
+Shared counter: before each A it is 01, predicting N incorrectly. A changes it to 10. Before each B it is 10,
+predicting T incorrectly. B returns it to 01. All 16 branches mispredict.
+Separate counters: A misses only its first execution (01->10), then remains in taken-predicting states. B
+starts at 01, predicts N correctly and saturates at 00. Total errors=1.
+Shared cycles=100+16(3)=148; CPI=1.48.
+Separate cycles=100+1(3)=103; CPI=1.03.
+Speedup=148/103=1.43689. State storage is 2 bits versus 4 bits, excluding indexing, tags and other table
+hardware.
+This example isolates aliasing: a predictor trained by two branches can perform far worse than the same
+counter used independently for each branch. The branches' individual behavior is completely predictable.
+
+
+--- PAGE 13 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+13
+11 / Branches and performance
+An earlier branch decision can lose
+M: CPI=1+0.06+0.20(0.10)(3)=1.12. Time/instruction=1.12(250)=280 ps. IPC=0.892857.
+D: CPI=1+0.06+0.20(0.10)(1)+0.20(0.25)(1)=1.13. Time/instruction=1.13(270)=305.1 ps. IPC=0.884956.
+M is faster by 305.1/280=1.08964. Reducing recovery depth did not pay for D's clock and operand
+penalties.
+At the given miss rate, D ties when T=280/1.13=247.78761 ps, and wins only with a shorter clock.
+Let D's miss rate be m. At 270 ps, its time is 270(1.11+0.20m). Even m=0 gives 299.7 ps, already worse
+than 280 ps. No feasible predictor accuracy is enough.
+Moving a comparator earlier also moves its operand deadline earlier. Forwarding paths that suffice for EX
+do not automatically suffice for ID.
+
+
+--- PAGE 14 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+14
+12 / Branches and performance
+Misleading MIPS and inverse Amdahl
+A time=10^9(1)/(2x10^9)=0.5 s. IPC=1; MIPS=2000/1=2000.
+B time=1.5x10^9(0.8)/(2.4x10^9)=0.5 s. IPC=1.25; MIPS=2400/0.8=3000.
+B has 50% higher MIPS but exactly the same useful-task runtime. Instruction throughput is affected by
+how many instructions a compiler uses to express the task.
+For Amdahl, normalize original time to 1. New time=0.40/2+0.35/4+0.25=0.5375. Total
+speedup=1/0.5375=1.860465.
+For memory speedup s, target time is <=1/2.5=0.4:
+0.40/s+0.35/4+0.25 <= 0.4
+0.40/s <= 0.0625, so s >= 6.4.
+The infinite-memory-speed ceiling is 1/(0.0875+0.25)=2.962963. Fractions are measured in ORIGINAL
+execution time; recomputing them after one improvement and reusing the originals incorrectly would
+double-count changes.
+Runtime speedup of B over A=0.5/0.5=1.
+
+
+--- PAGE 15 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+15
+13 / Memory wall and locality
+DRAM rows: latency is not bandwidth
+Hit cost=14+4=18 ns. First access to a closed bank costs 14+14+4=32 ns. Conflict cost=14+14+14+4=46
+ns.
+Request
+Row
+Type
+Latency ns
+1
+A
+closed
+32
+2
+A
+hit
+18
+3
+B
+conflict
+46
+4
+B
+hit
+18
+5
+A
+conflict
+46
+6
+C
+conflict
+46
+7
+C
+hit
+18
+8
+C
+hit
+18
+Total=242 ns; average=30.25 ns. At 3.2 GHz there are 3.2 cycles/ns, so average=96.8 cycles.
+Grouping A,A,A,B,B,C,C,C gives one closed-row activation, two conflicts and five hits.
+Total=32+2(46)+5(18)=214 ns. Savings=28 ns, or 11.5702% of original time.
+Speedup=242/214=1.13084.
+This is minimal because all three distinct rows must be opened at least once, requiring two row changes
+after the first activation. Grouping avoids all additional changes.
+A real controller may overlap bank activity and bursts. Those effects are excluded here; adding
+per-request latencies is valid only under the stated serial service model.
+
+
+--- PAGE 16 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+16
+14 / Memory wall and locality
+Double the clock, hit the memory wall
+At 2 GHz, one cycle is 0.5 ns. Miss penalty=80/0.5=160 cycles. Stall CPI=0.02(160)=3.2; total CPI=4.4.
+Time/instruction=4.4(0.5)=2.2 ns.
+At 4 GHz, one cycle is 0.25 ns. Penalty=320 cycles, stall CPI=6.4, total CPI=7.6. Time/instruction=1.9 ns.
+Speedup=2.2/1.9=1.157895, despite doubling the clock. Larger CPI here does not mean the CPU got
+slower: the unit, a cycle, became shorter.
+For a new miss frequency m, time/instruction=1.2(0.25)+80m=0.3+80m ns.
+Require 0.3+80m <= 2.2/1.5=1.4666667, giving m <= 0.014583333 misses/instruction. This is at most
+one miss per 68.5714 instructions, on average.
+The required miss-frequency reduction is (0.02-0.01458333)/0.02=27.0833%. Clock changes must
+convert fixed physical latency into new cycle counts.
+
+
+--- PAGE 17 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+17
+15 / Memory wall and locality
+Row traversal, column traversal, and blocking
+There are 4096 element reads and 16 integers per line. The array spans 256 lines; the cache has 64
+slots. Row stride is 256 bytes = 4 cache lines.
+(a) Row traversal uses all 16 integers from a line before leaving it. Each line misses once: 256 misses,
+miss rate 6.25%.
+(b) Fix a column j. Consecutive rows access blocks 4i+floor(j/16), mapping to slots [4i+floor(j/16)] mod 64.
+Only 16 distinct slots are used across 64 rows; each sees four different blocks. The next column returns
+to the first row only after its block has been evicted. Every access misses: 4096 misses, 100%.
+(c) In an 8-row tile, the eight active row blocks map to eight distinct slots because i spans only eight
+consecutive rows. A tile consumes 8 integers, half a line, per row. The neighboring tile in jj consumes the
+other half before these blocks are evicted. Thus every physical line still misses only once: 256 misses.
+Tiling improves the column-style access opportunity, but does not beat the compulsory-miss lower bound
+already attained by row traversal. The precise tile order and row-to-slot mapping are what make the reuse
+survive.
+Tiled miss rate=256/4096=6.25%. Column-to-row miss-count ratio=4096/256=16.
+
+
+--- PAGE 18 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+18
+16 / Memory wall and locality
+When a larger block loses despite a lower miss rate
+Miss penalties are 20+64/16=24 ns and 20+128/16=28 ns.
+A miss rate=x/16+(1-x)=1-15x/16.
+B miss rate=x/32+(1-x)=1-31x/32.
+AMAT_A=1+24(1-15x/16)=25-22.5x ns.
+AMAT_B=1.2+28(1-31x/32)=29.2-27.125x ns.
+At x=0.8: miss rates are 0.25 and 0.225. AMAT_A=7 ns; AMAT_B=7.5 ns. A wins although its miss rate is
+higher.
+Break-even: 25-22.5x=29.2-27.125x, so 4.625x=4.2 and x=168/185=0.908108108.
+For x below 90.8108%, A wins; above it, B wins. At equality they tie. At x=1, AMATs are 2.5 and 2.075 ns.
+A miss-rate improvement must pay for both a longer hit lookup and a longer refill. This model deliberately
+excludes interactions between streams; those would require an actual reference trace.
+
+
+--- PAGE 19 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+19
+17 / Cache organisation
+Tag storage is real storage
+Lines=65,536/64=1024. Sets=1024/4=256. Offset=6 bits; index=8 bits; tag=48-8-6=34 bits.
+Each line stores 512 data +34 tag +1 valid +1 dirty =548 bits. Each set's exact-LRU state needs
+ceil(log2(24))=5 bits under the stated ideal encoding.
+Total=1024(548)+256(5)=562,432 bits =70,304 bytes.
+Overhead=70,304-65,536=4768 bytes, or 4768/65,536=7.275390625%.
+For address a: offset=a mod 64=60=0x3C; index=(a>>6) & 0xFF=106=0x6A; tag=a>>14=0x48D159E2.
+Line base=(tag<<14)|(index<<6)=0x123456789A80. Adding offset 0x3C returns 0x123456789ABC.
+The index is represented by a set's physical position, so it is not stored with every tag. The 5-bit LRU
+figure is an encoding lower bound, not a claim that all practical four-way implementations use this
+representation.
+
+
+--- PAGE 20 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+20
+18 / Cache organisation
+A partitioned cache beats fully associative LRU
+Positions run from 1 to 14. H/M strings are:
+Cache
+Hit/miss string
+Misses
+Direct
+MMMMMMMMMMMMMM
+14
+2-way
+MMHHMMHHMMMHHM
+8
+Fully associative LRU
+MMHHMMHHMMMMMM
+10
+First references at positions 1,2,5,6,9 are compulsory (blocks 0,4,1,5,8).
+Position
+Block
+Direct classification
+2-way classification
+3
+0
+conflict
+hit
+4
+4
+conflict
+hit
+7
+1
+conflict
+hit
+8
+5
+conflict
+hit
+10
+0
+capacity
+capacity
+11
+4
+capacity
+capacity
+12
+1
+capacity
+hit
+13
+5
+capacity
+hit
+14
+8
+capacity
+capacity
+Direct totals: 5 compulsory +5 capacity +4 conflict=14. Two-way totals: 5 compulsory +3 capacity +0
+conflict=8. Shadow totals: 5 compulsory +5 noncompulsory misses=10.
+After blocks 0,4,8 compete in the even set, the two-way cache preserves blocks 1 and 5 in the odd set.
+Fully associative LRU evicts these while accommodating recent even blocks, so it misses where two-way
+hits at positions 12 and 13.
+There is no contradiction: LRU's stack property compares fully associative LRU caches of DIFFERENT
+capacities, not different set partitions. Using total_direct - total_FA works here for the direct cache, but
+total_2way - total_FA = -2 cannot represent conflict misses. The per-reference shadow definition remains
+well-defined.
+The requested difference is 8-10=-2 misses.
+
+
+--- PAGE 21 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+21
+19 / Cache organisation
+Reverse engineer a cache from the address split
+Offset has 5 bits: B=2^5=32 bytes. Index has 7 bits: S=2^7=128 sets. Total data lines=16,384/32=512.
+Ways=512/128=4. Tag width=20 bits.
+One lookup selects one set and compares four tags in parallel. Four blocks sharing its index can coexist;
+a fifth demands a victim.
+Per-line storage=32(8)+20+1+1=278 bits. LRU=5 bits/set. Total=512(278)+128(5)=142,976 bits =17,872
+bytes.
+The tag boundary is bit 12. Incrementing address by 2^12=4096 bytes increments the tag while
+preserving bits 11:0, so the same-set/same-offset stride is 4096 bytes (away from address-space
+wraparound).
+Do not infer associativity solely from the index width. The index gives sets; the advertised DATA size and
+block size supply total lines; dividing yields ways.
+
+
+--- PAGE 22 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+22
+20 / Cache organisation
+Padding cures deterministic thrashing
+The direct cache has 64 slots. Original A and B blocks differ by 4096/64=64, so corresponding lines share
+a slot. Alternating arrays evicts the line on every access: 512 misses.
+At B=4160, B blocks are shifted by 65 rather than 64. For group g=floor(i/16), A uses slot g and B uses
+slot g+1. Within that 16-element group there is one first miss per array, followed by hits.
+At the next group, A may evict the preceding B line from slot g+1, but the preceding line has already
+delivered all 16 needed integers. There is no future reuse to lose. Total=16 groups x2=32 misses.
+A two-way cache has 32 sets. Original corresponding blocks still share a set, but both fit. Each of 32
+distinct blocks misses once: 32 misses.
+Original AMAT=1+1(50)=51 ns.
+Each fix: miss rate=32/512=1/16; AMAT=1+50/16=4.125 ns. Speedup per access=51/4.125=12.363636,
+at the specified unchanged lookup times.
+The result concerns cache accesses only. A complete program may have other computation that reduces
+its overall speedup.
+Miss rates: original direct-mapped=100%; shifted direct-mapped=6.25%; original two-way=6.25%.
+
+
+--- PAGE 23 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+23
+21 / Replacement and writes
+Belady anomaly and an optimal yardstick
+Capacity
+Policy
+Hit/miss string
+Misses
+3
+FIFO
+MMMMMMMHHMMH
+9
+4
+FIFO
+MMMMHHMMMMMM
+10
+3
+LRU
+MMMMMMMHHMMM
+10
+4
+LRU
+MMMMHHMHHMMM
+8
+3
+OPT
+MMMMHHMHHMMH
+7
+4
+OPT
+MMMMHHMHHHMH
+6
+For three-slot FIFO, eviction victims at miss positions 4,5,6,7,10,11 are 1,2,3,4,1,2. Its final access to 5
+hits.
+For four-slot FIFO, the miss at position 7 evicts 1; positions 8-12 then evict 2,3,4,5,1. Its final access to 5
+misses.
+This is Belady's anomaly: FIFO becomes worse when capacity increases from three to four, from nine
+misses to ten.
+For OPT with three slots, at position 4 evict 3 because its next use is later than the next uses of 1 and 2.
+At position 7 evict 4 for the same reason. Later ties on never-used-again blocks do not affect miss counts.
+Fully associative LRU and OPT have nonincreasing miss counts as capacity grows for a fixed trace. FIFO
+has no such guarantee. OPT is a lower bound requiring future knowledge; a practical policy cannot
+generally implement it online.
+Capacity-increase deltas (four-slot minus three-slot): FIFO=+1, LRU=-2, OPT=-1 miss.
+
+
+--- PAGE 24 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+24
+22 / Replacement and writes
+Count write traffic in bytes, not just transactions
+R means a 64-byte refill; WB writes transfer 64 bytes, while WT stores transfer 4 bytes.
+Reference
+WB/WA H/M
+WB reads,writes
+WT/NWA H/M
+WT reads,writes
+R0
+M
+1,0
+M
+1,0
+W0
+H
+1,0
+H
+1,1
+W2
+M
+2,1
+M
+1,2
+W2
+H
+2,1
+M
+1,3
+R0
+M
+3,2
+H
+1,3
+W1
+M
+4,2
+M
+1,4
+R1
+H
+4,2
+M
+2,4
+W3
+M
+5,3
+M
+2,5
+R1
+M
+6,4
+H
+2,5
+Both have 3 hits and 6 misses, but those counts conceal radically different traffic.
+WB/WA: 6 reads, 4 write-backs. At end blocks 0 and 1 are both clean; the final flush adds zero writes.
+Bytes=6(64)+4(64)=640.
+WT/NWA: 2 reads and 5 word writes. No dirty state exists to flush. Bytes=2(64)+5(4)=148.
+WB normally coalesces repeated stores, but write allocation on this conflict-heavy trace also fetches
+blocks that immediately displace useful data. A general preference for write-back is not a guarantee that it
+wins every access sequence.
+
+
+--- PAGE 25 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+25
+23 / Replacement and writes
+Three levels, dirty victims, and a traffic funnel
+Expected L3 miss penalty=80+0.30(80)=104 ns.
+L3 service average=12+0.40(104)=53.6 ns.
+L2 service average=4+0.25(53.6)=17.4 ns.
+AMAT=1+0.04(17.4)=1.696 ns.
+Level/transfer
+Expected count per million CPU accesses
+L1 lookups
+1,000,000
+L2 lookups
+40,000
+L3 lookups
+10,000
+DRAM refills
+4000
+Dirty L3 write-backs
+1200
+L3 local miss rate is 40%, but global DRAM-refill rate is 0.04(0.25)(0.40)=0.004=0.4%.
+DRAM bytes=(4000+1200)64=332,800 bytes. This includes both directions; it excludes tags, addresses
+and protocol messages.
+With all write-back latency hidden: AMAT=1+0.04[4+0.25(12+0.40(80))]=1.6 ns. The removed delay is
+0.04(0.25)(0.40)(0.30)(80)=0.096 ns/access.
+The data traffic remains 332,800 bytes under this ideal latency-hiding assumption. A buffer hides waiting;
+it does not erase the eventual writes.
+
+
+--- PAGE 26 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+26
+24 / Replacement and writes
+Expected damage from random replacement
+The three streaming references are guaranteed misses. At each such miss, a resident A survives with
+probability 3/4. Therefore P(A survives to its next access)=(3/4)^3=27/64.
+P(A miss per epoch)=1-27/64=37/64=0.578125.
+Expected A misses=100(37/64)=57.8125. The expectation can be fractional even though every observed
+run has an integer count.
+Streaming misses=300. Expected total misses=300+57.8125=357.8125.
+Under LRU, A begins most recently used. Three new blocks evict the other three older blocks; A is still
+resident when used again. Its access makes it most recently used for the next epoch. A misses zero
+times, so total misses=300.
+For random replacement, avoiding every A miss requires surviving all 300 streaming replacements:
+(3/4)^300, approximately 3.30x10^-38.
+This result uses independent uniform victim choices and a full set throughout. It is an expected-value
+calculation, not a deterministic trace.
+
+
+--- PAGE 27 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+27
+25 / Virtual memory and TLBs
+Sparse four-level page tables
+Offset=12 bits. VPN=48-12=36 bits, split into four 9-bit indices. PFN=40-12=28 bits.
+A flat table requires 2^36 entries x8 bytes=2^39 bytes=512 GiB, even though most would be invalid.
+Mapped data pages=6 MiB/4 KiB+1=1536+1=1537.
+A leaf table maps 512 pages=2 MiB. The low region needs three leaf tables; the isolated high page needs
+one. Total leaf tables=4.
+One next-higher table covers 512(2 MiB)=1 GiB. The low region needs one such table, the 1 TiB page
+another: 2 tables.
+The level below the root covers 512 GiB per table. Low addresses use root index 0; 1 TiB uses root index
+2. Thus 2 tables at this level, plus 1 root.
+Level, from root
+Table pages
+Root (L4)
+1
+L3
+2
+L2
+2
+Leaf L1
+4
+Total=9 pages=36,864 bytes=36 KiB.
+A single high virtual page can allocate a whole chain of intermediate tables. Counting only leaf tables
+would understate the cost.
+
+
+--- PAGE 28 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+28
+26 / Virtual memory and TLBs
+Translate, then separate TLB conflicts from faults
+Page offset is the low 12 bits, 0xABC. PA=(PFN<<12)|offset = 0x0ABCDABC. A 36-bit PA may be written
+with leading zero padding; those zeros do not alter its value.
+PTE address=0x00100000 +0x12345(8)=0x00100000+0x00091A28=0x00191A28.
+All six TLB references map to set 0. Three distinct VPNs compete for two ways. LRU states, oldest to
+newest, are [0], [0,2], [2,4], [4,0], [0,2], [2,4]. All six miss.
+Fully associative four-entry TLB: M M M H H H, so three misses. The extra three two-way misses are
+conflicts, not page faults: every PTE is resident and valid.
+For the second process, PA=(0x123<<12)|0xABC=0x00123ABC.
+The TLB must distinguish (process identity, VPN), typically using an address-space identifier along with
+the VPN. Without that distinction or a flush/invalidation on context switch, a cached translation could
+select the wrong process's frame. Both translations can coexist with separate ASID tags.
+Physical-address difference=0x0ABCDABC-0x00123ABC=0x0AAAA000.
+
+
+--- PAGE 29 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+29
+27 / Virtual memory and TLBs
+Rare faults dominate effective access time
+TLB-hit path=1+50=51 ns. Successful miss path=1+4(50)+50=251 ns.
+Baseline EAT=0.98(51)+0.02(251)=55 ns, equivalently 1+50+0.02(200).
+8 ms=8,000,000 ns. Because the question defines fault service as an EXTRA cost,
+EAT=55+p(8,000,000). At p=10^-6 this is 63 ns.
+For EAT<=60: p <= (60-55)/8,000,000=6.25x10^-7, approximately one fault per 1.6 million references.
+With h=0.90: baseline=51+0.10(200)=71 ns; with original p, EAT=79 ns. Runtime per reference grows by
+79/63=1.253968, or 25.3968%.
+A different convention, where fault time is the TOTAL fault-path duration replacing a normal access,
+needs a weighted-path formula. The explicit extra-cost convention here avoids ambiguity and prevents
+double-counting the restart.
+
+
+--- PAGE 30 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+30
+28 / Virtual memory and TLBs
+Nominal TLB reach can be useless
+Nominal 4 KiB reach=64(4096)=256 KiB. VPN k=16k, so VPN mod 16=0 for every reference. All 32
+translations compete for four ways in set 0.
+Each cyclic pass evicts a translation long before its next use. Total references=32(100)=3200, all misses.
+EAT=1+2+80=83 ns.
+Fully associative 64-entry LRU holds all 32 translations. Only the first pass misses: 32 misses, miss
+fraction=32/3200=0.01. EAT=3+0.01(80)=3.8 ns. Speedup over four-way=83/3.8=21.842105.
+The highest address is 31(64 KiB)=1984 KiB, inside the aligned [0,2 MiB) huge page. Only one translation
+is required. There is one initial miss, then 3199 hits.
+Huge-page EAT=3+(1/3200)80=3.025 ns. Speedup over original=83/3.025=27.438017.
+Nominal reach says what fits if set placement allows it. It is not a guarantee that any set of that many
+pages can coexist. Huge pages also change allocation, fragmentation and protection granularity; the
+timing model here isolates translation behavior.
+
+
+--- PAGE 31 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+31
+29 / Multicore and MESI
+Voltage, leakage, multicore and energy
+Dynamic power scales as V^2 f. A slow core's dynamic power=60(0.8^2)(2.4/3)=30.72 W. Total including
+leakage=38.72 W.
+Two slow cores use 77.44 W versus 70 W original: power ratio=1.106286. Ideal parallel throughput
+ratio=2(0.8)=1.6. Fixed-task energy ratio=(77.44/70)/1.6=0.691429, a 30.8571% energy reduction.
+Maximum core count=floor(140/38.72)=3. Three use 116.16 W; four require 154.88 W.
+For the 10% serial task, every slow core runs at 0.8 of original speed. Normalized
+runtime=0.10/0.8+0.90/(3x0.8)=0.125+0.375=0.5. Speedup=2.
+All three remain powered for the full run by assumption. Energy ratio=(116.16/70)(0.5)=0.829714, a
+17.0286% reduction.
+Throughput per watt and fixed-task energy must include leakage and the serial fraction. Simply writing
+power proportional to frequency cubed would miss the separately specified leakage component.
+
+
+--- PAGE 32 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+32
+30 / Multicore and MESI
+Dennard scaling with and without voltage scaling
+Per-transistor dynamic power ratio=C ratio xV ratio squared xf ratio.
+Ideal scaling: s x s^2 x(1/s)=s^2=0.49. Multiplying by density ratio 1/s^2 gives power-density ratio 1. Thus
+faster devices and denser placement preserve heat per area in this ideal model.
+Voltage stuck: s x1^2 x(1/s)=1 per transistor. Density ratio=1/0.49=2.040816, so power density doubles
+approximately.
+At the faster frequency, active fraction a must satisfy a(1/s^2)<=1, giving a<=s^2=0.49. At most 49% of
+transistors can have the original switching activity simultaneously.
+If every transistor switches, let frequency ratio be r. Power density ratio=(1/s^2)(s)(1)(r)=r/s. The original
+limit requires r<=s=0.7.
+Under these assumptions, shrinking geometry alone does not permit a faster fully active chip when
+voltage is stuck. Leakage and other real effects would modify the exact numbers but are deliberately
+excluded from this exercise.
+
+
+--- PAGE 33 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+33
+31 / Multicore and MESI
+Three-core MESI with data values and dirty intervention
+Step
+Action
+C0,C1,C2 states
+Memory X
+Result / transaction
+0
+start
+I,I,I
+0
+-
+1
+C0 read
+E,I,I
+0
+returns 0; BusRd
+2
+C0 write 1
+M,I,I
+0
+silent E->M
+3
+C1 read
+S,S,I
+1
+returns 1; BusRd +
+M-owner flush
+4
+C2 write 2
+I,I,M
+1
+BusRdX; both S
+copies invalidated
+5
+C0 read
+S,I,S
+2
+returns 2; BusRd +
+M-owner flush
+6
+C1 write 3
+I,M,I
+2
+BusRdX; both S
+copies invalidated
+7
+C1 evict
+I,I,I
+3
+dirty write-back
+8
+C2 read
+I,I,E
+3
+returns 3; BusRd
+BusRd=4 (steps 1,3,5,8); BusRdX=2 (steps 4,6); BusUpgr=0. C1 has I when it writes at step 6, so this is a
+write miss, not an upgrade.
+Dirty flushes=3: two M->S interventions and the M eviction. Cache fills=6, one for every BusRd or
+BusRdX: 6(64)=384 bytes delivered into requesting caches.
+Memory can lag behind a unique M owner. A remote read must obtain that owner's latest value rather
+than accepting stale memory. Other coherence implementations can handle intervention differently; use
+the explicit memory-update convention given here.
+
+
+--- PAGE 34 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+34
+32 / Multicore and MESI
+False sharing creates ownership ping-pong
+Shared line: the first store fetches ownership. Every following store is by the other core, whose copy is I,
+so it must obtain the line and invalidate the previous owner. There are 2000 ownership transactions.
+Data=2000(64)=128,000 bytes. Control=2000(8)=16,000 bytes. Total=144,000 bytes.
+Padded layout: each core fetches its own line on its first store and then performs 999 silent writes in M.
+Transactions=2; data=128 bytes; control=16; total=144 bytes. The traffic ratio is 1000x.
+Bandwidth-only lower bounds: 144,000/(16x10^9)=9 microseconds, versus 144/(16x10^9)=9 ns.
+Serialized transaction-latency bounds: 2000(40)=80,000 ns=80 microseconds, versus 2(40)=80 ns.
+These are distinct bounds, not automatically additive. Actual time depends on how the 40 ns transaction
+cost includes transfer, and on instruction execution and other delays. At minimum it must satisfy both
+bounds.
+Different words can still conflict because coherence tracks whole lines. No core needs the other counter's
+value for this false sharing to occur.
+
+
+--- PAGE 35 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+35
+33 / Multicore and MESI
+Directory capacity and coherence message scaling
+Tracked lines=64 MiB/64 bytes=2^20 lines. Directory bits per line=64+2=66.
+Directory size=66(2^20)/8=8,650,752 bytes=8.25 MiB. Overhead relative to 64 MiB
+data=8.25/64=12.890625%.
+Snooping, per write: 63 invalidation deliveries +3 acknowledgements=66 counted message deliveries.
+Bytes=66(8)=528.
+Directory, per write: 3 targeted invalidations +3 acknowledgements=6 deliveries. Bytes=6(8)=48.
+Across 100,000 writes: snooping has 6,300,000 invalidation deliveries and 300,000 acknowledgements,
+totaling 52,800,000 bytes. Directory has 300,000 invalidations and 300,000 acknowledgements, totaling
+4,800,000 bytes. The specified delivery traffic drops by 11x.
+A physical broadcast bus may transmit one packet that many caches observe. This problem counts
+receiver deliveries, not necessarily separate link injections on a particular network. The comparison
+isolates fan-out; topology, directory access latency and excluded request/grant traffic would affect a real
+system.
+
+
+--- PAGE 36 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+36
+34 / Integrated challenge
+Everything stalls: pipeline, hierarchy and translation
+At 2 GHz, L1 miss penalty P=10+0.20(100)=30 cycles.
+Instruction-cache stall CPI=0.01(30)=0.30.
+Data references/instruction=0.30+0.10=0.40. Data-cache stall CPI=0.40(0.04)(30)=0.48.
+Load-use stall CPI=0.30(0.20)=0.06. Branch stall CPI=0.20(0.10)(3)=0.06.
+TLB misses/instruction=0.002+0.40(0.01)=0.006. TLB stall CPI=0.006(80)=0.48.
+Total CPI=1+0.30+0.48+0.06+0.06+0.48=2.38. IPC=1/2.38=0.420168.
+Runtime=10^8(2.38)/(2x10^9)=0.119 s.
+At 2.5 GHz, fixed physical delays require 1.25x as many cycles: L2=12.5, memory=125, walk=100.
+Fractional values are valid as expected-time units in this model. New L1 miss
+penalty=12.5+0.20(125)=37.5 cycles.
+New cache stall CPI=0.01(37.5)+0.40(0.04)(37.5)=0.975. New TLB stall CPI=0.006(100)=0.6.
+New total CPI=1+0.06+0.06+0.975+0.6=2.695; IPC=0.371058. Runtime=10^8(2.695)/(2.5x10^9)=0.1078
+s.
+Actual speedup=0.119/0.1078=1.103896, less than the frequency ratio 1.25. Keeping memory penalties
+numerically unchanged in cycles would give the wrong answer.
+
+
+--- PAGE 37 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+37
+35 / Integrated challenge
+Amdahl meets a shared bandwidth ceiling
+With no bandwidth ceiling, 16-core Amdahl speedup would be 1/[0.05+0.95/16]=9.142857.
+The actual parallelism saturates at 6 cores. Runtime for n>=6 is 0.05+0.95/6=0.208333333 s. Maximum
+speedup=4.8; six is the smallest core count attaining it. A 5x target is impossible at 12 GB/s in this model.
+Energy E(n)=(20+5n)[0.05+0.95/min(n,6)]. For n<=6 this expands to 5.75+0.25n+19/n joules.
+n
+Runtime seconds
+Power W
+Energy J
+1
+1
+25
+25
+2
+0.525
+30
+15.75
+3
+0.366667
+35
+12.833333
+4
+0.2875
+40
+11.5
+5
+0.24
+45
+10.8
+6
+0.208333
+50
+10.416667
+For n>6, runtime stays fixed while power rises, so energy rises. Thus minimum energy occurs at n=6.
+For 6x speedup require 0.05+0.95/k <=1/6, hence k>=57/7=8.142857 effective parallel cores. Required
+bandwidth=2k>=114/7=16.285714 GB/s. Sixteen physical cores are sufficient for this effective
+parallelism.
+This treats bandwidth as a continuous performance ceiling. A model requiring an integer number of fully
+supplied cores would round up to 9 cores and 18 GB/s; that is a different assumption.
+
+
+--- PAGE 38 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+38
+36 / Integrated challenge
+The better AMAT design barely wins the program
+A data AMAT=0.4+0.06(20)=1.6 ns. A miss penalty in cycles=20/0.4=50. Stall CPI=0.4(0.06)(50)=1.2.
+Total CPI=2.2; time/instruction=2.2(0.4)=0.88 ns.
+B data lookup=2(0.45)=0.9 ns, so data AMAT=0.9+0.03(20)=1.5 ns.
+B base CPI=1+0.4=1.4. Miss penalty=20/0.45=44.444444 cycles. Stall
+CPI=0.4(0.03)(44.444444)=0.533333. Total CPI=1.933333; time/instruction=1.933333(0.45)=0.87 ns.
+B improves data AMAT by 1.6/1.5=1.066667, but whole-program speedup is only 0.88/0.87=1.011494.
+Many cycles are unrelated to data-cache miss service, and B lengthens their clock.
+Let B clock be t ns. Its time/instruction=1.4t+0.4(0.03)(20)=1.4t+0.24 ns. To tie or beat A:
+1.4t+0.24<=0.88, giving t<=0.64/1.4=16/35=0.457142857 ns.
+The given 0.45 ns clock narrowly meets the threshold. Comparing only miss rates, only CPI, or only data
+AMAT would obscure how small the program-level gain is.

@@ -1,0 +1,880 @@
+
+--- PAGE 1 ---
+C SA 2 2 2 · M O D E R N CO M P U T E R A RC H I T EC T U R E
+Lecture 23
+Doing Many Things
+at Once
+The four big parallel tricks inside every modern chip, 
+and which problem each one solves
+ILP
+SIMD
+GPU
+TPU
+Brijesh Shukla · Newton School of Technology
+Background: the Mandelbrot set. Every pixel uses the same formula with its own numbers.
+
+
+--- PAGE 2 ---
+CSA222 · Modern Computer Architecture · Lecture 23
+02
+2012
+Two gaming graphics cards, a 
+bedroom, and the start of modern AI
+Alex Krizhevsky trains a neural network called AlexNet on two 
+NVIDIA GTX 580 cards, built for video games, in his bedroom.
+Five to six days of training. On a normal processor of that time it 
+would have taken many weeks.
+It wins the 2012 ImageNet picture-recognition contest by more 
+than 10 percentage points. Today's AI runs on chips like this.
+The GF110 chip inside a GTX 580, under a microscope. Photo: Fritzchens Fritz, CC0, Wikimedia Commons.
+
+
+--- PAGE 3 ---
+The problem: the clock stopped getting faster
+Fastest desktop processor clock, by year. Look at what happens after 2004.
+CSA222 · Modern Computer Architecture · Lecture 23
+03
+10 MHz
+100 MHz
+1 GHz
+10 GHz
+1985
+1995
+2005
+2015
+2025
+Intel 386
+16 MHz
+Pentium
+66 MHz
+1 GHz
+Pentium 4
+3.8 GHz
+4.4 GHz
+6.2 GHz
+1985 → 2004
+about 240× faster ticks
+2004 → 2024
+less than 2× faster
+Pentium 4 (2004)
+It ran so hot that Intel cancelled its 
+planned 4 GHz version. That was the 
+power wall from Lecture 21.
+Photo: Raimond Spekking, CC BY-SA 4.0, Wikimedia Commons.
+work done per second  =
+ticks per second   ← stuck: more ticks = too much heat
+×
+work per tick   ← the only door left open
+Today's one question:  if every tick can't get faster, how do we get MORE work done in each tick?
+
+
+--- PAGE 4 ---
+PA R T 1
+1
+Find steps that don't 
+wait for each other
+Trick 1: Instruction-Level Parallelism (ILP). One core 
+looks ahead in your program and runs independent 
+instructions at the same time.
+Intel Core i7-7820X (8 cores) under a microscope. Photo: Fritzchens Fritz, CC0, Wikimedia Commons.
+
+
+--- PAGE 5 ---
+The smart cook
+Dinner: rice (20 min, cooks by itself once started), chop vegetables (5), make chutney (5), serve (3, needs everything).
+CSA222 · Modern Computer Architecture · Lecture 23
+06
+0 min
+5 min
+10 min
+15 min
+20 min
+25 min
+30 min
+35 min
+One thing at a time
+waits for the rice
+rice cooking (cook just waits)
+chop
+chutney
+serve
+33 min
+The smart cook
+works while rice cooks
+stove
+hands
+rice cooking
+chop
+chutney
+serve
+23 min
+Independent: chopping does not need the rice, so it can 
+happen at the same time.
+Dependent: serving needs the rice, so it must wait. No 
+cleverness can skip this wait.
+A modern CPU core is the smart cook. It looks at the next instructions, finds the independent ones, and runs them together.
+
+
+--- PAGE 6 ---
+The CPU's version: run two (or more) at once
+A "superscalar" core has several execution units, so independent instructions can start in the same tick.
+CSA222 · Modern Computer Architecture · Lecture 23
+07
+1:  a = x + y
+2:  b = a * 2  // needs a (from 1)
+3:  c = p + q  // independent
+4:  d = r - s  // independent
+5:  e = b + c  // needs b and c
+Who waits for whom?
+1
+2
+3
+4
+5
+4 needs nobody
+tick 1
+tick 2
+tick 3
+tick 4
+tick 5
+One unit: one instruction per tick
+in program order
+instr 1
+instr 2
+instr 3
+instr 4
+instr 5
+5 ticks
+Two units (superscalar)
+tick 1: 1 and 3 · tick 2: 2 and 4 · tick 3: 5
+instr 1
+instr 2
+instr 5
+instr 3
+instr 4
+3 ticks
+Real cores: Intel's Golden Cove core can decode 6 instructions per tick; Apple's 
+M1 performance core, 8.
+Same 5 instructions, same answers. We only overlapped the ones that were never waiting for each other.
+
+
+--- PAGE 7 ---
+Out of order: don't let one slow step block everyone
+If an instruction must wait (say, for memory), the core runs later instructions that are ready. Then it puts results back in order.
+CSA222 · Modern Computer Architecture · Lecture 23
+08
+1:  x = load(addr)  // slow: memory
+2:  y = x + 1  // needs x: waits
+3:  a = b + c  // ready now
+4:  d = e * 2  // ready now
+5:  f = a + d  // needs 3 and 4
+In order: everyone queues behind 1
+1: waiting for memory …
+2
+3
+4
+5
+20 ticks
+Out of order: 3, 4, 5 run while 1 waits
+1: waiting for memory …
+3
+4
+5
+2
+14 ticks
+But results become official IN ORDER
+1
+2
+3 ✓
+4 ✓
+5 ✓
+A waiting area (the reorder buffer) holds finished results until 
+everything before them is done. Your program never notices.
+Like an exam: stuck on question 1? Do questions 3, 4, 5 first, come 
+back to 1 later. Your answer sheet is still handed in in question order.
+Real numbers: Golden Cove can keep up to 512 instructions "in flight", hunting for ready work while it waits.
+
+
+--- PAGE 8 ---
+Four running sums: are they doing the same work?
+A classic speed trick. First, let's see exactly which numbers each sum adds. (No, they are not repeating each other.)
+CSA222 · Modern Computer Architecture · Lecture 23
+09
+Version 1: one running sum
+for (i = 0; i < n; i++)
+    s += a[i];
+Version 2: four running sums
+for (i = 0; i < n; i += 4) {  // jump by 4
+  s0+=a[i]; s1+=a[i+1]; s2+=a[i+2]; s3+=a[i+3]; }
+Example array a (8 numbers):
+a[0]
+3
+a[1]
+1
+a[2]
+4
+a[3]
+1
+a[4]
+5
+a[5]
+9
+a[6]
+2
+a[7]
+6
+colour = which sum adds it in Version 2
+Version 1: one long chain
+0
+3
+4
+8
+9
+14
+23
+25
+31
++3  +1  +4  +1  +5  +9  +2  +6: each step needs the answer of the step before it. 
+8 additions, strictly one after another.
+Version 2: four short chains, then combine
+s0 = a[0] + a[4] = 3 + 5 = 8
+s1 = a[1] + a[5] = 1 + 9 = 10
+s2 = a[2] + a[6] = 4 + 2 = 6
+s3 = a[3] + a[7] = 1 + 6 = 7
+total
+8+10+6+7
+= 31
+Same 8 numbers, same answer, same additions (+3 at the end).
+Each sum covers every 4th number. We did NOT cut the work, we cut the WAITING. Next slide: why that matters.
+
+
+--- PAGE 9 ---
+Where Trick 1 runs out
+Cores that could start 6–8 instructions per tick usually manage only about 2 on real programs. Why?
+CSA222 · Modern Computer Architecture · Lecture 23
+12
+an 8-lane highway with 2 cars on it
+Chains
+Lots of real code is step-after-step, like the one running sum. 
+Nothing can overlap a chain.
+Guessing
+At every if-statement the core must guess which way to go (Lecture 
+16). A wrong guess throws work away.
+Cost
+Hunting for independent work among hundreds of instructions takes 
+a lot of chip area and power, for small extra gains.
+But some problems have no chains at all. Brightening a photo = the SAME "add 40" on millions of separate numbers. Trick 1 still handles them one 
+at a time.
+New problem: the same simple operation, millions of times. Can one instruction do many of them at once?  →  Trick 2
+
+
+--- PAGE 10 ---
+PA R T 2
+2
+One instruction, 
+many numbers
+Trick 2: SIMD, Single Instruction, Multiple Data. One 
+instruction does the same operation on 8 or 16 
+numbers at once.
+Zoomed-in pixels from our title image. Each pixel is just a few numbers.
+
+
+--- PAGE 11 ---
+CSA222 · Modern Computer Architecture · Lecture 23
+14
+The problem: one photo, 36 million numbers
+Every pixel is 3 numbers (red, green, blue). To brighten the photo, add 40 to every one of them.
+zoomed in: each square is one pixel
+12 million
+pixels in a 12-megapixel phone photo
+× 3
+numbers per pixel (red, green, blue)
+= 36 million
+additions of "+ 40", all independent
+One at a time = 36 million 
+instructions
+ 
+Like chopping onions one slice per knife 
+stroke. Each instruction must be fetched 
+and decoded, just to do one tiny add.
+
+
+--- PAGE 12 ---
+SIMD: one instruction, eight answers
+A wide register holds 8 numbers side by side. One instruction adds all 8 pairs in the same tick.
+CSA222 · Modern Computer Architecture · Lecture 23
+15
+pixels
+120
+80
+200
+15
+66
+90
+140
+33
++40
+40
+40
+40
+40
+40
+40
+40
+40
+ONE instruction (8 adders working together)
+result
+160
+120
+240
+55
+106
+130
+180
+73
+each column is called a "lane"
+The multi-blade chopper
+One push cuts 8 slices. Same effort, 8× the work, as long as 
+the onions are lined up under the blades.
+How wide are the lanes in real chips?
+1999
+SSE (Intel)
+4 numbers
+2011
+AVX (Intel)
+8 numbers
+2016
+AVX-512 (Intel)
+16 numbers
+Phone chips (ARM) have the same idea, called NEON: 4 numbers per instruction.
+No clever hunting for independent work, unlike Trick 1. The programmer (or compiler) simply lines the data up in rows.
+
+
+--- PAGE 13 ---
+Proof: same C code, about 6× faster
+c[i] = a[i] + b[i] over 4,096 floats, repeated 500,000 times. Only the compiler flag changes.
+CSA222 · Modern Computer Architecture · Lecture 23
+16
+for (int i = 0; i < N; i++)
+    c[i] = a[i] + b[i];
+$ gcc -O3 -fno-tree-vectorize
+compiler picks: addss
+1 number per instruction
+0.76 s
+$ gcc -O3 -mavx2
+compiler picks: vaddps
+8 numbers per instruction
+0.13 s
+time for 2 billion additions (shorter is better)
+scalar: one at a time
+0.76 s
+SIMD: eight at a time
+0.13 s
+Why not exactly 8×? The numbers still have to be loaded from 
+memory and stored back, and the loop itself has some overhead. 
+About 6× from one flag is still a huge win.
+Measured while preparing this lecture. Normally -O3 uses SIMD for you automatically; we switched it off only to compare.
+
+
+--- PAGE 14 ---
+Where Trick 2 runs out
+SIMD is brilliant, but it lives inside one core, and it only has 8 to 16 lanes.
+CSA222 · Modern Computer Architecture · Lecture 23
+17
+1. Too few lanes for really big jobs
+2.25 million
+instructions still needed for one photo, even at 16 numbers per 
+instruction (36 million ÷ 16)
+A video game redraws an 8-million-pixel 4K screen 60 times a second, 
+with far more work per pixel than "+40". One core cannot keep up.
+2. All lanes must do the same thing
++40
++40
+×2
++40
+−9
++40
+×2
++40
+If some numbers need a different operation (an if-statement per 
+number), the lanes cannot all work in the same instruction. Some must 
+sit out and wait.
+Keep this one in mind. It comes back with GPUs.
+What if, instead of 16 lanes in one core, we had THOUSANDS of simple cores? One small worker per pixel.
+New problem: millions of items, far more than 16 lanes can handle.  →  Trick 3: the GPU
+
+
+--- PAGE 15 ---
+PA R T 3
+3
+Thousands of simple 
+cores
+Trick 3: the GPU (Graphics Processing Unit). Not a 
+faster CPU. The opposite bet: instead of a few very 
+smart cores, put thousands of simple ones on one 
+chip.
+NVIDIA GA100 (the chip in the A100 GPU). Wikimedia Commons.
+
+
+--- PAGE 16 ---
+4 master chefs vs a hall full of helpers
+Two chips you could buy in 2012, the year of AlexNet.
+CSA222 · Modern Computer Architecture · Lecture 23
+19
+Intel Core i7-3770K (CPU)
+smart
+core
+smart
+core
+smart
+core
+smart
+core
+big
+cache
++
+control
+4 cores · each one does Tricks 1 and 2
+NVIDIA GTX 580 (GPU)
+512 cores · each one simple, slower clock
+Volunteers at the Golden Temple langar, Amritsar. Photo: Ken 
+Wieland, CC BY-SA 2.0.
+A langar kitchen: hundreds of volunteers, 
+each doing one simple job, together feed 
+tens of thousands of people a day.
+A chef can cook anything; a helper can only follow one simple recipe. But for 10,000 rotis, the hall full of helpers wins easily.
+Training a neural network is millions of simple multiplications, all independent. That is the "10,000 rotis" kind of job.
+
+
+--- PAGE 17 ---
+How a GPU runs your code: one thread per pixel
+You write the code for ONE pixel. The GPU runs a copy (a "thread") for every pixel, in groups of 32 called warps.
+CSA222 · Modern Computer Architecture · Lecture 23
+20
+// run once for EVERY pixel i
+pixel[i] = pixel[i] + 40;
+// i = 0, 1, 2, … 36 million
+one instruction fetched for the whole warp
+pixel 0
+pixel 1
+pixel 2
+pixel 3
+pixel 4
+pixel 5
+pixel 6
+pixel 7
+pixel 8
+pixel 9
+pixel 10
+pixel 11
+pixel 12
+pixel 13
+pixel 14
+pixel 15
+pixel 16
+pixel 17
+pixel 18
+pixel 19
+pixel 20
+pixel 21
+pixel 22
+pixel 23
+pixel 24
+pixel 25
+pixel 26
+pixel 27
+pixel 28
+pixel 29
+pixel 30
+pixel 31
+32 threads = 1 warp: Trick 2's lanes, reused at huge scale
+Memory is slow. The GPU's trick: switch warps.
+warp 0
+waiting for memory
+warp 1
+waiting for memory
+warp 2
+waiting for memory
+warp 3
+waiting for memory
+cores busy:
+While one warp waits, another works. Switching costs nothing, because 
+every warp keeps its own registers on the chip. So GPUs love having 
+MANY threads.
+Today's biggest: NVIDIA H100, 16,896 simple cores and 80 billion transistors on one chip.
+
+
+--- PAGE 18 ---
+Where Trick 3 runs out
+Two problems: if-statements that split a warp, and a never-ending hunger for data.
+CSA222 · Modern Computer Architecture · Lecture 23
+21
+1. An if-statement splits the warp
+if (pixel > 100)  P();  // 12 ticks
+else              Q();  // 8 ticks
+first: run P (half the threads sit idle)
+then: run Q (the other half sit idle)
+12 + 8 = 20 ticks instead of 12. One instruction for the warp means both 
+paths must run, one after the other.
+2. Thousands of cores are hungry
+Memory speed needed to keep them fed (data moved per second):
+desktop CPU
+~90 GB/s
+H100 GPU
+3,350 GB/s
+To get that, the memory chips are stacked right next to the GPU (called 
+HBM). Expensive, and moving all that data burns a lot of energy.
+And every core still carries general-purpose machinery it may not need.
+New problem: AI does ONE kind of maths, billions of times, and moving data costs too much energy.  →  Trick 4
+
+
+--- PAGE 19 ---
+PA R T 4
+4
+A machine built for 
+one job
+Trick 4: the TPU (Tensor Processing Unit). Throw away 
+everything general-purpose and build hardware 
+shaped exactly like the maths of AI.
+Google Cloud TPU v3 board. Wikimedia Commons.
+
+
+--- PAGE 20 ---
+The problem: AI is mostly multiply and add
+Look inside one artificial "neuron". Then remember there are billions of them.
+CSA222 · Modern Computer Architecture · Lecture 23
+23
+1
+× 5
+2
+× 7
+inputs
+weights
+multiply
+each, then
+add up
+19
+1×5 + 2×7 = 5 + 14 = 19
+One layer = many neurons = a matrix multiply. Next slide we do one by 
+hand. Notice the 19: it shows up again.
+Google, 2013: a scary calculation
+If people used voice search for just 3 minutes a day, 
+Google would need to DOUBLE the computing power 
+of its data centres.
+So they built a chip that does almost nothing except 
+multiply-add: the TPU. In use from 2015.
+15 to 30× faster than the CPUs and GPUs of its time 
+on AI work.
+If one job is THIS common, a chip shaped for exactly that job is worth building.
+
+
+--- PAGE 21 ---
+The goal: multiply two matrices
+This is the ONE job a TPU does. Let's do a small 2×2 one by hand, so we know exactly what the chip must produce.
+CSA222 · Modern Computer Architecture · Lecture 23
+24
+A
+1
+2
+3
+4
+×
+B
+5
+6
+7
+8
+=
+C (the answers)
+19
+22
+43
+50
+row 1 of A
+column 1 of B
+The rule for every answer
+The answer in row r, column c of C = take row r of A and 
+column c of B, pair them up number by number, multiply 
+each pair, and add.
+Blue boxes: row 1 of A meets column 1 of B → 19.
+Top-left = 19
+row 1 (1, 2) · column 1 (5, 7)
+1×5 + 2×7
+5 + 14 = 19
+Top-right = 22
+row 1 (1, 2) · column 2 (6, 8)
+1×6 + 2×8
+6 + 16 = 22
+Bottom-left = 43
+row 2 (3, 4) · column 1 (5, 7)
+3×5 + 4×7
+15 + 28 = 43
+Bottom-right = 50
+row 2 (3, 4) · column 2 (6, 8)
+3×6 + 4×8
+18 + 32 = 50
+8 multiplies and 4 adds for 2×2. A real 256×256 layer needs about 16.7 million multiply-adds. Every time.
+
+
+--- PAGE 22 ---
+The hidden cost: fetching numbers, not multiplying them
+Energy per operation on a 45 nm chip (Mark Horowitz, 2014). The maths is cheap. Moving data is not.
+CSA222 · Modern Computer Architecture · Lecture 23
+25
+multiply two numbers
+3.7 pJ
+read a number from a small on-chip 
+memory
+5 pJ
+read a number from main memory (DRAM)
+640 pJ
+pJ = picojoule (a tiny unit of energy) · bars on a log scale
+One DRAM read costs as much energy as about 170 multiplies.
+Count reads in our 2×2: 8 multiplies × 2 numbers = 16 reads. But only 8 different 
+numbers exist. Each one is fetched twice. In 256×256, each is needed 256 times!
+Ford assembly line, 1913. Public domain, Wikimedia Commons.
+The idea: an assembly line for numbers. Fetch each number ONCE, 
+then pass it hand to hand to every worker who needs it. Nobody 
+walks back to the store room.
+This assembly line of multiply-add cells is called a systolic array: numbers pulse through it like a heartbeat.
+
+
+--- PAGE 23 ---
+The systolic array: each cell builds ONE answer
+A 2×2 grid of multiply-add cells, one per answer. A's rows flow in from the left, B's columns from the top.
+CSA222 · Modern Computer Architecture · Lecture 23
+26
+top-left
+builds 19
+row 1 × col 1
+top-right
+builds 22
+row 1 × col 2
+bottom-left
+builds 43
+row 2 × col 1
+bottom-right
+builds 50
+row 2 × col 2
+1
+2
+3
+4
+A's rows
+enter →
+5
+7
+6
+8
+B's columns enter ↓
+□ = empty: one tick late
+Every tick, every cell does 3 things
+1
+Multiply the number from its left by the number 
+from above.
+2
+Add the result to its own running total.
+3
+Pass the left number to the RIGHT and the top 
+number DOWN.
+Why the empty slots?
+Top-left needs 1×5, then 2×7: so 1 and 5 must arrive 
+TOGETHER, then 2 and 7. Row 2 and column 2 start one 
+tick late so their pairs also meet at the right cell at the 
+right time.
+Same answers as the last slide, same colours. Next: watch it run, tick by tick.
+
+
+--- PAGE 24 ---
+Watch it run: 4 ticks, 4 answers
+Each cell multiplies the pair that reaches it, and adds to its total. ✓ = answer finished.
+CSA222 · Modern Computer Architecture · Lecture 23
+27
+Tick 1
+1×5
+= 5
+waiting
+waiting
+waiting
+1 and 5 meet at top-left.
+Tick 2
++ 2×7
+= 19 ✓
+1×6
+= 6
+3×5
+= 15
+waiting
+1 moved right, 5 moved down. 2 and 
+7 reach top-left.
+Tick 3
+19 ✓
++ 2×8
+= 22 ✓
++ 4×7
+= 43 ✓
+3×6
+= 18
+3 and 6 have been passed along to 
+bottom-right.
+Tick 4
+19 ✓
+22 ✓
+43 ✓
++ 4×8
+= 50 ✓
+4 and 8 reach bottom-right. All done.
+Why this order? Numbers enter at the top-left corner and spread like a wave: tick 1 reaches 1 cell, tick 2 reaches 2 more, tick 3 the last one. Each cell 
+starts the moment its first matching pair arrives.
+
+
+--- PAGE 25 ---
+Trick 4 pays off, and where it stops
+Scale the 2×2 grid up to 256×256 and you have the heart of Google's first TPU.
+CSA222 · Modern Computer Architecture · Lecture 23
+28
+Google TPU v4 board (2021): four TPU chips with their cooling pipes. Wikimedia Commons.
+65,536
+multiply-add cells (256 × 256) in TPU v1
+256×
+each number fetched once, reused 256 times as 
+it flows
+92 trillion
+operations per second, back in 2015
+The catch
+It is great at matrix maths, and almost 
+nothing else.
+ 
+It cannot run your browser, your 
+operating system, or code full of 
+if-statements.
+ 
+A normal CPU must sit next to it and 
+hand it work.
+Pattern of the whole lecture: every trick gives up some flexibility to win speed and energy on one kind of problem.
+So which trick should a chip use?  All of them, each for the job it suits. Let's put the four side by side.
+
+
+--- PAGE 26 ---
+The big picture: flexible ↔ efficient
+Move right and each design does fewer kinds of jobs, but does them faster and with less energy.
+CSA222 · Modern Computer Architecture · Lecture 23
+29
+◀ FLEXIBLE: runs any program
+EFFICIENT: one kind of job, very fast ▶
+CPU core (ILP)
+Smart cook
+best at
+Any code, full of ifs and chains
+SIMD lanes
+Multi-blade chopper
+best at
+Same operation on a row of 
+numbers
+GPU
+Langar kitchen
+best at
+Same small program on millions 
+of items
+TPU
+Assembly line
+best at
+Huge matrix multiplies, nothing 
+else
+There is no single "best" design. The right question is always: what does my problem look like?
+
+
+--- PAGE 27 ---
+Your phone uses all four tricks, on one chip
+Different kinds of cores side by side, each job sent to the one that suits it. This is called heterogeneous computing.
+CSA222 · Modern Computer Architecture · Lecture 23
+31
+Apple M1: CPU, GPU and Neural Engine in one chip. Wikimedia Commons.
+Apple A17 Pro (iPhone 15 Pro): 6 CPU cores · 6 GPU cores · 16-core Neural Engine
+For example, when you take one photo:
+CPU cores (Trick 1)  run the camera app and all its decisions
+SIMD inside each CPU core (Trick 2)  crunch rows of pixel numbers
+GPU (Trick 3)  draws the live preview on your screen
+Neural Engine (Trick 4 idea)  finds faces and blurs the background
+Next lecture: how real chips and data centres mix these engines, and who decides which job runs where.
+
+
+--- PAGE 28 ---
+Quick check
+Try these on your own first. Answers on the next slide.
+CSA222 · Modern Computer Architecture · Lecture 23
+32
+1 · ILP
+A 2-wide core runs:  1: a = b + c   2: d = a + 1   3: e = f + g   4: h = d + e.  
+How many ticks?
+2 · Four sums
+Your friend says: "Four running sums do 4× more additions, so they must 
+be slower." What is wrong?
+3 · SIMD
+How many AVX instructions (8 numbers each) does it take to add two 
+arrays of 1,000 numbers?
+4 · GPU
+In one warp, half the threads take a path of 10 ticks, the other half a path 
+of 6 ticks. How long does the warp take?
+5 · TPU
+A = [[2, 0], [1, 3]],  B = [[1, 4], [2, 1]].  Work out C. Which cell of the 
+systolic array finishes last?
+6 · Which trick?
+(a) a game drawing a 4K screen  (b) your Python script  (c) face unlock  (d) 
+turning up a song's volume
+
+
+--- PAGE 29 ---
+Quick check: answers
+CSA222 · Modern Computer Architecture · Lecture 23
+33
+1 · ILP: 3 ticks
+Tick 1: instructions 1 and 3 (independent). Tick 2: instruction 2 (needs a). 
+Tick 3: instruction 4 (needs d and e).
+2 · Four sums
+They do the SAME number of additions (plus 3 at the end). Each sum 
+covers a quarter of the array. They are faster because they stop waiting for 
+each other.
+3 · SIMD: 125
+1,000 ÷ 8 = 125 instructions, instead of 1,000 one-at-a-time adds.
+4 · GPU: 16 ticks
+Both paths run one after the other: 10 + 6 = 16 ticks, with half the threads 
+idle each time.
+5 · TPU
+C = [[2×1+0×2, 2×4+0×1], [1×1+3×2, 1×4+3×1]] = [[2, 8], [7, 7]]. 
+Bottom-right finishes last (tick 4).
+6 · Which trick?
+(a) GPU  (b) CPU core, Trick 1  (c) Neural Engine / TPU-style  (d) SIMD
+
+
+--- PAGE 30 ---
+Takeaways: one question, four answers
+How do we get more work out of every tick, now that ticks stopped getting faster?
+CSA222 · Modern Computer Architecture · Lecture 23
+34
+ILP
+A core runs independent instructions together, and out of order when one is stuck. Limit: chains of dependent steps.
+Four sums
+Splitting one chain into four does not cut the work. It cuts the waiting, so the pipelined adder stays busy.
+SIMD
+One instruction, 8–16 numbers. Perfect for rows of data. Limit: few lanes, all doing the same thing.
+GPU
+Thousands of simple cores, warps of 32, switch warps to hide memory waits. Limits: if-statements and data hunger.
+TPU
+A grid of multiply-add cells that passes numbers along, so each is fetched once. Limit: does little else.
+Real chips use all four at once: heterogeneous computing. Match the mechanism to the shape of the problem.
+
+
+--- PAGE 31 ---
+END OF LECTURE 23
+Four problems.
+Four tricks.
+One chip that uses them all.
+Next lecture, our last: heterogeneous chips in the real world, and the 
+whole course put together.
+ILP
+SIMD
+GPU
+TPU
+CSA222 · Modern Computer Architecture · Lecture 23
+35

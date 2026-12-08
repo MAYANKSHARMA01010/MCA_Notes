@@ -1,0 +1,646 @@
+
+--- PAGE 1 ---
+Lecture: 1101 
+Fetch, Decode, Execute
+CSA222: Modern Computer Architecture
+The Single-Cycle MIPS Datapath
+We ﬁnally build the CPU — the actual hardware that turns a 32-bit 
+instruction into action.
+
+
+--- PAGE 2 ---
+L13 · MODERN COMPUTER ARCHITECTURE
+02 / 35
+We Can Write It — Now Run It
+Modules 1–3 built up to MIPS assembly. Today: the silicon that executes each instruction.
+01
+We have the ISA
+R, I, J instructions; 
+registers; assembly 
+programs (L11–L12).
+▦
+We have the parts
+ALU, register ﬁle, memory 
+— all built in Modules 1–2.
+?
+The missing link
+How do these parts 
+connect to EXECUTE an 
+instruction, start to 
+ﬁnish?
+↻
+Today: the datapath
+The fetch-decode-execute 
+cycle, wired up as real 
+hardware.
+This is the payoﬀ of the whole course so far: watch a single instruction ﬂow through the machine you've built.
+
+
+--- PAGE 3 ---
+L13 · MODERN COMPUTER ARCHITECTURE
+03 / 35
+Today's Roadmap
+The cycle, the datapath that runs it, and why it motivates pipelining.
+1
+The Cycle
+Fetch → Decode → Execute → 
+Memory → Write-back, step by 
+step.
+→
+2
+The Datapath
+Build it block by block: PC, 
+memories, register ﬁle, ALU, 
+MUXes.
+→
+3
+Trace & Critique
+Follow four instruction types 
+through it — then ﬁnd the critical 
+path.
+The goal:  by the end, you can draw the single-cycle datapath from memory and trace any instruction 
+through it.
+
+
+--- PAGE 4 ---
+L13 · MODERN COMPUTER ARCHITECTURE
+04 / 35
+From Bits to Behaviour
+An instruction is just 32 bits in memory. The datapath is the machine that gives those bits meaning.
+32-bit
+instruction
+stored in memory
+THE DATAPATH
+(the CPU hardware)
+result:
+register / memory
+updated
+The datapath reads the instruction, ﬁgures out what it means, and carries it out — millions of times a second.
+Every instruction takes the same journey: fetch it, decode it, execute it. Let's break that down.
+
+
+--- PAGE 5 ---
+05 / 35
+1. The Instruction Cycle
+Every instruction the CPU runs passes through the same ﬁve steps — fetch, 
+decode, execute, memory, write-back.
+
+
+--- PAGE 6 ---
+L13 · MODERN COMPUTER ARCHITECTURE
+06 / 35
+The Five Steps
+This sequence is the heartbeat of every CPU — it never stops while the machine is on.
+▤
+1
+FETCH
+read the instruction 
+from memory (PC 
+points to it)
+→
+?
+2
+DECODE
+ﬁgure out what it is; 
+read the register 
+operands
+→
+∑
+3
+EXECUTE
+the ALU does the 
+arithmetic or address 
+calc
+→
+▦
+4
+MEMORY
+access data memory 
+(only lw / sw)
+→
+←
+5
+WRITE-BACK
+store the result into 
+a register
+Not every instruction uses all ﬁve — an add skips MEMORY — but the pattern is always this sequence.
+
+
+--- PAGE 7 ---
+L13 · MODERN COMPUTER ARCHITECTURE
+07 / 35
+Step 1 — Fetch
+Use the PC to read the next instruction from instruction memory.
+The PC holds the address of the current instruction. It's sent to instruction memory, which returns the 32 bits.
+In parallel, a dedicated adder computes PC + 4 — the address of the NEXT instruction, ready for after this one.
+
+
+--- PAGE 8 ---
+L13 · MODERN COMPUTER ARCHITECTURE
+08 / 35
+Step 2 — Decode
+Split the instruction into ﬁelds, and read the source registers from the register ﬁle.
+The opcode and funct ﬁelds tell the CPU what operation this is; the rs/rt ﬁelds say which registers to read.
+The register ﬁle (from L7) reads two registers at once — their values are ready for the execute step.
+
+
+--- PAGE 9 ---
+L13 · MODERN COMPUTER ARCHITECTURE
+09 / 35
+Step 3 — Execute
+The ALU does the real work: arithmetic, logic, or a memory-address calculation.
+For add/sub/and/or, the ALU computes the arithmetic result. For lw/sw, it computes the memory address (base + oﬀset).
+For beq, the ALU subtracts to compare — if the result is zero, the two registers were equal.
+
+
+--- PAGE 10 ---
+L13 · MODERN COMPUTER ARCHITECTURE
+10 / 35
+Step 4 — Memory
+Only loads and stores use this step — to read from or write to data memory.
+lw reads a word from memory at the computed address. sw writes a register's value to memory. Other instructions skip this step entirely.
+This is the step that makes lw the slowest instruction — a detail that will matter a lot at the end of today.
+
+
+--- PAGE 11 ---
+L13 · MODERN COMPUTER ARCHITECTURE
+11 / 35
+Step 5 — Write-Back
+Store the ﬁnal result back into a register — completing the instruction.
+A MUX chooses what to write back: the ALU result (for add) or the value loaded from memory (for lw).
+The chosen value is written into the destination register — and the instruction is done. On to the next.
+
+
+--- PAGE 12 ---
+L13 · MODERN COMPUTER ARCHITECTURE
+12 / 35
+…And Repeat
+PC advances, and the whole cycle begins again — one instruction after another.
+FETCH
+DECODE
+EXECUTE
+MEMORY
+WRITE-BACK
+↻
+PC = PC + 4
+After write-back, the PC (already incremented to PC+4, or redirected by a branch) points at the next instruction — and the cycle restarts.
+
+
+--- PAGE 13 ---
+L13 · MODERN COMPUTER ARCHITECTURE
+13 / 35
+Cycle Trace
+add $t0, $t1, $t2 — which hardware is active at each step?
+Fetch
+IMem returns the 32-bit add instruction; PC+4 computed.
+Decode
+Control sees opcode=0, funct=add; RegFile reads $t1 and $t2.
+Execute
+ALU adds the two values: $t1 + $t2.
+Memory
+— skipped — add doesn't touch data memory.
+Write-back
+The ALU result is written into $t0.
+Because add skips the memory step, it could in principle ﬁnish faster than lw — remember this for the critical-path discussion.
+
+
+--- PAGE 14 ---
+14 / 35
+2. Building the Datapath
+Now we wire real hardware blocks together so they carry out the ﬁve steps — 
+the single-cycle MIPS datapath.
+
+
+--- PAGE 15 ---
+L13 · MODERN COMPUTER ARCHITECTURE
+15 / 35
+The Building Blocks
+Six components, each doing one job — most of them already built in earlier modules.
+▤
+Program Counter (PC)
+A register holding the current instruction's address. 
+Updated each cycle.
+▦
+Instruction Memory
+Read-only here — give it an address, it returns the 32-bit 
+instruction.
+▥
+Register File
+32 registers; reads two, writes one per cycle (L7).
+∑
+ALU
+Does arithmetic, logic, address calc, and compare 
+(Module 1).
+▣
+Data Memory
+Read for lw, written for sw. The big, slow store.
+⑃
+Sign Extender + MUXes
+Widen the immediate; select ALU inputs & write-back 
+source.
+
+
+--- PAGE 16 ---
+L13 · MODERN COMPUTER ARCHITECTURE
+16 / 35
+Fetch Hardware: PC, Memory, +4
+The front of the datapath: hold an address, read an instruction, compute the next address.
+This block runs every single cycle: fetch the instruction at PC, and simultaneously prepare PC+4 for next time.
+
+
+--- PAGE 17 ---
+L13 · MODERN COMPUTER ARCHITECTURE
+17 / 35
+The Register File
+Two read ports, one write port — the heart of every instruction's operands.
+Decode reads two registers (rs, rt) in one cycle; write-back writes one (rd) — a write-enable controls whether the write happens.
+
+
+--- PAGE 18 ---
+L13 · MODERN COMPUTER ARCHITECTURE
+18 / 35
+The ALU & Its Control
+One ﬂexible unit does add, subtract, AND, OR, and set-less-than — a control signal picks which.
+ALU JOBS
+R-type: add, sub, and, or, slt
+lw / sw: add base + oﬀset
+to form the address
+beq: subtract to compare;
+Zero ﬂag = 1 means equal
+The 'ALU control' signal, derived from opcode 
++ funct, selects the operation.
+
+
+--- PAGE 19 ---
+L13 · MODERN COMPUTER ARCHITECTURE
+19 / 35
+The Sign Extender
+The I-type immediate is only 16 bits — but the ALU is 32. This block bridges the gap.
+It copies the sign bit (bit 15) into all the upper 16 bits — so 0xFFFB stays −5, and 0x0005 stays +5 (from L11).
+The extended value feeds the ALU (for addi, lw, sw oﬀsets) or the branch-target adder (for beq).
+
+
+--- PAGE 20 ---
+L13 · MODERN COMPUTER ARCHITECTURE
+20 / 35
+Data Memory
+The large store that lw reads and sw writes — separate from instruction memory (Harvard-style, L9).
+For lw: read data ﬂows toward the register ﬁle. For sw: the rt value is written in. A control signal picks the mode.
+Only lw and sw activate this block — which is exactly why they're the instructions to watch for timing.
+
+
+--- PAGE 21 ---
+L13 · MODERN COMPUTER ARCHITECTURE
+21 / 35
+The MUXes: Making Choices
+A handful of multiplexers let ONE datapath serve every instruction type.
+B
+ALUSrc MUX
+Chooses the ALU's second input: a register (R-type) 
+OR the sign-extended immediate (lw/sw/addi).
+←
+MemToReg MUX
+Chooses the write-back value: the ALU result (add) 
+OR data loaded from memory (lw).
+▸
+RegDst MUX
+Chooses the destination register ﬁeld: rd (R-type) 
+OR rt (I-type).
+↻
+PCSrc MUX
+Chooses the next PC: PC+4 (normal) OR the branch 
+target (taken beq).
+A MUX is just a switch (from L3). Control signals ﬂip these switches to reconﬁgure the datapath per instruction.
+
+
+--- PAGE 22 ---
+L13 · MODERN COMPUTER ARCHITECTURE
+22 / 35
+The Complete Single-Cycle Datapath
+All the blocks, wired together — the whole CPU on one slide.
+PC → IMem → RegFile → ALU → DMem → 
+write-back
+One instruction, one clock cycle: data 
+ﬂows left-to-right through the blocks, 
+then loops back to write a register.
+HOW TO READ IT
+Blue lines carry data — 32 bits wide 
+unless a slash says otherwise (/5, /16).
+Orange dashed tags are control 
+signals. They ﬂip MUXes and enable 
+writes (next slide).
+A dot means one wire splits and goes 
+to two places.
+Two adders on top: PC + 4, and the 
+branch target.
+
+
+--- PAGE 23 ---
+L13 · MODERN COMPUTER ARCHITECTURE
+23 / 35
+The Datapath with Its Control Unit
+Control reads the opcode (bits 31–26) and sets every MUX select and write-enable.
+Same hardware for every instruction 
+— only these control values change.
+THE 8 CONTROL SIGNALS
+RegDst
+write reg: rt (0) / rd (1)
+ALUSrc
+ALU B: register (0) / immediate (1)
+MemtoReg
+write data: ALU (0) / memory (1)
+RegWrite
+1 = write the register ﬁle
+MemRead
+1 = read data memory
+MemWrite
+1 = write data memory
+Branch
+1 = beq; AND with Zero → PCSrc
+ALUOp
+2-bit hint for ALU control
+
+
+--- PAGE 24 ---
+24 / 35
+3. Tracing Instructions
+Watch four instruction types light up diﬀerent paths through the same 
+datapath — R-type, lw, sw, and beq.
+
+
+--- PAGE 25 ---
+L13 · MODERN COMPUTER ARCHITECTURE
+25 / 35
+Trace: R-Type (add)
+RegFile → ALU → RegFile. No memory access — the shortest data path.
+The value loops straight from the ALU 
+back to the register ﬁle — data 
+memory is bypassed entirely 
+(MemtoReg = 0 picks the ALU result).
+Active: PC, IMem, RegFile (read + 
+write), ALU.   Idle: Data Memory.
+CONTROL SIGNALS
+RegDst    = 1
+ALUSrc    = 0
+MemtoReg  = 0
+RegWrite  = 1
+MemRead   = 0
+MemWrite  = 0
+Branch    = 0
+ALUOp     = 10
+■ green = active path this cycle
+■ grey = present but unused
+
+
+--- PAGE 26 ---
+L13 · MODERN COMPUTER ARCHITECTURE
+26 / 35
+Trace: Load Word (lw)
+RegFile → ALU (address) → Data Memory → RegFile. Uses every block — the longest path.
+The ALU computes base + oﬀset; data 
+memory reads that address; the 
+loaded value is written back 
+(MemtoReg = 1 picks the memory 
+data).
+Active: ALL blocks — PC, IMem, 
+RegFile, ALU, Data Memory, 
+write-back. This is the critical 
+path.
+CONTROL SIGNALS
+RegDst    = 0
+ALUSrc    = 1
+MemtoReg  = 1
+RegWrite  = 1
+MemRead   = 1
+MemWrite  = 0
+Branch    = 0
+ALUOp     = 00
+■ green = active path this cycle
+■ grey = present but unused
+
+
+--- PAGE 27 ---
+L13 · MODERN COMPUTER ARCHITECTURE
+27 / 35
+Trace: Store Word (sw)
+RegFile → ALU (address) → Data Memory. No write-back — nothing returns to a register.
+The ALU forms the address; the rt 
+register's value is written into data 
+memory. The register ﬁle is only read, 
+never written.
+Active: PC, IMem, RegFile (read 
+only), ALU, Data Memory (write).   
+Idle: write-back MUX & register 
+write.
+CONTROL SIGNALS
+RegDst    = X
+ALUSrc    = 1
+MemtoReg  = X
+RegWrite  = 0
+MemRead   = 0
+MemWrite  = 1
+Branch    = 0
+ALUOp     = 00
+■ green = active path this cycle
+■ grey = present but unused
+
+
+--- PAGE 28 ---
+L13 · MODERN COMPUTER ARCHITECTURE
+28 / 35
+Trace: Branch (beq)
+RegFile → ALU (compare) → branch logic → PC. A separate adder computes the target.
+The ALU subtracts rs − rt; if the Zero 
+ﬂag is set (they're equal), the branch is 
+taken and PC gets the branch target.
+A dedicated adder computes 
+PC+4+(imm<<2) in parallel (from L11); 
+the PCSrc MUX picks it only if the 
+branch is taken.
+CONTROL SIGNALS
+RegDst    = X
+ALUSrc    = 0
+MemtoReg  = X
+RegWrite  = 0
+MemRead   = 0
+MemWrite  = 0
+Branch    = 1
+ALUOp     = 01
+■ green = active path this cycle
+■ grey = present but unused
+
+
+--- PAGE 29 ---
+L13 · MODERN COMPUTER ARCHITECTURE
+29 / 35
+Datapath Highlighter
+Which blocks each instruction activates — the whole comparison in one table.
+Block ↓  /  Instr →
+R-type
+lw
+sw
+beq
+Instruction Mem
+✓
+✓
+✓
+✓
+Register read
+✓
+✓
+✓
+✓
+ALU
+✓
+✓
+✓
+✓
+Data Memory
+—
+read
+write
+—
+Register write
+✓
+✓
+—
+—
+Branch logic → PC
+—
+—
+—
+✓
+Notice lw is the only instruction with a ✓ in every hardware row — that's the clue to the critical path, next.
+
+
+--- PAGE 30 ---
+L13 · MODERN COMPUTER ARCHITECTURE
+30 / 35
+Critical Path & Clock Period
+The clock must be slow enough for the SLOWEST instruction — and that's lw.
+lw's PATH — every stage in series:
+PC
++
+IMem
++
+RegRead
++
+ALU
++
+DataMem
++
+WriteBack
+The clock period must be ≥ the sum of all these delays.
+The waste:  an add ﬁnishes in maybe 60% of that time — but in a single-cycle design it STILL waits a full clock 
+period, because the clock is set by lw.
+Every fast instruction is padded out to the slowest one's length. Enormous wasted time.
+
+
+--- PAGE 31 ---
+L13 · MODERN COMPUTER ARCHITECTURE
+31 / 35
+This Is Why We Pipeline
+The single-cycle design is simple but wasteful. The ﬁx is the theme of the rest of this module.
+▽
+The problem
+One instruction per cycle, and the cycle is as long 
+as the slowest instruction (lw). Hardware sits idle.
+⇉
+The idea
+Break the datapath into stages and overlap 
+instructions — like an assembly line. That's 
+pipelining.
+↗
+The payoff
+Up to ~5× throughput: while one instruction is in 
+EXECUTE, the next is in DECODE, the next in FETCH.
+→
+Coming next (L14)
+We slice this exact datapath into 5 pipeline stages 
+and watch instructions ﬂow through together.
+Hold onto the single-cycle datapath — pipelining doesn't replace it, it re-organises it. Same blocks, better timing.
+
+
+--- PAGE 32 ---
+L13 · MODERN COMPUTER ARCHITECTURE
+32 / 35
+Common Mistakes to Avoid
+The slips that cost marks — and reveal shaky understanding.
+✕
+'Every instruction uses all 5 steps'
+add skips MEMORY; sw skips write-back; beq skips both 
+memory and write-back.
+✕
+Confusing the two memories
+Instruction memory (fetch) and data memory (lw/sw) are 
+separate blocks here.
+✕
+'The clock is set by add'
+It's set by lw — the longest path. The clock must ﬁt the 
+SLOWEST instruction.
+✕
+Forgetting the MUXes
+MUXes are what let one datapath serve all instructions. 
+They're not optional detail.
+✕
+Mixing up PC+4 and branch
+PC+4 is the default next address; the branch target is 
+PC+4+(imm<<2), chosen only if taken.
+✕
+'Single-cycle is efficient'
+It's simple but wastes time — fast instructions wait for the 
+slowest. That's why we pipeline.
+
+
+--- PAGE 33 ---
+L13 · MODERN COMPUTER ARCHITECTURE
+33 / 35
+Key Takeaways
+Five sentences — how silicon runs an instruction.
+01
+Every instruction goes through fetch → decode → execute → memory → write-back (some steps are skipped).
+02
+The single-cycle datapath wires together PC, instruction memory, register ﬁle, ALU, data memory, and MUXes.
+03
+R-type uses RegFile→ALU→RegFile; lw uses every block; sw skips write-back; beq uses the ALU to compare + branch logic.
+04
+MUXes (ALUSrc, MemToReg, RegDst, PCSrc) reconﬁgure the one datapath to serve every instruction type.
+05
+The clock period is set by the slowest instruction (lw) — so single-cycle wastes time, which motivates pipelining.
+
+
+--- PAGE 34 ---
+L13 · MODERN COMPUTER ARCHITECTURE
+34 / 35
+Practice & Rapid-Fire
+Trace, reason about timing, and check yourself.
+01
+Active Blocks
+List which datapath blocks are active for 
+sw $t0, 8($sp). Justify each.
+02
+Why lw?
+Explain why the single-cycle clock is set by 
+lw and not by add.
+03
+Add addiu
+Sketch the datapath changes needed to 
+add addiu (add immediate unsigned).
+Q1
+Which step does add SKIP?
+memory
+Q2
+Longest-path instruction?
+lw
+Q3
+What sets the clock period?
+critical path
+
+
+--- PAGE 35 ---
+END OF L13
+You built a CPU.
+Now make it fast.
+NEXT — L14
+Pipelining — slice the datapath into 5 stages and overlap instructions like an 
+assembly line for ~5× the throughput.

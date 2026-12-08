@@ -1,0 +1,1072 @@
+
+--- PAGE 1 ---
+CSA222 · MODERN COMPUTER ARCHITECTURE
+Lecture 15
+Pipeline Hazards
+& Forwarding
+When instructions in the pipeline collide — and the wiring 
+that lets them keep flowing at full speed.
+sub $t0
+IF
+ID
+EX
+MEM
+WB
+add ..$t0
+IF
+ID
+EX
+MEM
+WB
+✗  needed before it exists
+✓  forwarded just in time
+Brijesh Shukla · Newton School of Technology
+
+
+--- PAGE 2 ---
+CSA222 · Modern Computer Architecture · Lecture 15
+02
+The chip you have programmed all semester is named after today’s 
+problem
+M Microprocessor
+without
+I
+Interlocked
+P
+Pipeline
+S
+Stages
+Stanford University, 1981.
+A research team led by John Hennessy builds a 
+pipelined processor and calls it MIPS.
+ 
+An interlock is a piece of hardware that notices 
+when two instructions in the pipeline are about to 
+collide — and holds one of them back.
+ 
+MIPS deliberately had none. Avoiding collisions was 
+the compiler’s job.
+ 
+Hennessy later shared the 2017 Turing Award — 
+computing’s Nobel Prize — for this line of work.
+Today you build the exact hardware that name says is missing.
+
+
+--- PAGE 3 ---
+What “without interlocks” meant in practice
+The first commercial MIPS chips (R2000, R3000) left one hazard entirely to software.
+CSA222 · Modern Computer Architecture · Lecture 15
+03
+lw   $t0, 0($s0)  # load from memory
+???  # the "load delay slot"
+add  $t1, $t0, $t2  # now safe
+The rule: the instruction right after a load must not use the 
+loaded register.
+Break it and the chip did not stop you — it silently handed 
+you the old value of $t0.
+~60%
+of load delay slots that compilers 
+managed to fill with useful work (a 
+1993 measurement of real 
+programs). The other ~40% 
+became a nop — a do-nothing 
+instruction.
+Later MIPS chips (R4000, R6000) 
+gave up and added load 
+interlocks in hardware. Real 
+code was too hard to schedule 
+perfectly.
+Today: the two pieces of hardware that make the pipeline correct by itself — the Forwarding Unit and the Hazard 
+Detection Unit — and the compiler trick that hides what is left.
+
+
+--- PAGE 4 ---
+Today’s roadmap
+One problem, two fixes, one stubborn exception, one free trick.
+CSA222 · Modern Computer Architecture · Lecture 15
+04
+1
+What goes wrong
+Hazards: structural, 
+data, control. RAW / 
+WAR / WAW.
+2
+Fix #1: wait
+Stall the pipeline with 
+bubbles. Always correct, 
+often slow.
+3
+Fix #2: forward
+Wire the answer 
+straight to where it is 
+needed. The circuit, 
+gate by gate.
+4
+The load-use 
+exception
+The one case forwarding 
+cannot fix — and the 
+unit that detects it.
+5
+Let the compiler 
+help
+Reorder instructions so 
+the stall disappears.
+By the end you can look at any MIPS sequence and say exactly which cycle each value comes from — and draw the hardware that 
+does it.
+
+
+--- PAGE 5 ---
+Two timing facts that decide everything today
+Every instruction walks through 5 stages, one stage per clock cycle.
+CSA222 · Modern Computer Architecture · Lecture 15
+05
+IF
+stage 1
+Fetch the instruction from 
+instruction memory
+ID
+stage 2
+Decode it and READ its 
+source registers
+EX
+stage 3
+ALU computes the answer
+MEM
+stage 4
+Load / store touches data 
+memory
+WB
+stage 5
+WRITE the answer into the 
+register file
+Fact 1: registers are READ 
+in stage 2 (ID).
+Fact 2: registers are 
+WRITTEN in stage 5 (WB).
+Between every pair of stages sits a pipeline register (IF/ID, ID/EX, EX/MEM, MEM/WB) — a row of flip-flops that holds everything 
+the instruction still needs, including the number of the register it will finally write. A new instruction enters every cycle, so up to 5 
+instructions are in flight at once.
+Read early (stage 2), write late (stage 5). Three cycles apart. That gap is the source of today’s whole problem.
+
+
+--- PAGE 6 ---
+01
+What goes wrong
+Instructions in a pipeline are not independent. Sometimes one needs something the other 
+has not finished making.
+CSA222 · Modern Computer Architecture · Lecture 15
+06
+
+
+--- PAGE 7 ---
+The collision
+Two ordinary instructions. One wrong answer.
+CSA222 · Modern Computer Architecture · Lecture 15
+07
+sub  $t0, $t1, $t2  # 50 − 15 = 35
+add  $t3, $t0, $t4  # 35 + 7 = 42 ?
+Before these run: $t0 = 5 (left over from earlier), $t1 = 50, $t2 = 15, 
+$t4 = 7
+C1
+C2
+C3
+C4
+C5
+C6
+sub $t0,..
+IF
+ID
+EX
+MEM
+WB
+add ..,$t0,..
+IF
+ID
+EX
+MEM
+WB
+$t0 is written in C5 (WB) …but add reads it in C3 (ID)
+What add actually does
+In cycle 3 it reads $t0 from the register file. sub has not 
+written it yet, so it gets the stale 5.
+5 + 7 = 12   instead of   42
+No crash. No error. Just a wrong number in $t3 — the worst kind 
+of bug, because nothing tells you it happened.
+ 
+The add needs the value at cycle 3. The value is officially delivered 
+at cycle 5. Two cycles too late.
+A hazard: a situation where the next instruction cannot safely run in the next cycle, because doing so would give a wrong result.
+
+
+--- PAGE 8 ---
+Three families of hazard
+Every collision in a pipeline comes from one of three root causes.
+CSA222 · Modern Computer Architecture · Lecture 15
+08
+Structural
+Two instructions need the SAME piece 
+of hardware in the same cycle.
+Example: Two instructions both want the 
+one memory.
+In our MIPS: Designed away: separate 
+memories, enough register ports.
+Data
+An instruction needs a VALUE that an 
+earlier instruction has not produced 
+yet.
+Example: add needs $t0 before sub has 
+written it.
+In our MIPS: Today’s main topic: stalls, 
+forwarding, detection.
+Control
+The pipeline fetched the next 
+instructions before knowing WHICH 
+instructions come next.
+Example: A beq decides to jump, but 3 
+instructions behind it were already 
+fetched.
+In our MIPS: Previewed today, solved 
+next lecture.
+Data hazards are by far the most common in ordinary code — almost every instruction uses a result computed just before it.
+
+
+--- PAGE 9 ---
+Structural hazards: one tool, two hands reaching for it
+Suppose the CPU had a single memory for both instructions and data.
+CSA222 · Modern Computer Architecture · Lecture 15
+09
+C1
+C2
+C3
+C4
+C5
+C6
+C7
+C8
+lw  $t0, 8($s0)
+IF
+ID
+EX
+MEM
+WB
+instruction 2
+IF
+ID
+EX
+MEM
+WB
+instruction 3
+IF
+ID
+EX
+MEM
+WB
+instruction 4
+IF
+ID
+EX
+MEM
+WB
+In cycle 4, lw reads DATA memory while instruction 4 is fetched from INSTRUCTION memory. One 
+memory = one of them must wait.
+The fix: duplicate the 
+tool
+Separate instruction memory and 
+data memory. 
+Real CPUs do it with two caches: an 
+instruction cache and a data cache, 
+side by side.
+The register file has the same issue, solved the same way. In one cycle, the instruction in ID reads two registers while the instruction 
+in WB writes one. So the register file is built with 2 read ports and 1 write port — three independent doors, no queue.
+Our 5-stage MIPS is designed so structural hazards never happen. Good hardware design removes them before they start.
+
+
+--- PAGE 10 ---
+Control hazards: a quick preview
+A branch decides where to go next — but the pipeline has already moved on.
+CSA222 · Modern Computer Architecture · Lecture 15
+10
+beq  $s0, $s1, done  # jump?
+add  $t1, $t2, $t3  # fetched
+sub  $t4, $t5, $t6  # fetched
+or   $t7, $t8, $t9  # fetched
+C1
+C2
+C3
+C4
+C5
+C6
+beq
+IF
+ID
+EX
+MEM
+WB
+add
+IF
+ID
+EX
+sub
+IF
+ID
+or
+IF
+beq knows its answer at the end of MEM (C4): Branch AND Zero → PCSrc.
+The problem: by then three more instructions are already 
+inside the pipe. If the branch is taken, all three were the wrong 
+ones.
+Next lecture: throwing away (flushing) wrong instructions, 
+deciding branches earlier, and predicting which way a branch 
+will go.
+For the rest of today: data hazards only.
+
+
+--- PAGE 11 ---
+Three kinds of data dependency
+Named by the order of the Read and the Write on one shared register.
+CSA222 · Modern Computer Architecture · Lecture 15
+11
+RAW
+Read After Write
+add $t0, $t1, $t2  # writes $t0
+sub $t3, $t0, $t4  # reads $t0
+True dependency. sub genuinely needs 
+add’s result. Real data flows from one to 
+the other.
+Can hurt us
+WAR
+Write After Read
+add $t3, $t0, $t1  # reads $t0
+sub $t0, $t4, $t5  # writes $t0
+Danger would be: sub overwrites $t0 
+before add reads it. Only a name clash — 
+no data flows.
+Cannot happen here
+WAW
+Write After Write
+add $t0, $t1, $t2  # writes $t0
+sub $t0, $t3, $t4  # writes $t0
+Danger would be: the writes land in the 
+wrong order, leaving add’s value. Again only 
+a name clash.
+Cannot happen here
+Why only RAW can hurt in our pipeline: every instruction reads in stage 2 and writes in stage 5, and instructions never overtake each other. A 
+later instruction can never write before an earlier one reads (no WAR), and writes always land in program order (no WAW).
+
+
+--- PAGE 12 ---
+02
+Fix #1 — Wait
+The simplest answer: hold the dependent instruction until its value has been written. Always 
+correct. Often slow.
+CSA222 · Modern Computer Architecture · Lecture 15
+12
+
+
+--- PAGE 13 ---
+First, a small trick inside the register file
+Write in the first half of the cycle, read in the second half.
+CSA222 · Modern Computer Architecture · Lecture 15
+13
+one clock cycle (C5)
+First half
+WB writes $t0 ← 35
+(sub, finishing)
+Second half
+ID reads $t0 → 35 ✓
+(an instruction 3 places behind)
+Why this is possible: the register file is tiny (32 × 32 bits) and 
+very fast. A read or a write takes far less than a full cycle, so both 
+fit in one.
+What it buys us: an instruction whose ID lands in the same 
+cycle as the writer’s WB already sees the new value. No waiting 
+needed.
+Keep this in mind: “same cycle” is safe. Only reads in EARLIER cycles than the write are a problem.
+
+
+--- PAGE 14 ---
+How far behind is dangerous?
+Put three readers of $t0 after the writer and check each one’s ID cycle against the writer’s WB.
+CSA222 · Modern Computer Architecture · Lecture 15
+14
+C1
+C2
+C3
+C4
+C5
+C6
+C7
+C8
+sub $t0,$t1,$t2
+IF
+ID
+EX
+MEM
+WB
+add $t3,$t0,$t4
+IF
+ID
+EX
+MEM
+WB
+sub $t5,$t6,$t0
+IF
+ID
+EX
+MEM
+WB
+add $t7,$t0,$t0
+IF
+ID
+EX
+MEM
+WB
+Reader is…
+ID in cycle
+Stalls needed
+1 behind
+C3 (< C5)
+2
+2 behind
+C4 (< C5)
+1
+3 behind
+C5 (= C5)
+0
+4+ behind
+C6 or later
+0
+Rule: the reader’s ID must be in the same 
+cycle as the writer’s WB or later. Each cycle 
+short = one stall.
+Red arrows point backward in time — the reader wants the value before it is 
+written. Those are the hazards.
+Green arrow is vertical — same cycle, saved by the register-file trick.
+Without any extra hardware: a dependency 1 instruction apart costs 2 cycles, 2 apart costs 1 cycle.
+
+
+--- PAGE 15 ---
+Stalling: freeze, wait, release
+sub → add with no extra hardware: add must sit in ID until C5.
+CSA222 · Modern Computer Architecture · Lecture 15
+15
+C1
+C2
+C3
+C4
+C5
+C6
+C7
+C8
+sub $t0,$t1,$t2
+IF
+ID
+EX
+MEM
+WB
+(bubble)
+bubble
+bubble
+bubble
+(bubble)
+bubble
+bubble
+bubble
+add $t3,$t0,$t4
+IF
+ID
+ID
+ID
+EX
+MEM
+WB
+dashed ID = add waiting in ID (re-reading, not yet allowed to move on)
+What is a bubble?
+An empty slot moving down the pipe. Its 
+control bits are all 0, so it writes no 
+register and no memory. 
+Same effect as the instruction nop 
+(sll $zero,$zero,0 = 
+0x00000000).
+1
+Freeze PC
+Do not fetch anything new.
+2
+Freeze IF/ID
+add stays in decode.
+3
+Send a bubble
+into EX instead of add.
+Cost: add finishes in C8 instead of C6. Two whole cycles in which the EX stage did nothing.
+Correct? Always. Fast? Let’s count how much this costs on real code.
+
+
+--- PAGE 16 ---
+What stalling costs
+A back-of-the-envelope estimate. The numbers are an assumption; the shape of the result is not.
+CSA222 · Modern Computer Architecture · Lecture 15
+16
+Suppose
+30% of instructions use the result of 
+the instruction right before them.
+ 
+Each of those costs 2 stalls.
+ 
+CPI = cycles per instruction. A perfect 
+pipeline has CPI = 1.
+1.0
+ideal CPI
+1.6
+CPI with stalls
+1 + 0.30 × 2
+5× → 3.1×
+speedup of a 5-stage pipeline
+(5 ÷ 1.6)
+Over a third of the speedup is gone — and we paid for five stages of 
+hardware to get it.
+The question that saves us: sub computed 35 in cycle 3. Why are we waiting until cycle 5 for it? Where is that 
+35 during cycles 4 and 5?
+
+
+--- PAGE 17 ---
+03
+Fix #2 — Forward
+The answer already exists inside the pipeline. Stop waiting for it to be filed away — take it 
+from where it is.
+CSA222 · Modern Computer Architecture · Lecture 15
+17
+
+
+--- PAGE 18 ---
+Follow the value 35
+Where does sub’s answer physically live, cycle by cycle?
+CSA222 · Modern Computer Architecture · Lecture 15
+18
+C3
+ALU
+35
+Comes out of the ALU
+at the end of the cycle
+C4
+EX/MEM
+35
+Stored in EX/MEM
+pipeline register, all cycle long
+C5
+MEM/WB
+35
+Stored in MEM/WB
+and written to $t0 in the first half
+C6+
+$t0
+35
+In the register file
+where ID can read it normally
+add needs 35 at the START of C4, at the ALU input. At that 
+moment 35 is sitting in EX/MEM — one wire away.
+Forwarding (also called bypassing): add a wire from where 
+the value is to where it is needed, and a mux to choose it.
+The answer exists two cycles before the register file has it. We were waiting for paperwork, not for the answer.
+
+
+--- PAGE 19 ---
+One writer, four readers
+Our running example for the rest of the lecture. Every arrow must point forward in time (or straight down).
+CSA222 · Modern Computer Architecture · Lecture 15
+19
+C1
+C2
+C3
+C4
+C5
+C6
+C7
+C8
+C9
+sub $t0,$t1,$t2
+IF
+ID
+EX
+MEM
+WB
+add $t3,$t0,$t4
+IF
+ID
+EX
+MEM
+WB
+sub $t5,$t6,$t0
+IF
+ID
+EX
+MEM
+WB
+add $t7,$t0,$t0
+IF
+ID
+EX
+MEM
+WB
+sw  $t7,0($s0)
+IF
+ID
+EX
+MEM
+WB
+Values: $t1=50, $t2=15, $t4=7, $t6=100, $s0=1000; old $t0 = 5
+add (1 behind): take 35 from EX/MEM
+35 + 7 = 42
+sub (2 behind): take 35 from MEM/WB
+100 − 35 = 65
+add (3 behind): register file, same-cycle trick
+35 + 35 = 70
+sw (1 behind add): store data 70 from 
+EX/MEM
+Mem[1000] ← 70
+Amber: producer is 1 instruction ahead 
+→ its result is in EX/MEM.
+Green: producer is 2 instructions ahead 
+→ its result is in MEM/WB.
+Dashed: 3 ahead → normal register read. 
+No forwarding needed.
+Zero stalls for the whole chain. Every value arrives at the ALU input exactly when the ALU needs it.
+
+
+--- PAGE 20 ---
+The forwarding datapath
+The EX stage, zoomed in. Red = hardware added today. Amber and green = the two forwarding wires.
+CSA222 · Modern Computer Architecture · Lecture 15
+20
+ID/EX
+EX/MEM
+MEM/WB
+rs value
+rt value
+00
+10
+01
+00
+10
+01
+ForwardA
+ForwardB
+ALU
+imm (sign-extended)
+0
+1
+ALUSrc
+ALU result
+rt value → store data (for sw)
+Rd #
+Rt #
+Rs #  (new!)
+1
+0
+RegDst
+destination Rd # + RegWrite bit
+Forwarding Unit
+compares register numbers
+ForwardA
+ForwardB
+EX/MEM.Rd + RegWrite
+Data
+memory
+Address
+Write data
+Read data
+0
+1
+MemtoReg
+write data →
+register file
+write reg # + RegWrite
+→ register file
+MEM/WB.Rd + RegWrite
+EX/MEM.ALUResult → forward (input 10)
+MEM/WB value (after MemtoReg) → forward (input 01)
+new hardware
+from EX/MEM
+from MEM/WB
+
+
+--- PAGE 21 ---
+What the new hardware is
+Two 3-input multiplexers, one small control block — and 5 extra bits in ID/EX.
+CSA222 · Modern Computer Architecture · Lecture 15
+21
+Mux select
+Source
+Meaning
+00
+ID/EX (register file)
+No hazard. Use the value read in ID.
+10
+EX/MEM
+Producer is 1 instruction ahead: its ALU 
+result.
+01
+MEM/WB
+Producer is 2 ahead: ALU result OR loaded 
+data (after MemtoReg).
+ForwardA feeds the ALU’s top input (the rs operand). ForwardB feeds the bottom (the rt 
+operand). 11 is never used.
+Why ForwardB sits BEFORE the ALUSrc mux: the rt value has two jobs — ALU 
+operand for R-type, and store data for sw. Fixing it once, before the split, fixes 
+both.
+ID/EX grows by 5 bits
+PC + 4
+32
+Read data 1 (rs value)
+32
+Read data 2 (rt value)
+32
+Sign-extended imm
+32
+Rs number  ← NEW
+5
+Rt number
+5
+Rd number
+5
+Control (WB 2 + M 3 + EX 4)
+9
+147 → 152 bits. EX/MEM and MEM/WB already carry the 
+destination Rd number and RegWrite (write-back needs 
+them), so the forwarding unit reuses them for free.
+Why does ID/EX need rs now? Before today, EX only needed rs’s VALUE. To detect a hazard we must compare register NUMBERS.
+
+
+--- PAGE 22 ---
+Rule 1: the EX hazard
+The instruction one ahead of me writes a register I am about to use.
+CSA222 · Modern Computer Architecture · Lecture 15
+22
+if (EX/MEM.RegWrite  # it will write a register
+    and EX/MEM.RegisterRd ≠ 0  # and not $zero
+    and EX/MEM.RegisterRd = ID/EX.RegisterRs)
+        ForwardA = 10
+(same test with ID/EX.RegisterRt  →  ForwardB = 10)
+“RegisterRd” in EX/MEM means the destination number picked by RegDst: rd for R-type, rt 
+for lw / addi.
+Checking it in cycle 4
+EX: add $t3, $t0, $t4
+MEM: sub $t0, $t1, $t2
+ 
+EX/MEM.RegWrite = 1  ✓
+EX/MEM.Rd = 8 ($t0) ≠ 0  ✓
+ID/EX.Rs = 8 ($t0) → match ✓
+ID/EX.Rt = 12 ($t4) → no
+ 
+ForwardA = 10, ForwardB = 00
+In plain English: “The instruction just ahead of me is going to write a register. It isn’t $zero. And it’s the register I’m reading. So 
+don’t trust the value I read in ID — use its fresh ALU result instead.”
+Three conditions joined by AND. The forwarding unit checks them for both operands, every single cycle.
+
+
+--- PAGE 23 ---
+Rule 2: the MEM hazard — and why it must lose to Rule 1
+Same idea, one stage further back — with one extra condition.
+CSA222 · Modern Computer Architecture · Lecture 15
+23
+if (MEM/WB.RegWrite
+    and MEM/WB.RegisterRd ≠ 0
+    and not (EX hazard on Rs)  # Rule 1 wins
+    and MEM/WB.RegisterRd = ID/EX.RegisterRs)
+        ForwardA = 01
+(same test with Rt  →  ForwardB = 01)
+Why the extra condition?
+add $t1, $t1, $t2  # 1+10 = 11
+add $t1, $t1, $t3  # 11+100 = 111
+add $t1, $t1, $t4  # 111+1000 = ?
+Start: $t1=1, $t2=10, $t3=100, $t4=1000
+When the 3rd add is in EX, BOTH registers hold a $t1.
+C1
+C2
+C3
+C4
+C5
+C6
+C7
+add $t1 (1st)
+IF
+ID
+EX
+MEM
+WB
+add $t1 (2nd)
+IF
+ID
+EX
+MEM
+WB
+add $t1 (3rd)
+IF
+ID
+EX
+MEM
+WB
+Take EX/MEM (newest): 
+111 + 1000 = 1111 ✓
+Take MEM/WB (older): 
+11 + 1000 = 1011 ✗
+When both match, the most recent value wins. The instruction closest to me wrote the register last.
+
+
+--- PAGE 24 ---
+04
+The load-use exception
+One case where the value genuinely does not exist yet. Forwarding moves data across space 
+— it cannot move it backward in time.
+CSA222 · Modern Computer Architecture · Lecture 15
+30
+
+
+--- PAGE 25 ---
+Load-use: the value is born too late
+A load gets its data from memory during MEM — one stage later than an ALU result.
+CSA222 · Modern Computer Architecture · Lecture 15
+31
+lw   $t0, 8($s0)  # Mem[1008] = 42
+add  $t1, $t0, $t2  # 42 + 15 = 57 ?
+C1
+C2
+C3
+C4
+C5
+C6
+lw  $t0
+IF
+ID
+EX
+MEM
+WB
+add $t1
+IF
+ID
+EX
+MEM
+WB
+✗ ready at END of C4, needed at START of C4
+ALU result: ready at the end of EX (C3), needed at the start of 
+the next EX (C4). The arrow points forward. Forwarding works.
+Loaded value: comes out of memory at the END of MEM (C4). 
+add needs it at the START of its EX — also C4. The arrow points 
+backward. No wire can do that.
+Forwarding moves data across SPACE — from a later 
+stage back to an earlier one in the same cycle.
+ 
+It cannot move data across TIME. A value that only exists 
+at the end of a cycle cannot feed an ALU at the start of 
+that same cycle.
+So the instruction right after a load that uses the loaded register must wait — exactly one cycle.
+
+
+--- PAGE 26 ---
+The fix: one bubble, then forward from MEM/WB
+Delay add by one cycle and the arrow points forward again.
+CSA222 · Modern Computer Architecture · Lecture 15
+32
+C1
+C2
+C3
+C4
+C5
+C6
+C7
+C8
+lw  $t0,8($s0)
+IF
+ID
+EX
+MEM
+WB
+(bubble)
+bubble
+bubble
+bubble
+add $t1,$t0,$t2
+IF
+ID
+ID
+EX
+MEM
+WB
+sub $t3,$t4,$t5
+IF
+IF
+ID
+EX
+MEM
+WB
+In C5: lw is in WB. MEM/WB holds 
+the loaded 42; MemtoReg = 1 picks 
+it. ALU: 42 + 15 = 57 ✓
+ 
+Total cost: 1 cycle. Without 
+forwarding it would be 2.
+green arrow = MEM/WB → EX forward (ForwardA = 01) · dashed = held in place: add repeats ID, sub repeats IF
+Notice the division of labour. Forwarding alone is not enough here, and stalling alone would cost 2 cycles. The pipeline uses 
+both: the hazard detection unit inserts ONE bubble, then the forwarding unit we already built delivers the value through its 
+MEM/WB path (input 01). Nothing new is needed in EX.
+Load-use hazard = 1 unavoidable stall + an ordinary MEM/WB forward.
+
+
+--- PAGE 27 ---
+The hazard detection unit
+Lives in ID. Spots a load-use hazard one cycle early — while the user is still in decode.
+CSA222 · Modern Computer Architecture · Lecture 15
+33
+PC
+Instr.
+memory
+IF/ID
+ID/EX
+Hazard Detection Unit
+Control
+0
+9 control bits
+Registers
+opcode
+rs
+rt
+IF/ID.Rs
+IF/ID.Rt
+lw $t0 in EX: MemRead 1, Rt 8  ·  add $t1,$t0,$t2 in ID: Rs 8  →  stall
+rs, rt, rd numbers
+ID/EX.MemRead
+ID/EX.Rt
+(instruction now in 
+EX)
+PCWrite
+IF/IDWrite
+stall = ID/EX.MemRead
+   and ( ID/EX.Rt = IF/ID.Rs
+      or ID/EX.Rt = IF/ID.Rt )
+ 
+if stall:
+  PCWrite    = 0
+  IF/IDWrite = 0
+  control → 0 (bubble)
+Why ID? The user must be stopped BEFORE 
+it enters EX. Once in EX it is too late to hold 
+it back.
+MemRead = 1 identifies a load. Its Rt is the register it is loading. If the instruction in decode reads that register: stall.
+
+
+--- PAGE 28 ---
+The complete picture
+Both units in one pipeline. Hazard detection in ID, forwarding in EX.
+CSA222 · Modern Computer Architecture · Lecture 15
+35
+IF/ID
+ID/EX
+EX/MEM
+MEM/WB
+PC
+Instr.
+mem
+Hazard Detection
+MemRead, Rt from ID/EX
+Rs, Rt
+Control
+Registers
+rs, rt, rd numbers
+ALU
+Forwarding Unit
+Rd # + RegWrite from EX/MEM and 
+MEM/WB
+Data
+mem
+write-back (written in the first half of the cycle)
+IF
+ID
+EX
+MEM
+WB
+red = hazard hardware · amber = forward from EX/MEM · green = forward from MEM/WB
+0
+
+
+--- PAGE 29 ---
+Common mistakes
+The slips that cost marks — and what is actually true.
+CSA222 · Modern Computer Architecture · Lecture 15
+40
+“Forwarding fixes every data hazard.”
+Not load-use. A loaded value appears at the end of MEM; the next 
+instruction needs it at the start of EX in that same cycle. 1 stall, 
+always.
+“Forward from EX/MEM if it matches, else from the register 
+file.”
+You forgot MEM/WB. An instruction 2 ahead is in MEM/WB, and its 
+value is NOT in the register file yet.
+“If both EX/MEM and MEM/WB match, either is fine.”
+EX/MEM must win. It holds the most recent write: 1111 vs 1011.
+“Forwarding happens in ID.”
+Forwarding muxes are in EX, right in front of the ALU. Hazard 
+DETECTION for loads happens in ID.
+“Every RAW without forwarding costs 2 stalls.”
+1 apart → 2, 2 apart → 1, 3 apart → 0 (write first half, read second 
+half).
+“The RegWrite and ≠ 0 checks are just safety.”
+Each one fixes a real wrong answer: sw/beq have junk destination 
+fields; writes to $zero must never be forwarded.
+
+
+--- PAGE 30 ---
+Key takeaways
+Six sentences that cover the lecture.
+CSA222 · Modern Computer Architecture · Lecture 15
+41
+01
+Hazards come in three families: structural (hardware clash), data (value not ready), control (branch not decided). Our MIPS designs 
+away structural hazards.
+02
+Registers are read in stage 2 and written in stage 5. Only RAW dependencies can hurt an in-order pipeline like ours.
+03
+Stalling always works: 2 bubbles for a dependency 1 apart, 1 for 2 apart, 0 for 3 apart — but it throws away a big part of the 
+speedup.
+04
+Forwarding: two 3-input muxes in EX choose between the register value (00), EX/MEM (10) and MEM/WB (01). The forwarding 
+unit sets them by comparing register numbers.
+05
+Rule 1 (EX hazard) beats Rule 2 (MEM hazard). Both require RegWrite = 1 and Rd ≠ 0.
+06
+Load-use costs exactly 1 stall: the hazard detection unit in ID freezes PC and IF/ID and sends a bubble. Compiler scheduling can 
+hide even that.
+
+
+--- PAGE 31 ---
+Practice
+Do these before next lecture. Answers in the notes.
+CSA222 · Modern Computer Architecture · Lecture 15
+42
+1
+Count the bubbles
+lw $t0,0($t1) · add $t2,$t0,$t3 · sub $t4,$t2,$t5
+(a) no forwarding, stalls only; (b) forwarding + hazard detection. How 
+many cycles in each?
+2
+Set the muxes
+add $t1,$t2,$t3 · sub $t4,$t1,$t5 · or $t6,$t1,$t4
+Give ForwardA and ForwardB in the EX cycle of sub and of or.
+3
+Reorder
+lw $t0,0($s1) · add $t1,$t0,$s2 · sub $t3,$s4,$s5
+Reorder to remove the stall. Why is it legal?
+4
+Explain
+Why must the forwarding unit check MEM/WB.RegWrite? Write a 
+three-instruction program that would get a wrong answer without it.
+Try it in MARS too: the results must match your hand trace, because forwarding never changes WHAT is computed — only WHEN.
+
+
+--- PAGE 32 ---
+END OF LECTURE 15
+Route the value.
+Skip the wait.
+Next lecture: control hazards — what to do when the pipeline does not know which 
+instruction comes next. Flushing, earlier branch decisions, and branch prediction.
+CSA222 · Modern Computer Architecture · Lecture 15
+43

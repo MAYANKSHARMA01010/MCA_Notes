@@ -1,0 +1,1033 @@
+
+--- PAGE 1 ---
+CSA222 · MODERN COMPUTER ARCHITECTURE
+Lecture 18
+Cache Organisation
+Where does data sit in the cache — and how is it 
+found in one step?
+Brijesh Shukla · Newton School of Technology
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+every seat has a number — and every student knows exactly where to sit
+
+
+--- PAGE 2 ---
+CSA222 · Modern Computer Architecture · Lecture 18
+02
+Find one student among 1,000 — in one second
+An exam hall with 1,000 seats. The invigilator must find roll number 4,237. Now.
+seats 000 to 999
+Way 1: walk past every seat
+Up to 1,000 looks. Far too slow.
+Way 2: use the seating rule
+Seat = last 3 digits of the roll number. 4,237 → seat 
+237. One look.
+Your CPU’s cache does exactly this — billions of times a second, about one nanosecond each time. It never searches. It 
+uses a seating rule. Today we learn that rule.
+
+
+--- PAGE 3 ---
+Today’s plan
+Four short parts. Each one builds on the one before.
+CSA222 · Modern Computer Architecture · Lecture 18
+03
+01
+The seating rule
+An exam hall in decimal: which bench, and how 
+do we know who is sitting there?
+02
+The computer’s version
+The same rule in binary: tag, index and offset. 
+Plus the bookkeeping bits.
+03
+Three ways to seat
+One seat per bench, a few seats per bench, or sit 
+anywhere.
+04
+Why misses happen
+The three reasons data is not in the cache.
+The one skill to leave with: given a cache and an address, say which seat to check and whether it is a hit.
+
+
+--- PAGE 4 ---
+01
+The seating rule
+Before any binary: a small exam hall, 10 benches, and a rule everyone already understands.
+CSA222 · Modern Computer Architecture · Lecture 18
+04
+
+
+--- PAGE 5 ---
+A small exam hall: 10 benches, 100 students
+Roll numbers 00 to 99. Benches 0 to 9. One student per bench at a time.
+CSA222 · Modern Computer Architecture · Lecture 18
+05
+The rule:  your bench = the LAST digit of your roll number
+bench 0
+bench 1
+bench 2
+bench 3
+bench 4
+bench 5
+bench 6
+bench 7
+bench 8
+bench 9
+23
+07
+17
+27
+58
+roll numbers
+No searching: read one digit, walk to one bench.
+The catch: 07, 17 and 27 all want bench 7.
+This simple rule is exactly how the simplest cache decides where data goes. It is called direct-mapped.
+
+
+--- PAGE 6 ---
+Finding a student: go to the bench, read the name card
+The invigilator calls roll number 47. Is that student in the hall?
+CSA222 · Modern Computer Architecture · Lecture 18
+06
+bench 7
+name card
+first digit: 4
+occupied?  YES
+1
+Look at the last digit of 47 → 7. Walk straight to bench 7.
+2
+Is anyone sitting there? The “occupied” flag says yes.
+3
+Read the name card: first digit 4. 4 and 7 make 47 → found! (a HIT)
+4
+If the card said 2, that is student 27, not 47 → not here (a MISS).
+Why does the card show only the first digit? Everyone on bench 7 has a 7 at the end. The 
+bench number already tells us the last digit, so the card only needs the rest.
+Bench number = INDEX.   Name card = TAG.   “Occupied?” flag = VALID bit.   Remember these three words.
+
+
+--- PAGE 7 ---
+The problem: two students, one bench
+Students 17 and 27 are called again and again, one after the other: 17, 27, 17, 27.
+CSA222 · Modern Computer Architecture · Lecture 18
+07
+17 called
+17
+bench 7
+MISS
+not there → bring 17 in
+27 called
+27
+bench 7
+MISS
+not there → 17 must leave
+17 called
+17
+bench 7
+MISS
+not there → 27 must leave
+27 called
+27
+bench 7
+MISS
+not there → 17 must leave
+4 calls, 4 misses. Every time a student is called, the other one is 
+sitting there.
+Meanwhile: benches 0–6, 8 and 9 are empty. There is plenty of 
+room in the hall — the rule just won’t let them use it.
+This is called a CONFLICT. Part 3 fixes it — with wider benches.
+
+
+--- PAGE 8 ---
+02
+The computer’s version
+Exactly the same rule — but numbers are in binary, and “last digit” becomes “last few bits”.
+CSA222 · Modern Computer Architecture · Lecture 18
+08
+
+
+--- PAGE 9 ---
+Step 1: memory is cut into blocks
+The cache never copies one byte at a time. It copies a whole block of neighbouring bytes.
+CSA222 · Modern Computer Architecture · Lecture 18
+09
+A TINY MEMORY: 64 BYTES, CUT INTO 16 BLOCKS OF 4 BYTES
+0000
+0
+0001
+1
+0010
+2
+0011
+3
+0100
+4
+0101
+5
+0110
+6
+0111
+7
+1000
+8
+1001
+9
+1010
+10
+1011
+11
+1100
+12
+1101
+13
+1110
+14
+1111
+15
+binary
+decimal
+bytes 24–27 = block 6
+Why whole blocks?
+Programs use neighbouring bytes together 
+(an array, the next instruction). Fetching 
+the neighbours early is almost free — that 
+is spatial locality, from Lecture 17.
+Toy vs real
+Our toy uses 4-byte blocks so everything 
+fits on a slide. Real chips use 64-byte 
+blocks. The rules are identical.
+Two words
+A BLOCK is a chunk of memory. A LINE is 
+the slot in the cache that holds one block. 
+(People often use them loosely.)
+From now on we talk about BLOCK numbers: block 0, block 1, … block 15.
+
+
+--- PAGE 10 ---
+Step 2: the seating rule in binary
+A toy cache with 4 slots. Slot = the LAST 2 bits of the block number. Card (tag) = the FIRST 2 bits.
+CSA222 · Modern Computer Architecture · Lecture 18
+10
+MEMORY: 16 BLOCKS
+last bits 00
+last bits 01
+last bits 10
+last bits 11
+first bits 00
+0000  = 0
+0001  = 1
+0010  = 2
+0011  = 3
+first bits 01
+0100  = 4
+0101  = 5
+0110  = 6
+0111  = 7
+first bits 10
+1000  = 8
+1001  = 9
+1010  = 10
+1011  = 11
+first bits 11
+1100  = 12
+1101  = 13
+1110  = 14
+1111  = 15
+slot 00
+slot 01
+slot 10
+slot 11
+CACHE: 4 SLOTS
+Each COLUMN goes to the slot below it. 
+Blocks 2, 6, 10, 14 all end in 10 → all share 
+slot 10.
+The ROW is the tag. Slot 10 holds one of 
+four blocks. The tag (first 2 bits) says 
+which.
+Why 2 bits? 4 slots need 4 numbers: 00, 
+01, 10, 11. In general: slots = 2^(index 
+bits).
+Decimal hall: bench = last digit, card = first digit.  Binary cache: slot = last 2 bits (INDEX), tag = first 2 bits (TAG).
+
+
+--- PAGE 11 ---
+What one cache slot (line) stores
+Our toy slot 10, holding block 6 (0110). Four parts — three of them are bookkeeping.
+CSA222 · Modern Computer Architecture · Lecture 18
+11
+V
+1
+D
+0
+TAG
+01
+DATA
+the 4 bytes of block 6 (bytes 24–27)
+V — valid
+Is there real data here, or is the 
+slot empty? At power-on, every V 
+is 0.
+1 bit
+D — dirty
+Has the CPU changed this data 
+since it was copied from memory?
+1 bit
+TAG
+Which block is sitting here (the 
+name card). For our toy: 2 bits.
+exact width comes from the address split
+DATA
+The copy of the block itself. Toy: 4 
+bytes. Real chips: 64 bytes.
+the only part the program asked for
+What is NOT stored: the index. The slot’s own position (slot 10) already tells us the last 2 bits — just like the bench number.
+V and D are flags about the data. The tag is the name of the data. The data is the data.
+
+
+--- PAGE 12 ---
+Valid and dirty: why two separate bits?
+They answer two different questions — and a slot can be in three different states.
+CSA222 · Modern Computer Architecture · Lecture 18
+12
+V asks: is there anything real in this slot?
+D asks: is the copy here newer than memory?
+V
+D
+Meaning
+When this slot is reused
+0
+—
+Empty. Only garbage from power-on. (D means nothing here.)
+Nothing to do
+1
+0
+Real data, exactly the same as memory (clean)
+Just overwrite it — memory already has it
+1
+1
+Real data, CHANGED by the CPU (dirty)
+Copy it back to memory first, then overwrite
+THE LIFE OF ONE SLOT
+power on
+V=0
+block loaded
+V=1  D=0
+CPU writes to it
+V=1  D=1
+slot reused
+copy back, then load
+Three states need two bits. One bit could tell “empty vs full” OR “clean vs changed” — not both.
+
+
+--- PAGE 13 ---
+Step 3: which byte inside the block? The offset
+The CPU asks for a BYTE address, not a block number. Split it: block number first, then the byte position.
+CSA222 · Modern Computer Architecture · Lecture 18
+13
+The CPU asks for byte address 27
+27 in 6-bit binary = 011011
+0
+1
+TAG
+1
+0
+INDEX
+1
+1
+OFFSET
+block number = 0110 = 6
+byte 3 of the block
+OFFSET = last 2 bits = 11:  byte 3 inside the block (blocks have 4 bytes → 2 bits pick 0–3)
+INDEX = the 2 bits before it = 10:  go to slot 10 (the last 2 bits of the block number)
+TAG = whatever is left = 01:  slot 10’s tag must say 01, or it is the wrong block
+Clearing a common confusion
+ 
+In a BYTE address, the LAST bits are the offset.
+ 
+In a BLOCK number, the offset is already gone — so 
+its last bits are the index.
+ 
+Same bits, two views:
+address: tag|index|offset
+block #: tag|index
+Read every address the same way, high bits to low:  TAG | INDEX | OFFSET.
+
+
+--- PAGE 14 ---
+The three rules for splitting any address
+Three small formulas. The toy cache checks out: 2 + 2 + 2 = 6 bits.
+CSA222 · Modern Computer Architecture · Lecture 18
+14
+ 
+TAG
+ 
+INDEX
+ 
+OFFSET
+high bits
+low bits
+OFFSET — Which byte in the block?
+offset bits = log₂(block size)
+toy: 4-byte block → 2 bits
+real: 64-byte block → 6 bits
+INDEX — Which row (slot) to look in?
+index bits = log₂(number of rows)
+toy: 4 rows → 2 bits
+rows = cache size ÷ block size
+(one seat per row, for now)
+TAG — Which block is it really?
+tag bits = address bits − index − offset
+toy: 6 − 2 − 2 = 2 bits
+whatever is left over
+Always check: tag + index + offset = the full address width.
+
+
+--- PAGE 15 ---
+Exam-size example: 32 KB cache, 64-byte blocks
+One seat per row (direct-mapped), 32-bit addresses. Same four steps as the toy.
+CSA222 · Modern Computer Architecture · Lecture 18
+15
+1
+Offset
+block = 64 bytes
+log₂(64) = 6 bits
+2
+Rows
+32 KB ÷ 64 B
+= 32,768 ÷ 64 = 512 rows
+3
+Index
+log₂(512) = 9 bits
+4
+Tag
+32 − 9 − 6 = 17 bits
+TAG — 17 bits
+INDEX — 9 bits
+OFFSET — 6
+bit 31
+bit 0
+Check: 17 + 9 + 6 = 32 ✓
+Meaning: the index (9 bits) picks one of 512 rows; each row stores a 
+17-bit tag to say which block is there.
+This is the toy cache with bigger numbers. Nothing new — just more bits in each field.
+
+
+--- PAGE 16 ---
+How many bits does this “32 KB” cache really store?
+Same cache: 512 rows, 64-byte blocks, 17-bit tag — with BOTH the valid and the dirty bit.
+CSA222 · Modern Computer Architecture · Lecture 18
+16
+Part of each row
+How
+Bits
+Data
+64 bytes × 8
+512
+Tag
+from the split
+17
+Valid bit
+1
+Dirty bit
+1
+Total per row
+512 + 17 + 1 + 1
+531
+Whole cache
+512 rows × 531
+271,872
+Where the bits go
+Data: 262,144 bits
+= exactly 32 KB
+Tag + V + D: 9,728 bits
+= 512 × 19 = 1,216 bytes
+About 3.7% extra. A “32 KB cache” really holds about 33 KB. The size on the box 
+counts only the data.
+Exam tip: read the question — if the cache is write-back, include the dirty bit; if write-through, there is none.
+
+
+--- PAGE 17 ---
+03
+Three ways to seat
+Same number of seats, arranged differently: one seat per bench, a few seats per bench, or 
+one giant bench.
+CSA222 · Modern Computer Architecture · Lecture 18
+17
+
+
+--- PAGE 18 ---
+The same 4 seats, arranged three ways
+Always the same two steps: (1) the block number picks a ROW;  (2) check the tag of every seat in that row.
+CSA222 · Modern Computer Architecture · Lecture 18
+18
+Direct-mapped
+4 rows × 1 seat
+row 00
+row 01
+row 10
+row 11
+Index bits: 2 bits
+Tag checks per lookup: 1
+fastest, cheapest, most fights
+2-way set-associative
+2 rows × 2 seats
+row 0
+row 1
+Index bits: 1 bit
+Tag checks per lookup: 2
+the usual compromise
+Fully associative
+1 row × 4 seats
+Index bits: 0 bits
+Tag checks per lookup: 4 (all)
+no fights, most checking
+More seats per row → fewer rows → fewer index bits, more tag checks — and fewer fights over seats.
+
+
+--- PAGE 19 ---
+Where can block 6 (0110) sit?
+Split the block number the way each arrangement needs it.
+CSA222 · Modern Computer Architecture · Lecture 18
+19
+Direct-mapped
+0
+1
+tag
+1
+0
+row
+row 00
+row 01
+row 10
+6?
+row 11
+row = last 2 bits = 10
+tag = 01
+2-way
+0
+1
+1
+tag
+0
+row
+row 0
+6?
+6?
+row 1
+row = last 1 bit = 0
+tag = 011
+Fully associative
+0
+1
+1
+0
+tag
+6?
+6?
+6?
+6?
+no row bits — any seat
+tag = 0110 (all 4 bits)
+Coloured seats = where block 6 is allowed to sit. The fewer the rows, the more seats it may use.
+
+
+--- PAGE 20 ---
+How the cache looks something up — three steps
+Example: 2-way cache. The CPU wants block 6 (0110): row 0, tag 011.
+CSA222 · Modern Computer Architecture · Lecture 18
+20
+0
+1
+1
+tag
+0
+row
+← block 6, from the address
+seat A
+seat B
+row 0
+V=1  tag 000
+V=1  tag 011
+row 1
+V=1  tag 101
+V=0  (empty)
+=?
+000 ✗
+=?
+011 ✓
+both checks at the same time
+1
+Row
+The row bits (0) pick row 0 directly — like array[0]. No searching.
+2
+Compare
+Compare the address tag (011) with the tag of every seat in that 
+row, all at once.
+3
+Decide
+A seat matches AND its V = 1 → HIT: read the byte at the offset. No 
+match → MISS: fetch the block from memory.
+Direct-mapped: 1 check.  2-way: 2 checks.  Fully associative: a check for every seat. Same three steps.
+
+
+--- PAGE 21 ---
+Trace 1: blocks 0, 4, 0, 4
+Block 0 = 0000 and block 4 = 0100. Same last bits — so they compete. Red = miss (block brought in), green = hit.
+CSA222 · Modern Computer Architecture · Lecture 18
+21
+block 0  0000
+block 4  0100
+block 0  0000
+block 4  0100
+Direct-mapped
+4 rows × 1
+row 00
+0
+row 01
+row 10
+row 11
+MISS
+row 00
+4
+row 01
+row 10
+row 11
+MISS  (0 leaves)
+row 00
+0
+row 01
+row 10
+row 11
+MISS  (4 leaves)
+row 00
+4
+row 01
+row 10
+row 11
+MISS  (0 leaves)
+4
+2-way
+2 rows × 2
+row 0
+0
+row 1
+MISS
+row 0
+0
+4
+row 1
+MISS
+row 0
+0
+4
+row 1
+HIT
+row 0
+0
+4
+row 1
+HIT
+2
+Fully associative
+1 row × 4
+0
+MISS
+0
+4
+MISS
+0
+4
+HIT
+0
+4
+HIT
+2
+misses
+Direct-mapped: 0 and 4 keep throwing each other out. Two seats in the row are enough to fix it.
+
+
+--- PAGE 22 ---
+Trace 2: blocks 0, 4, 8, 0
+Now THREE blocks end in 00 (0000, 0100, 1000). Watch the 2-way cache run out of seats.
+CSA222 · Modern Computer Architecture · Lecture 18
+22
+block 0  0000
+block 4  0100
+block 8  1000
+block 0  0000
+Direct-mapped
+4 rows × 1
+row 00
+0
+row 01
+row 10
+row 11
+MISS
+row 00
+4
+row 01
+row 10
+row 11
+MISS  (0 leaves)
+row 00
+8
+row 01
+row 10
+row 11
+MISS  (4 leaves)
+row 00
+0
+row 01
+row 10
+row 11
+MISS  (8 leaves)
+4
+2-way
+2 rows × 2
+row 0
+0
+row 1
+MISS
+row 0
+0
+4
+row 1
+MISS
+row 0
+8
+4
+row 1
+MISS  (0 leaves)
+row 0
+8
+0
+row 1
+MISS  (4 leaves)
+4
+Fully associative
+1 row × 4
+0
+MISS
+0
+4
+MISS
+0
+4
+8
+MISS
+0
+4
+8
+HIT
+3
+misses
+2-way fits two of them, not three. Fully associative fits all three — the 0 at the end is a hit.
+
+
+--- PAGE 23 ---
+When the row is full: who leaves?
+Step 3 of trace 2: the 2-way row holds 0 and 4, and block 8 arrives. One of them must go.
+CSA222 · Modern Computer Architecture · Lecture 18
+23
+0
+seat A
+4
+seat B
+row 0
+8
+new
+Block 0 was last used at step 1. Block 4 at step 2.
+So 0 has gone unused the longest → 0 leaves.
+LRU — Least Recently Used
+Throw out the block that has gone unused for the longest time. 
+Bet: what you used recently, you will use again soon.
+Direct-mapped never chooses
+Each row has one seat — the old block simply 
+leaves.
+Other rules exist
+Oldest arrival (FIFO), or random. Next lecture 
+compares them.
+Real chips
+Use a cheap approximation of LRU, because 
+remembering the exact order costs bits.
+Choosing who leaves only matters when a row has more than one seat. Lecture 19 covers it in depth.
+
+
+--- PAGE 24 ---
+More seats per row: the trade-off
+One 32 KB cache with 64-byte blocks (512 seats in total). Keep the seats, change the rows.
+CSA222 · Modern Computer Architecture · Lecture 18
+24
+Seats per row (ways)
+Rows (sets)
+Index bits
+Tag bits
+Offset
+Tag checks
+1 (direct)
+512
+9
+17
+6
+1
+2
+256
+8
+18
+6
+2
+4
+128
+7
+19
+6
+4
+8
+64
+6
+20
+6
+8
+512 (fully assoc.)
+1
+0
+26
+6
+512
+More seats per row → fewer conflicts (blocks with the same row 
+bits can sit together).
+More seats per row → more tag checks on every lookup: more 
+hardware, more power, a little slower.
+Doubling the seats per row halves the rows: one bit moves from the index to the tag. Real L1 caches use about 8–12 seats per row.
+
+
+--- PAGE 25 ---
+Your turn: 8 KB cache, 2 seats per row, 64-byte blocks
+32-bit addresses. Find the three field widths. One new step: divide by the seats per row.
+CSA222 · Modern Computer Architecture · Lecture 18
+25
+Offset
+log₂(64)
+6 bits
+Seats in total
+8 KB ÷ 64 B = 8192 ÷ 64
+128 seats
+Rows
+128 seats ÷ 2 per row
+64 rows
+Index
+log₂(64)
+6 bits
+Tag
+32 − 6 − 6
+20 bits
+THE ONE NEW STEP
+ 
+rows = total seats ÷ seats per row
+ 
+128 seats arranged as 64 rows of 2. The index only has 
+to choose among 64 rows — so 6 bits, not 7.
+ 
+Forgetting this division is the #1 exam mistake.
+Formula: rows = cache size ÷ (block size × seats per row).  Check: 20 + 6 + 6 = 32 ✓
+
+
+--- PAGE 26 ---
+04
+Why misses happen
+Every miss has one of three causes. Knowing the cause tells you the cure.
+CSA222 · Modern Computer Architecture · Lecture 18
+26
+
+
+--- PAGE 27 ---
+The three Cs of misses
+Back in the exam hall: three different reasons a student is not on their bench.
+CSA222 · Modern Computer Architecture · Lecture 18
+27
+COMPULSORY (cold)
+The very first time a block is asked for. It 
+cannot be in the cache yet.
+In the hall: A student arriving for the first 
+time.
+Cure: bigger blocks bring neighbours early.
+CAPACITY
+The program uses more blocks than the 
+whole cache can hold.
+In the hall: More students than seats in the 
+entire hall.
+Cure: a bigger cache.
+CONFLICT
+There ARE free seats — but not in this 
+block’s row.
+In the hall: Bench 7 is taken while other 
+benches are empty.
+Cure: more seats per row.
+Memory trick: first time, too many, wrong row.
+
+
+--- PAGE 28 ---
+Classify the misses of trace 2 (blocks 0, 4, 8, 0)
+Use the fully associative cache as the referee: it never has conflicts.
+CSA222 · Modern Computer Architecture · Lecture 18
+28
+Cache
+Misses
+Compulsory
+Capacity
+Conflict
+Direct-mapped
+4
+3
+0
+1
+2-way
+4
+3
+0
+1
+Fully associative
+3
+3
+0
+0
+1
+Compulsory:  Blocks 0, 4 and 8 are each asked for the first time once → 3. Every cache pays these.
+2
+Capacity:  Only 3 different blocks, 4 seats in the cache → they fit. 0.
+3
+Conflict:  The last “0” missed in direct-mapped and 2-way, but HIT in fully associative → it was a conflict.
+Recipe: count first-timers → compulsory. Fully associative’s extra misses → capacity. Anything more in your cache → conflict.
+
+
+--- PAGE 29 ---
+Quick check
+Hands up — no notes.
+CSA222 · Modern Computer Architecture · Lecture 18
+29
+Q1
+Toy direct-mapped cache (4 slots). 
+Which slot does block 10 (1010) go to?
+A  00
+B  01
+C  10
+D  11
+Q2
+A cache has 2 seats per row. How many 
+tag checks per lookup?
+A  1
+B  2
+C  4
+D  every seat in the cache
+Q3
+64 KB cache, 4 seats per row, 64-byte 
+blocks, 32-bit addresses. Index bits?
+A  6
+B  8
+C  10
+D  12
+Explain your answer to your neighbour in one sentence before we reveal.
+
+
+--- PAGE 30 ---
+Common mistakes
+The slips that cost marks.
+CSA222 · Modern Computer Architecture · Lecture 18
+30
+Forgetting “÷ seats per row”
+rows = size ÷ (block × seats per row). More seats per row → 
+fewer rows → fewer index bits.
+Offset from the cache size
+Offset = log₂(BLOCK size), not the size of the whole cache.
+Mixing up the order
+Always TAG | INDEX | OFFSET, from high bits to low bits.
+Storing the index in the tag
+The row’s own position already gives the index. Only the tag is 
+stored.
+Forgetting the dirty bit
+When counting bits in a write-back cache: data + tag + valid + 
+dirty.
+Conflict = capacity
+Conflict: free seats exist elsewhere. Capacity: the whole cache 
+is too small.
+If you can do the toy cache and the 32 KB example from memory, you are ready.
+
+
+--- PAGE 31 ---
+Key takeaways
+Six sentences that cover the lecture.
+CSA222 · Modern Computer Architecture · Lecture 18
+31
+01
+The cache never searches. A seating rule built from the address tells it exactly where to look.
+02
+Every address splits into TAG | INDEX | OFFSET. Offset picks the byte in the block, index picks the row, tag says which block is really 
+there.
+03
+Each cache line stores a valid bit, a dirty bit (write-back caches), the tag and the data. The index is never stored.
+04
+Direct-mapped = 1 seat per row. Set-associative = a few seats per row. Fully associative = one row with every seat.
+05
+More seats per row → fewer conflicts, but more tag checks. rows = size ÷ (block size × seats per row).
+06
+Misses are compulsory (first time), capacity (too many) or conflict (wrong row) — and each has its own cure.
+
+
+--- PAGE 32 ---
+Practice
+Answers in the notes.
+CSA222 · Modern Computer Architecture · Lecture 18
+32
+1
+Field widths
+16 KB cache, 1 seat per row, 32-byte blocks, 32-bit addresses. 
+Find the offset, index and tag widths.
+2
+Same cache, 4 seats per row
+Keep everything else the same. How many rows now? New 
+index and tag widths?
+3
+Trace
+Toy cache (4 seats). Blocks 1, 5, 1, 9, 5. Count the misses for 
+direct-mapped, 2-way and fully associative.
+4
+Where does it sit?
+Block 13 (1101) in the toy cache: give the row and the tag for all 
+three arrangements.
+Tip: draw the rows and seats first, then fill them in one request at a time.
+
+
+--- PAGE 33 ---
+END OF LECTURE 18
+Never search.
+Use the seating rule.
+Next: when a row is full, who should leave? And what happens when 
+the CPU writes — when does memory find out?
+ 
+TAG
+ 
+IDX
+ 
+OFF
+index
+offset
+CSA222 · Modern Computer Architecture · Lecture 18
+33

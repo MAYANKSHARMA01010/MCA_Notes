@@ -1,0 +1,139 @@
+
+--- PAGE 1 ---
+CONTEST 2 BONUS
+MCA | Contest 2 | Bonus | 2024 Batch — Complete Questions, Visual Hierarchy & Step-by-Step Solutions
+ASSESSMENT
+MCA Contest 2 (Bonus)
+TOTAL QUESTIONS
+2 Questions (Part 1 & Part 2)
+TEST DATE
+Nov 27, 2026
+TARGET AMAT
+≤ 3 ns
+Question 1 / 2 — Memory Hierarchy Matching
+Problem Statement: A processor must support virtual memory and achieve an effective AMAT of ≤ 3 ns. Select
+the appropriate memory technologies and design an optimized memory hierarchy.
+Component
+Hit / Access Time
+Size
+Local Miss Rate
+Micron
+15 ns
+8 MB
+30%
+Intel
+1 ns
+32 KB
+8%
+SK hynix
+5 ns
+256 KB
+20%
+Western Digital
+100 ns
+64 GB
+—
+Samsung
+0.6 ns
+256 B
+5%
+Page-table walk
+50 ns
+—
+—
+Part 1: Match each memory hierarchy level with its corresponding component from the table above.
+Correct Answer (5 of 5 Matched)
+#
+Hierarchy Level
+Matched Component
+Specs (Access Time | Size | Miss Rate)
+1
+TLB
+Samsung
+0.6 ns | 256 B | 5%
+2
+L1 Cache
+Intel
+1 ns | 32 KB | 8%
+3
+L2 Cache
+SK hynix
+5 ns | 256 KB | 20%
+4
+L3 Cache
+Micron
+15 ns | 8 MB | 30%
+5
+Main Memory
+Western Digital
+100 ns | 64 GB | —
+TLB: Samsung (0.6 ns, 256 B)
+L1 Cache: Intel (1 ns, 32 KB)
+L2 Cache: SK hynix (5 ns, 256 KB)
+L3 Cache: Micron (15 ns, 8 MB)
+Main Memory: Western Digital (100 ns, 64 GB)
+FASTEST
+Smallest
+SLOWEST
+Largest
+Page 1 of 3
+
+
+--- PAGE 2 ---
+Explanation
+In any memory hierarchy, levels closer to the CPU are smaller and faster, while levels farther away are larger
+and slower. Putting Micron (15 ns) on the TLB, Samsung (256 B) on main memory, or Western Digital (64 GB)
+on L3 is impossible due to their sizes and speeds. Ordering by increasing size and access time gives the exact
+hierarchy above.
+Question 2 / 2 — Effective AMAT Calculation
+Part 2: Using the same memory components table, calculate the effective AMAT for each configuration below.
+Conditions: No page-table-walk penalty is included. Cache levels are accessed sequentially and miss rates are
+local (round up to 2 decimal digits).
+Correct Answers Summary
+Option
+Configuration
+Correct AMAT (ns)
+Meets Target (≤ 3 ns)?
+Option A
+TLB + L1 + L2 + L3
+2.72 ns
+Yes 
+PASS
+Option B
+TLB + L1 + L2 (without L3)
+3.60 ns (3.6)
+No 
+FAIL
+Option C
+TLB + L1 + L3 (without L2)
+5.20 ns (5.2)
+No 
+FAIL
+Step-by-Step Calculations
+General sequential AMAT formula (excluding page-table walk penalty):
+AMATeffective = TTLB + AMATL1   where   AMATlevel = Hit Timelevel + (Miss Ratelevel × AMATnext)
+Option A: TLB + L1 + L2 + L3
+1. AMATL3 = 15 + (0.30 × 100) = 15 + 30 = 45 ns
+2. AMATL2 = 5 + (0.20 × 45) = 5 + 9 = 14 ns
+3. AMATL1 = 1 + (0.08 × 14) = 1 + 1.12 = 2.12 ns
+4. AMATeffective = 0.6 + 2.12 = 2.72 ns
+≤ 3 ns
+Option B: TLB + L1 + L2 (without L3)
+1. AMATL2 = 5 + (0.20 × 100) = 5 + 20 = 25 ns
+2. AMATL1 = 1 + (0.08 × 25) = 1 + 2.00 = 3.00 ns
+3. AMATeffective = 0.6 + 3.00 = 3.60 ns
+> 3 ns
+Page 2 of 3
+
+
+--- PAGE 3 ---
+Option C: TLB + L1 + L3 (without L2)
+1. AMATL3 = 15 + (0.30 × 100) = 15 + 30 = 45 ns
+2. AMATL1 = 1 + (0.08 × 45) = 1 + 3.60 = 4.60 ns
+3. AMATeffective = 0.6 + 4.60 = 5.20 ns
+> 3 ns
+Final Verdict & Note on Page-Table Walk
+Only Option A (2.72 ns) meets the AMAT ≤ 3 ns target, making the full TLB + L1 + L2 + L3 hierarchy the
+optimal choice. If the page-table walk penalty were included (0.05 × 50 = 2.5 ns), Option A would rise to 5.22 ns
+and miss the target — which is why the problem explicitly excludes it.
+Page 3 of 3

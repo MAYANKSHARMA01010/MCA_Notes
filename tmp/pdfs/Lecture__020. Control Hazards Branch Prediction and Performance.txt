@@ -1,0 +1,951 @@
+
+--- PAGE 1 ---
+C SA 2 2 2 · M O D E R N CO M P U T E R A RC H I T EC T U R E
+Lecture 16
+Control Hazards
+& Branch Prediction
+How a pipeline guesses the future, what it costs when it 
+guesses wrong — and how to measure whether any of it was 
+worth it.
+beq
+taken
+not taken
+Which way? The pipeline must fetch
+before it knows.
+Brijesh Shukla · Newton School of Technology
+
+
+--- PAGE 2 ---
+CSA222 · Modern Computer Architecture · Lecture 16
+02
+Same code. Same data. Same computer. Six times faster.
+// 32,768 random numbers between 0 and 255
+sort(data, data + 32768);  // the only change
+ 
+for (int rep = 0; rep < 100000; rep++)
+  for (int i = 0; i < 32768; i++)
+    if (data[i] >= 128)
+      sum += data[i];
+11.54 s
+without the sort
+1.93 s
+with the sort
+Sorting takes extra work, so the sorted version should 
+be slower. It is about 6× faster.
+Posted on Stack Overflow in 2012, it became one of the most upvoted questions in the site’s history. Same loop. Same 
+numbers, just in a different order. Nothing in the code explains it.
+By the end of today you will explain it with a 2-bit counter.
+
+
+--- PAGE 3 ---
+Every CPU makes a bet billions of times a second
+And it has to place the bet before it has the information.
+CSA222 · Modern Computer Architecture · Lecture 16
+03
+The problem
+A pipeline fetches a new instruction 
+every cycle. At an if, a loop or a function 
+return, it does not yet know which 
+instruction comes next.
+The trick
+Guess. Keep fetching along the guessed 
+path. If the guess was right, nothing 
+was lost. If wrong, throw the work away 
+and restart.
+The twist
+In 2018 researchers showed that the 
+thrown-away guesses leave fingerprints 
+— enough to read secrets from 
+memory. It is called Spectre, and nearly 
+every modern CPU had it.
+Today: why branches break the pipeline, four ways to fix it, how the guessing hardware works, and how to measure it.
+
+
+--- PAGE 4 ---
+Today’s roadmap
+One problem, three ideas, two ways to measure.
+CSA222 · Modern Computer Architecture · Lecture 16
+04
+1
+Branches break 
+the pipeline
+Where a branch is 
+decided in our datapath, 
+and what it costs.
+2
+Four hardware 
+fixes
+Stall, predict-not-taken + 
+flush, decide earlier, 
+delay slot.
+3
+Predict the future
+Static rules, 1-bit and 
+2-bit predictors, the 
+branch target buffer. 
+The sorted-array 
+mystery. Spectre.
+4
+Measure it
+CPI, IPC, the CPU time 
+equation, and why MIPS 
+ratings lie.
+5
+Amdahl’s Law
+The ceiling on every 
+speedup — including 
+the ones from today.
+Every number today comes with a cycle-by-cycle reason. If a figure appears, you will be able to derive it yourself.
+
+
+--- PAGE 5 ---
+Hazard hunt (activity)
+With forwarding and hazard detection in place: find every RAW dependency and decide what happens.
+CSA222 · Modern Computer Architecture · Lecture 15
+39
+lw   $t0, 0($t1)
+add  $t2, $t0, $t3
+sub  $t4, $t2, $t5
+or   $t6, $t7, $t8
+and  $t9, $t6, $t2
+Work in pairs, 3 minutes. For each dependency: how many 
+instructions apart? forward from where? any stall?
+Answer
+lw → add ($t0)  1 apart, load-use: 1 stall, then MEM/WB → 
+ForwardA = 01
+add → sub ($t2)  1 apart: EX/MEM → ForwardA = 10
+or → and ($t6)  1 apart: EX/MEM → ForwardA = 10
+add → and ($t2)  3 apart: add’s WB and and’s ID fall in the 
+same cycle. The register file hands over the new value.
+Total: 5 instructions, 1 stall → 4 + 5 + 1 = 10 cycles.
+Careful with and → $t2: the stall delays add and everything 
+behind it equally, so the distance between add and and is still 3.
+Distance is counted in instructions, not in lines you read. Bubbles push everyone back together.
+
+
+--- PAGE 6 ---
+01
+Branches break the pipeline
+A pipeline fetches one instruction per cycle. A branch is an instruction whose job is to decide 
+which instruction comes next.
+CSA222 · Modern Computer Architecture · Lecture 16
+05
+
+
+--- PAGE 7 ---
+A branch asks the CPU two questions
+beq $t1, $t3, L72 — “if $t1 equals $t3, jump to address 72”.
+CSA222 · Modern Computer Architecture · Lecture 16
+06
+36
+sub  $t2, $s4, $t0
+40
+beq  $t1, $t3, L72
+44
+and  $t4, $t5, $t6
+48
+or   $t7, $t1, $t2
+52
+add  $t8, $t4, $t3
+…
+…
+72
+lw   $t4, 50($t7)
+taken
+not taken: just go to 44
+Encoding: 0x112B0007
+000100
+op = 4 (beq)
+01001
+rs = 9 ($t1)
+01011
+rt = 11 ($t3)
+0000000000000111
+imm = 7
+Question 1: Taken?
+Compare $t1 and $t3. In our 
+datapath the ALU subtracts 
+them; if the result is 0 (the Zero 
+output), they are equal.
+Question 2: Where?
+Target = (PC + 4) + imm × 4
+= 44 + 7 × 4 = 72
+imm counts instructions, ×4 
+turns it into bytes.
+The pipeline fetches address 44 in the very next cycle — long before either question has been answered.
+
+
+--- PAGE 8 ---
+Where our pipeline answers those questions
+Amber = the branch path. Target computed in EX, Zero computed in EX, the decision made in MEM.
+CSA222 · Modern Computer Architecture · Lecture 16
+07
+IF
+ID
+EX
+MEM
+WB
+IF/ID
+ID/EX
+EX/MEM
+MEM/WB
+1
+0
+PCSrc mux
+PC
+Instruction
+memory
++
+4
+PC + 4
+Control
+opcode
+Registers
+rs
+rt
+Sign-ext
+imm
+Read data 1
+Read data 2
+PC + 4
+control: Branch bit (+ M, WB)
+ALU
+0
+1
+ALU result
+Zero
+×4
++
+branch target
+Data
+memory
+AND
+PCSrc = Branch AND Zero  (taken?)
+branch target travels back to the PCSrc mux
+WB:
+write the
+register
+
+
+--- PAGE 9 ---
+The cost: three instructions already in flight
+beq is taken. By the time the AND gate in MEM says so, the pipeline has fetched 44, 48 and 52.
+CSA222 · Modern Computer Architecture · Lecture 16
+08
+C1
+C2
+C3
+C4
+C5
+C6
+C7
+C8
+C9
+40 beq $t1,$t3
+IF
+ID
+EX
+MEM
+WB
+44 and
+IF
+ID
+EX
+✕ flushed
+48 or
+IF
+ID
+✕ flushed
+52 add
+IF
+✕ flushed
+72 lw  (target)
+IF
+ID
+EX
+MEM
+WB
+C4: Branch AND Zero = 1 → PCSrc = 1. The PC is loaded with 72 at the end of C4.
+3
+cycles lost on every taken 
+branch
+Why three? The decision appears at the end of beq’s 4th stage. 
+In cycles 2, 3 and 4 the fetch stage kept going, one instruction 
+per cycle.
+Why “flushed” is safe: 44, 48 and 52 only reached IF, ID and EX. 
+None of them reached MEM or WB, so none has written 
+memory or a register yet. Nothing to undo.
+The further down the pipe the decision is made, the more wrong-path work there is to throw away.
+
+
+--- PAGE 10 ---
+02
+Hardware fixes
+From the dumbest to the cleverest.
+CSA222 · Modern Computer Architecture · Lecture 16
+09
+
+
+--- PAGE 11 ---
+Fix #1: stall until you know
+As soon as ID sees a branch, stop fetching until MEM has decided.
+CSA222 · Modern Computer Architecture · Lecture 16
+10
+C1
+C2
+C3
+C4
+C5
+C6
+C7
+C8
+C9
+40 beq
+IF
+ID
+EX
+MEM
+WB
+(bubble)
+bubble
+bubble
+bubble
+bubble
+bubble
+(bubble)
+bubble
+bubble
+bubble
+bubble
+bubble
+(bubble)
+bubble
+bubble
+bubble
+bubble
+bubble
+44 or 72
+IF
+ID
+EX
+MEM
+WB
+Every branch pays 3 cycles, taken 
+or not. Even when the answer turns 
+out to be “just go to 44”, we waited 
+for nothing.
+How common are branches? In typical integer programs, 
+roughly 1 instruction in 5 is a branch. Every loop iteration and 
+every if ends in one.
+CPI = 1 + 0.20 × 3 = 1.6
+CPI = average clock cycles per instruction. A perfect pipeline has 
+CPI 1. We just lost 60% on branches alone.
+Correct and simple — and it wastes the most time of any option today.
+
+
+--- PAGE 12 ---
+Fix #2: assume “not taken”, keep fetching
+Just carry on with 44, 48, 52. If the branch falls through, we guessed right for free.
+CSA222 · Modern Computer Architecture · Lecture 16
+11
+Case A — branch NOT taken: 0 cycles lost
+C1
+C2
+C3
+C4
+C5
+C6
+C7
+C8
+40 beq
+IF
+ID
+EX
+MEM
+WB
+44 and
+IF
+ID
+EX
+MEM
+WB
+48 or
+IF
+ID
+EX
+MEM
+WB
+Case B — branch TAKEN: flush 3, lose 3 cycles
+C1
+C2
+C3
+C4
+C5
+C6
+C7
+C8
+40 beq
+IF
+ID
+EX
+MEM
+WB
+44 and
+IF
+ID
+EX
+✕ 
+flushed
+48 or
+IF
+ID
+✕ 
+flushed
+52 add
+IF
+✕ 
+flushed
+72 lw
+IF
+ID
+EX
+MEM
+Guess right → free. The fetch stage never stopped. This costs 
+zero extra hardware for the fetching: PC + 4 is what IF does 
+anyway.
+If 60% of branches are taken: CPI = 1 + 0.20 × 0.60 
+× 3 = 1.36
+Better than 1.6 — we only pay when we guessed wrong.
+This is our first branch predictor: a predictor that always says “not taken”. The hardware it needs is the ability to flush.
+
+
+--- PAGE 13 ---
+How a flush works in hardware
+PCSrc = 1 means “we guessed wrong”. The same wire turns the three wrong-path instructions into bubbles.
+CSA222 · Modern Computer Architecture · Lecture 16
+12
+IF
+ID
+EX
+MEM
+WB
+IF/ID
+ID/EX
+EX/MEM
+MEM/WB
+1
+0
+PCSrc mux
+PC
+Instruction
+memory
++
+4
+PC + 4
+Control
+opcode
+Registers
+rs
+rt
+Sign-ext
+imm
+0
+Read data 1
+Read data 2
+PC + 4
+0
+control: Branch bit (+ M, WB)
+ALU
+0
+1
+ALU result
+Zero
+×4
++
+branch target
+Data
+memory
+AND
+PCSrc = Branch AND Zero  (taken?)
+branch target travels back to the PCSrc mux
+IF.Flush
+ID.Flush
+EX.Flush
+WB:
+write the
+register
+
+
+--- PAGE 14 ---
+03
+Predict the future
+“Always not taken” is a guess. Can we guess better? First with fixed rules, then with hardware 
+that learns from history.
+CSA222 · Modern Computer Architecture · Lecture 16
+18
+
+
+--- PAGE 15 ---
+Static prediction: one fixed rule, no memory
+The guess never changes while the program runs.
+CSA222 · Modern Computer Architecture · Lecture 16
+19
+Always not taken
+Keep fetching PC + 4.
+✓ Free. It is what we already built.
+✕ Every loop’s back-edge, which is taken 
+almost every time.
+Always taken
+Fetch from the target.
+✓ Great for loops.
+✕ Needs the target address early. Bad for 
+if-statements that usually skip.
+A static rule treats every branch the same way. Real branches have personalities. Next: remember each one’s history.
+
+
+--- PAGE 16 ---
+The 1-bit predictor and its blind spot
+Store one bit per branch: what it did last time. Predict that it does the same again.
+CSA222 · Modern Computer Architecture · Lecture 16
+21
+1
+predict
+taken
+0
+predict
+not taken
+not taken
+taken
+One surprise flips the prediction immediately.
+A loop that runs 4 times, entered twice
+outcome
+bit says
+T
+T
+T
+T
+T
+T
+N
+T
+T
+N
+T
+T
+T
+T
+N
+T
+3 misses out of 8. The exit (N) is missed — unavoidable. But then the bit 
+flips to N, so the first T of the next run is missed too.
+Every time a loop is entered and exits, a 1-bit predictor misses 
+twice: once at the exit, once again at the next entry. For a loop 
+that runs 100 times: 98% correct.
+The fix: do not change your mind after one surprise. Change it 
+only after two in a row. That needs one more bit of memory.
+A good predictor is a little stubborn. One odd outcome should shake its confidence, not reverse it.
+
+
+--- PAGE 17 ---
+The 2-bit saturating counter
+Four states. Taken moves right, not taken moves left. You must cross the middle line to change the prediction.
+CSA222 · Modern Computer Architecture · Lecture 16
+22
+predict NOT TAKEN
+predict TAKEN
+00
+Strong
+not taken
+01
+Weak
+not taken
+10
+Weak
+taken
+11
+Strong
+taken
+T
+N
+T
+N
+T
+N
+N
+T
+Prediction = the left bit. 1x → predict taken, 0x → predict not 
+taken. The right bit is the “confidence”.
+“Saturating”: at 11 another T stays at 11, at 00 another N stays 
+at 00. It counts 0 to 3 but never wraps around.
+From Strong taken, one surprise only takes you to Weak taken — still predicting taken. Two surprises in a row are needed to flip.
+
+
+--- PAGE 18 ---
+1-bit vs 2-bit, step by step
+The same loop: runs 4 times, entered twice → T T T N T T T N. 1-bit starts at 1, 2-bit starts at 11.
+CSA222 · Modern Computer Architecture · Lecture 16
+23
+#
+Outcome
+1-bit state
+predicts
+hit?
+2-bit state
+predicts
+hit?
+1
+T
+1
+T
+✓
+11
+T
+✓
+2
+T
+1
+T
+✓
+11
+T
+✓
+3
+T
+1
+T
+✓
+11
+T
+✓
+4
+N
+1
+T
+✕
+11
+T
+✕
+5
+T
+0
+N
+✕
+10
+T
+✓
+6
+T
+1
+T
+✓
+11
+T
+✓
+7
+T
+1
+T
+✓
+11
+T
+✓
+8
+N
+1
+T
+✕
+11
+T
+✕
+1-bit: 5 / 8 correct
+Misses #4 (the exit), #5 (re-entry, the bit was 
+flipped to 0) and #8.
+2-bit: 6 / 8 correct
+Misses only the two exits. At #4 it drops to 10 
+(weak taken) and still predicts taken at #5.
+The state column shows the value BEFORE that branch.
+A loop exit is a surprise the 2-bit counter absorbs. It costs one miss, not two.
+
+
+--- PAGE 19 ---
+Scoreboard: how often is each predictor right?
+Simulated on three branch behaviours. The loop branches are backward, so BTFN = “always taken” there.
+CSA222 · Modern Computer Architecture · Lecture 16
+24
+Branch behaviour
+Always not taken
+Always taken
+1-bit
+2-bit
+Pattern
+Loop of 100 iterations, entered 10 times
+1%
+99%
+98.1%
+99%
+99 T, 1 N
+Loop of 4 iterations, entered 10 times
+25%
+75%
+52.5%
+75%
+T T T N
+if (data[i] >= 128), random data
+50%
+50%
+50.3%
+50.3%
+coin flip
+if (data[i] >= 128), sorted data
+50%
+50%
+99.997%
+99.994%
+N…N T…T
+Short loops hurt the 1-bit predictor most: 2 misses per 4 
+branches. The 2-bit counter loses only the exit.
+Random data defeats every predictor: if the outcome is a coin 
+flip, nothing can do better than 50%. Look at the last two 
+rows…
+The numbers in rows 3 and 4 are the whole answer to the Stack Overflow mystery.
+
+
+--- PAGE 20 ---
+The sorted-array mystery
+if (data[i] >= 128) is a branch. Sorting the data changes its pattern — not the work.
+CSA222 · Modern Computer Architecture · Lecture 16
+26
+Random data
+≈ 50% right
+Sorted data
+99.99% right
+green = taken (≥ 128), blue = not taken
+2-bit counter on sorted data: 
+misses about twice in 32,768.
+Unsorted: every branch is a coin flip. Half the guesses are wrong, 
+and every wrong guess flushes the pipeline. Modern CPUs have 
+deep pipelines, so each miss costs many cycles.
+Sorted: 128 not-taken… then all taken. The counter sits at 00, 
+misses once at the switch, then sits at 11. The pipeline never 
+stops.
+clang -O0 sorted.c -o sorted  # -O0: keep the branch
+./sorted  # unsorted
+./sorted s  # sorted
+Measured while preparing this lecture (gcc -O0): 4.11 s vs 1.43 s. With 
+-O2 the gap vanishes: the compiler replaces the branch with branch-free 
+code (a conditional select). No branch, nothing to mispredict.
+Same instructions, same count. The only difference is how many times the pipeline had to throw work away.
+
+
+--- PAGE 21 ---
+Beyond 2 bits: what real CPUs do
+Same idea — learn from the past — with much more past.
+CSA222 · Modern Computer Architecture · Lecture 16
+27
+Global history
+Remember the last N outcomes of ALL 
+branches, as a string of bits. “The previous 
+two ifs were taken” often predicts this one. 
+Look up the counter using the PC mixed 
+with that history.
+TAGE
+Several tables, each using a longer slice of 
+history. Use the prediction from the 
+longest history that has a matching tag. 
+Behind many of today’s best predictors.
+Perceptron
+A tiny neural network per branch: one 
+learned weight per history bit, add them 
+up, the sign is the prediction. Shipped in 
+real CPUs.
+A real example: AMD’s Zen 2 cores (2019) pair a perceptron predictor with a TAGE predictor. AMD reported about 30% fewer 
+mispredictions than the previous generation.
+Why so much effort? Pipelines today are 15–20+ stages deep, so one miss throws away a lot of work.
+
+
+--- PAGE 22 ---
+04
+Measure it
+We keep saying “faster”. Faster how? Three numbers — instruction count, CPI, clock period 
+— and one rating that misleads.
+CSA222 · Modern Computer Architecture · Lecture 16
+30
+
+
+--- PAGE 23 ---
+The CPU time equation
+Every performance claim in this course reduces to three numbers multiplied together.
+CSA222 · Modern Computer Architecture · Lecture 16
+31
+CPU time  =  Instructions  ×  CPI  ×  Clock period
+Instructions
+How many instructions the program 
+executes. Set by the algorithm, the compiler 
+and the ISA.
+CPI
+Cycles per instruction, on average. Set by the 
+pipeline design: stalls, flushes, 
+mispredictions.
+Clock period
+Seconds per cycle = 1 / clock rate. 2 GHz → 
+0.5 ns. Set by the slowest pipeline stage and 
+the chip technology.
+IPC = 1 / CPI — instructions per cycle. Same information, flipped. 
+CPI 1.36 ↔ IPC 0.74. Lower CPI, higher IPC = better.
+Example: 10⁹ instructions × 1.36 × 0.5 ns = 0.68 s. Every fix today 
+lowered only the middle number.
+A change that shrinks one factor but grows another may not help. Only the product matters.
+
+
+--- PAGE 24 ---
+05
+Amdahl’s Law
+You made one part 10× faster. Why is the whole program only 1.4× faster? The most 
+important equation in computer architecture.
+CSA222 · Modern Computer Architecture · Lecture 16
+35
+
+
+--- PAGE 25 ---
+1967: an IBM architect spoils the party
+Gene Amdahl, chief architect of the IBM System/360, argued that adding processors has a hard limit.
+CSA222 · Modern Computer Architecture · Lecture 16
+36
+Before
+70% — the part you did NOT improve
+30% — improved
+After (10×)
+70% — unchanged
+3%
+Total time: 100% → 73%.   Speedup = 1 ÷ 0.73 = 1.37×
+What just happened: the improved part was already small. 
+Making it 10× faster saved 27% of the time. The other 70% did 
+not move, and it is now 96% of the run.
+Amdahl’s point (1967): engineers wanted to build machines 
+with many processors. He showed that the part of a program 
+that must run one step at a time puts a ceiling on the speedup, 
+no matter how many processors you add.
+Make the common case fast. Speeding up something that takes little time cannot save much time.
+
+
+--- PAGE 26 ---
+Amdahl’s Law
+Read it straight off the bars: new time = the untouched part + the improved part shrunk by s.
+CSA222 · Modern Computer Architecture · Lecture 16
+37
+Speedup  =  1  ÷  ( (1 − p)  +  p ÷ s )
+p
+the fraction of the ORIGINAL run time 
+that your improvement affects
+s
+how many times faster that part becomes 
+(10×, 8 cores → 8, …)
+1 − p
+the part you did not touch. It is still there, 
+at full size.
+Check with the bars: 1 ÷ (0.70 + 0.30 ÷ 10) = 1 ÷ 0.73 = 1.37 ✓
+p is a fraction of TIME, not of code. A 10-line loop can be 90% of the run time.
+
+
+--- PAGE 27 ---
+The ceiling: even infinite processors cannot beat 1 ÷ (1 − p)
+Speedup vs number of cores, for different parallel fractions p.
+CSA222 · Modern Computer Architecture · Lecture 16
+38
+Parallel part p
+Max speedup
+50%
+2×
+75%
+4×
+90%
+10×
+95%
+20×
+99%
+100×
+With 1024 cores, p = 90%: only 9.9×. 
+Going from 95% to 99% parallel matters 
+more than doubling the cores.
+As s → ∞, p ÷ s → 0, and the speedup can never exceed 1 ÷ (1 − p). The serial part is the ceiling.
+
+
+--- PAGE 28 ---
+Common mistakes
+The slips that cost marks — and what is actually true.
+CSA222 · Modern Computer Architecture · Lecture 16
+41
+“Our pipeline decides branches in EX.”
+In the basic datapath the decision (Branch AND Zero) happens in 
+MEM: 3 cycles. Moving it to ID cuts it to 1.
+“Prediction removes the branch penalty.”
+Only when the guess is right. Every misprediction still pays the full 
+flush.
+“Flushing undoes what the wrong instructions did.”
+Nothing to undo: they never reached MEM or WB. (Except the cache 
+— that is Spectre.)
+“A 2-bit predictor is just a more accurate 1-bit one.”
+It is a 1-bit predictor with stubbornness: two misses in a row to flip. 
+That is what fixes loop exits.
+“Higher MIPS rating means faster.”
+nops raise the rating while slowing the program. Only run time is 
+honest.
+“With enough cores, any program speeds up a lot.”
+Maximum speedup is 1 ÷ (1 − p). With 30% serial code, never more 
+than 3.33×.
+
+
+--- PAGE 29 ---
+Key takeaways
+Six sentences that cover the lecture.
+CSA222 · Modern Computer Architecture · Lecture 16
+42
+01
+A branch must answer “taken?” and “where?”. In our basic pipeline both are known only in MEM, so a taken branch costs 3 cycles.
+02
+Predict not taken + flush is free when right. Moving the comparator and target adder into ID cuts the penalty to 1 cycle, but needs 
+forwarding into ID and new stalls.
+03
+MIPS’s own answer was the branch delay slot: the instruction after a branch always runs, and the compiler fills it.
+04
+Dynamic predictors keep a 2-bit saturating counter per branch, indexed by PC bits. Two misses in a row are needed to flip. The BTB 
+supplies the target so IF can jump at once.
+05
+CPU time = instructions × CPI × clock period. CPI = 1 + branch % × miss % × penalty. The MIPS rating can rise while a program gets 
+slower.
+06
+Amdahl’s Law: speedup = 1 ÷ ((1 − p) + p ÷ s), capped at 1 ÷ (1 − p). Make the common case fast.
+
+
+--- PAGE 30 ---
+Practice
+Do these before next lecture. Answers in the notes.
+CSA222 · Modern Computer Architecture · Lecture 16
+43
+1
+Branch CPI
+25% branches, 40% taken, predict not taken. CPI if decided in 
+MEM? In ID?
+2
+Trace a counter
+A 2-bit counter starts at 01. Outcomes: T T N T T T N. Mark each 
+prediction and count the misses.
+3
+Index the BTB
+256-entry BTB, branch at PC = 0x0040003C. Which index and 
+which tag?
+4
+Amdahl
+80% of a program parallelises. Speedup on 16 cores? The 
+maximum possible?
+Bonus: run sorted.c on your laptop with -O0 and with -O2. Explain both results using today’s slides.
+
+
+--- PAGE 31 ---
+END OF LECTURE 16
+Guess well.
+Measure honestly.
+Next: the memory hierarchy and caches — why fast memory is small, big memory is slow, 
+and how caches make a CPU feel like it has both.
+CSA222 · Modern Computer Architecture · Lecture 16
+44

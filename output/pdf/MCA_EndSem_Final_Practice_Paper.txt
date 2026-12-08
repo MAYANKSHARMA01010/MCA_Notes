@@ -1,0 +1,257 @@
+Modern Computer Architecture
+
+END-SEMESTER 2026 - FINAL PRACTICE PAPER
+
+Time: 3 hours | Maximum marks: 100
+
+Name: __________________________  Enrolment: ____________________
+
+Instructions: All of Section A is compulsory (40 marks). In Section B attempt any 4 of 6 questions (20 marks). In Section C attempt any 8 of 10 (40 marks). Write selected question numbers clearly. Show working for puzzles and numericals. For this mock, MCQs have one correct option and no negative marking. No bonus marks are added.
+
+Conventions: KiB = 1024 bytes; MiB = 2^20 bytes. Memory is byte-addressed. MIPS questions use no branch/load delay slots. Assume no arithmetic overflow unless asked. Any additional assumptions are stated in the question.
+
+SECTION A1 | Multiple-choice questions | 20 x 1 = 20
+
+1. The Boolean expression A + A&#x27;B simplifies to:
+
+A) A &nbsp;&nbsp; B) A + B &nbsp;&nbsp; C) AB &nbsp;&nbsp; D) 1
+
+2. A 2:1 MUX has select A, I0 = B and I1 = B&#x27;. Its output is:
+
+A) A AND B &nbsp;&nbsp; B) A OR B &nbsp;&nbsp; C) A XNOR B &nbsp;&nbsp; D) A XOR B
+
+3. An 8-bit two&#x27;s-complement addition gives 01100100 + 00110010. The stored result is:
+
+A) 10010110, -106, signed overflow &nbsp;&nbsp; B) 10010110, +150, no signed overflow &nbsp;&nbsp; C) 00010110, +22, signed overflow &nbsp;&nbsp; D) 10010110, -106, no signed overflow
+
+4. The minimum number of flip-flops for a binary-encoded mod-513 counter is:
+
+A) 8 &nbsp;&nbsp; B) 9 &nbsp;&nbsp; C) 10 &nbsp;&nbsp; D) 513
+
+5. A register file has 16 registers, each 32 bits wide, all implemented with D flip-flops. Storage and address width per port are:
+
+A) 256 flip-flops; 4 bits &nbsp;&nbsp; B) 512 flip-flops; 5 bits &nbsp;&nbsp; C) 512 flip-flops; 4 bits &nbsp;&nbsp; D) 1024 flip-flops; 16 bits
+
+6. For a cross-coupled NOR SR latch with active-high inputs, the forbidden input is:
+
+A) S=1, R=1 &nbsp;&nbsp; B) S=0, R=0 &nbsp;&nbsp; C) S=1, R=0 &nbsp;&nbsp; D) S=0, R=1
+
+7. Which statement correctly describes conventional SRAM and DRAM cells?
+
+A) Both require periodic refresh &nbsp;&nbsp; B) SRAM: 6T, no refresh; DRAM: 1T1C, refresh &nbsp;&nbsp; C) SRAM: 1T1C; DRAM: 6T &nbsp;&nbsp; D) DRAM reads never disturb stored charge
+
+8. Unified main memory with separate L1 instruction and data caches is closest to:
+
+A) Pure Harvard &nbsp;&nbsp; B) A machine without an ISA &nbsp;&nbsp; C) Pure Von Neumann with one shared L1 path &nbsp;&nbsp; D) Modified Harvard
+
+9. Which RISC-V extension provides compressed 16-bit instruction encodings?
+
+A) M &nbsp;&nbsp; B) A &nbsp;&nbsp; C) C &nbsp;&nbsp; D) F
+
+10. In MIPS32, andi $t0,$t1,0xFFFF uses which extension of its 16-bit immediate?
+
+A) Zero extension &nbsp;&nbsp; B) Sign extension &nbsp;&nbsp; C) Sign extension only when bit 15 is zero &nbsp;&nbsp; D) No extension; the ALU becomes 16-bit
+
+SECTION A1 | Multiple-choice questions (continued)
+
+11. For sw in the basic single-cycle MIPS datapath, (RegWrite, MemWrite, ALUSrc) is:
+
+A) (1,0,1) &nbsp;&nbsp; B) (0,1,1) &nbsp;&nbsp; C) (0,0,0) &nbsp;&nbsp; D) (1,1,0)
+
+12. A modern x86 processor commonly handles its complex ISA instructions by:
+
+A) Replacing its ISA with MIPS at runtime &nbsp;&nbsp; B) Executing every instruction in exactly one cycle &nbsp;&nbsp; C) Using no instruction decoder &nbsp;&nbsp; D) Decoding them into simpler internal micro-operations
+
+13. In a five-stage pipeline with full EX-operand forwarding, lw followed immediately by an ALU instruction using the loaded value needs:
+
+A) 0 stalls &nbsp;&nbsp; B) 2 stalls &nbsp;&nbsp; C) 1 stall &nbsp;&nbsp; D) 3 stalls
+
+14. Both EX/MEM and MEM/WB match an ALU source register. Both contain valid ALU results and have RegWrite=1, destination nonzero. Which value wins?
+
+A) EX/MEM, the newer value &nbsp;&nbsp; B) MEM/WB, the older value &nbsp;&nbsp; C) The register-file value &nbsp;&nbsp; D) Either value is always equivalent
+
+15. A 2-bit saturating branch predictor starts in 01 (weakly not-taken). After one taken outcome, its next state and prediction are:
+
+A) 00; not-taken &nbsp;&nbsp; B) 10; taken &nbsp;&nbsp; C) 11; taken &nbsp;&nbsp; D) 01; not-taken
+
+16. A 32 KiB, 4-way cache has 64-byte lines and 32-bit byte addresses. (Tag, index, offset) widths are:
+
+A) (17,9,6) &nbsp;&nbsp; B) (18,8,6) &nbsp;&nbsp; C) (20,6,6) &nbsp;&nbsp; D) (19,7,6)
+
+17. Which write policy normally defers propagation of a dirty cache line to the next lower level until eviction, assuming no coherence intervention?
+
+A) Write-through &nbsp;&nbsp; B) No-write-allocate &nbsp;&nbsp; C) Write-back &nbsp;&nbsp; D) Write-around
+
+18. A TLB miss occurs, but the page-table entry is present and permits the access. What is required?
+
+A) A page-table walk, with no page-in from disk &nbsp;&nbsp; B) A disk page-in on every miss &nbsp;&nbsp; C) A protection fault &nbsp;&nbsp; D) Discarding the page offset
+
+19. With switched capacitance fixed, voltage becomes 0.9 times and frequency 0.8 times the original. Dynamic power becomes:
+
+A) 0.72 times &nbsp;&nbsp; B) 0.648 times &nbsp;&nbsp; C) 0.81 times &nbsp;&nbsp; D) 1.25 times
+
+20. Threads in one GPU warp take two different branch paths. Under the simple SIMT model, execution generally:
+
+A) Completes both paths in the time of the shorter one &nbsp;&nbsp; B) Converts every thread into a CPU core &nbsp;&nbsp; C) Ignores one path &nbsp;&nbsp; D) Runs the paths with masks, reducing active-lane utilisation
+
+SECTION A2 | Puzzles | 4 x 2 = 8
+
+Q21. Feedback shift-register trace <font color="#566575">[2 marks]</font>
+
+A 4-bit register starts at Q3Q2Q1Q0 = 1010. On each rising edge, the new state is {b XOR old Q0, old Q3, old Q2, old Q1}. Apply input bits 1, 1, 0, 1 in that order. Give the state after each edge. Each correct state carries 0.5 mark.
+
+Q22. LRU puzzle <font color="#566575">[2 marks]</font>
+
+An initially empty, fully associative cache has 3 lines and uses LRU. The block-reference sequence is 0, 1, 0, 2, 1, 3, 0, 1. Find (a) total misses [1] and (b) final contents ordered LRU to MRU [1].
+
+Q23. Two-level AMAT <font color="#566575">[2 marks]</font>
+
+L1 lookup takes 1 cycle with miss rate 10%. L2 lookup adds 8 cycles with local miss rate 25%. A miss in L2 adds 80 cycles for memory. Accesses are sequential. Find (a) AMAT in cycles [1] and (b) the percentage of CPU references reaching memory [1].
+
+Q24. MESI state puzzle <font color="#566575">[2 marks]</font>
+
+Two write-back caches initially hold X in I; memory X=0. Operations complete in order: C0 reads X; C1 reads X; C0 writes X=7; C1 reads X. Use basic MESI with write-back to memory on a snooped read of an M line. Give (a) final states (C0,C1) [1] and (b) the value returned by the last read and final memory value [1].
+
+SECTION A3 | Match the following | 3 x 4 = 12
+
+For each set, write four pairs, e.g. 1-c. Each correct pair carries 1 mark. Each right-hand entry is used once.
+
+Q25. Digital blocks and state machines [4]
+
+Column I | Column II
+1. Decoder | a. Output depends on state and current input
+2. Multiplexer | b. Adds two bits and a carry-in
+3. Full adder | c. Binary code to one-hot outputs
+4. Mealy FSM | d. Selects one of several data inputs
+
+Q26. ISA and processor concepts [4]
+
+Column I | Column II
+1. Load/store ISA | a. Holds a fetched instruction and its PC+4
+2. IF/ID register | b. Callee preserves it if used
+3. Branch target buffer | c. Only loads and stores access data memory
+4. MIPS $s0 | d. Caches a predicted branch target
+
+Q27. Memory and parallelism [4]
+
+Column I | Column II
+1. Temporal locality | a. One instruction operates on multiple data lanes
+2. Write-allocate | b. Reuse of the same address soon
+3. SIMD | c. Grid of multiply-accumulate cells with local data flow
+4. Systolic array | d. Fetch a cache line on a write miss
+
+SECTION B | Coding / Debugging | Attempt any 4 of Q28-Q33
+
+Each question carries 5 marks. Verilog answers may use Verilog-2001. MIPS pseudo-instructions li, move and mul are allowed; equivalent base-instruction solutions are accepted.
+
+Q28. Write a 4-bit add/subtract unit <font color="#566575">[5 marks]</font>
+
+Write a complete combinational Verilog module with 4-bit inputs a,b; input sub; 4-bit output result; and 1-bit outputs carry, overflow. sub=0 selects a+b; sub=1 selects a-b using a + (b XOR {4{sub}}) + sub. Preserve the fifth bit as carry; on subtraction it indicates no unsigned borrow. overflow must indicate signed overflow. Marks: ports/widths [1], arithmetic and carry [2], overflow [2].
+
+Q29. Debug and trace a shift register <font color="#566575">[5 marks]</font>
+
+The module is intended to shift d into q[0] on each rising clock edge, with old q[0] moving to q[1] and old q[1] to q[2]. Find the fault and explain its effect [2], rewrite the clocked block [2], and give q[2:0] after three edges carrying d=1,0,1, starting from reset [1].
+
+```
+module shift3(input wire clk, rst, d, output reg [2:0] q);
+  always @(posedge clk) begin
+    if (rst) q = 3'b000;
+    else begin
+      q[0] = d;
+      q[1] = q[0];
+      q[2] = q[1];
+    end
+  end
+endmodule
+```
+
+Q30. Write a synchronous mod-10 counter <font color="#566575">[5 marks]</font>
+
+Write a complete Verilog module with clk, active-high synchronous rst, enable en, and output reg [3:0] q. Reset has highest priority and sets q=0. With en=1, count 0 through 9 then wrap to 0. With en=0, hold. If q is in an unused state 10-15, recover to 0 on the next enabled edge. Marks: interface/reset [1], count/wrap [2], hold/recovery [1], proper sequential assignments [1].
+
+SECTION B | Coding / Debugging (continued)
+
+Q31. Debug an array-sum function <font color="#566575">[5 marks]</font>
+
+Arguments: $a0 = aligned base of a signed 32-bit word array; $a1 = n, where n &gt;= 0. Return sum of A[0] through A[n-1] in $v0. The buggy code has two independent logic errors. Identify and explain both [2], write the corrected function [2], and give its return values for n=0 and for A={4,-3,7}, n=3 [1]. Assume valid array storage and no signed overflow.
+
+```
+sum_array:
+  li   $v0, 0
+  li   $t0, 0
+Loop:
+  slt  $t1, $t0, $a1
+  bne  $t1, $zero, Done
+  addu $t2, $a0, $t0
+  lw   $t3, 0($t2)
+  addu $v0, $v0, $t3
+  addi $t0, $t0, 1
+  j    Loop
+Done:
+  jr   $ra
+```
+
+Q32. Iterative factorial in MIPS <font color="#566575">[5 marks]</font>
+
+Write a leaf function fact with n in $a0, 0 &lt;= n &lt;= 12, returning n! in $v0. Use an iterative loop, temporary registers and no syscalls. Handle 0! correctly. Marks: initialise accumulator [1], correct bounds and loop [2], multiplication/update [1], return and calling convention [1].
+
+Q33. Instruction encoding and branch offset <font color="#566575">[5 marks]</font>
+
+(a) Encode lw $t2,-12($s1) into all I-format fields and one 8-digit hexadecimal machine word [3]. Use opcode(lw)=0x23, $s1=17 and $t2=10. (b) A beq instruction is at PC=0x00400020 and its target is 0x0040000C. Find its signed 16-bit immediate in decimal and hexadecimal [2]. All addresses are byte addresses.
+
+SECTION C | Subjective | Attempt any 8 of Q34-Q43
+
+Each question carries 5 marks. Draw labelled diagrams/tables where requested. Numerical answers must show formula, substitution and units.
+
+Q34. K-map and MUX implementation <font color="#566575">[5 marks]</font>
+
+F(A,B,C,D) = sum m(0,2,5,7,8,10,13,15), with A as MSB. (a) Fill a 4-variable K-map in Gray-code order and show the largest groups [2]. (b) Derive a minimum SOP [1]. (c) Implement F with a 4:1 MUX using S1=A and S0=B: specify I0,I1,I2,I3 as functions of C,D [2].
+
+Q35. Timing closure and memory cells <font color="#566575">[5 marks]</font>
+
+(a) A register-to-register path has maximum clock-to-Q 0.08 ns, maximum combinational delay 0.62 ns, and setup time 0.05 ns. Ignore skew. Find minimum clock period and maximum frequency [2]. (b) For the shortest path, minimum clock-to-Q is 0.03 ns, minimum logic delay is 0.02 ns, and hold time is 0.07 ns. Is hold satisfied? Find the minimum extra data-path delay required, and state whether lowering the clock frequency fixes the violation [2]. (c) State the conventional SRAM and DRAM cell structures and which needs refresh [1].
+
+Q36. Single-cycle datapath and control <font color="#566575">[5 marks]</font>
+
+For sw $t2,12($s0): (a) draw or clearly trace the active datapath from instruction fetch through memory write, including base register, offset and store-data path [2]; (b) give Branch, MemtoReg, MemRead, MemWrite, ALUSrc, RegWrite and RegDst [2]; (c) explain why lw normally determines the clock period rather than sw [1]. Use X for a genuine don't-care. Assume MemtoReg=1 selects memory data, RegDst=1 selects rd, and ALUSrc=1 selects the extended immediate.
+
+Q37. Pipeline hazards and scheduling <font color="#566575">[5 marks]</font>
+
+Use IF-ID-EX-MEM-WB, separate instruction/data memories, full EX-operand forwarding, load data available at end of MEM, and register write in first half/read in second half of a cycle. (a) Draw the execution chart and count cycles from first IF through final WB [3]. (b) Reorder the same five instructions to remove any load-use stall, preserving all results; give the new cycle count and justify the move [2].
+
+```
+lw   $t0, 0($s0)
+add  $t1, $t0, $s1
+sub  $t2, $t1, $s2
+or   $t3, $s3, $s4
+and  $t4, $t2, $t3
+```
+
+Q38. Branch prediction and CPU performance <font color="#566575">[5 marks]</font>
+
+(a) A 2-bit saturating predictor starts at 01. States 00/01 predict N and 10/11 predict T. Increment for T and decrement for N, saturating at the endpoints. For N,T,T,N,N,T, show prediction and next state at each step and count mispredictions [3]. (b) In a separate long-run workload, base CPI=1, branches are 20%, misprediction rate among branches is 10%, and penalty is 3 cycles. At 2 GHz for 10^8 instructions, find CPI and CPU time. Ignore fill/drain and other stalls [2].
+
+SECTION C | Subjective (continued)
+
+Q39. Cache address fields and placement <font color="#566575">[5 marks]</font>
+
+(a) A 16 KiB, 4-way cache has 32-byte lines and 32-bit byte addresses. Find lines, sets, offset bits, index bits and tag bits. Data capacity excludes metadata [2]. (b) Independently, compare two initially empty toy caches, each with 64 bytes of data and 16-byte lines: one direct-mapped; one 2-way set-associative with LRU. For byte addresses 0,64,0,16,80,16, show hit/miss per reference and total misses for each cache. Explain the difference [3].
+
+Q40. Bonus-style memory-hierarchy design <font color="#566575">[5 marks]</font>
+
+A serial hierarchy has TLB lookup 0.3 ns, L1 lookup 1 ns/miss rate 10%, L2 incremental lookup 4 ns/local miss rate 25%, L3 incremental lookup 12 ns/local miss rate 50%, and additional DRAM service 80 ns. TLB misses on 2% of references and each adds a fixed 40 ns translation penalty. This penalty is separate from cache accesses; it causes no extra cache traffic. No overlap, page faults or write-backs occur.
+(a) Derive nested cache AMAT and add translation overhead [3]. (b) Remove L3, leaving other rates unchanged, with an L2 miss going directly to DRAM. Recompute effective AMAT [1]. (c) Which configuration meets a 4 ns target? Give its margin [1].
+
+Q41. Virtual memory and TLB <font color="#566575">[5 marks]</font>
+
+A system uses 32-bit virtual addresses, 8 KiB pages and a flat page table with 8-byte entries. (a) Find page-offset bits, VPN bits, number of entries and table size in MiB [2]. (b) VPN 0x3 maps to physical frame 0xA. Translate VA 0x00006123 [1]. (c) Independently, TLB lookup takes 10 ns, hit ratio is 95%, and memory access is 80 ns with a single-level page table. There is no data cache, no overlap and no page fault. Find EAT [1]. (d) Explain why a TLB miss is not necessarily a page fault [1].
+
+Q42. Coherence, atomicity and consistency <font color="#566575">[5 marks]</font>
+
+(a) Explain M,E,S,I in terms of ownership and dirty/clean status; identify the state permitting a silent clean-to-dirty write [2]. (b) Two threads each increment a shared counter once, initially 0. Show a load-add-store interleaving that produces 1 rather than 2, and name one hardware-supported way to make the increment atomic [2]. (c) Explain why coherent caches alone do not guarantee the required ordering between a data write and a later flag write to a different address; state how correct synchronisation supplies that ordering [1].
+
+Q43. Amdahl, accelerators and security <font color="#566575">[5 marks]</font>
+
+(a) 75% of the original runtime is perfectly parallelisable. Find speedup with 6 identical cores and the limit with infinitely many cores. Ignore communication overhead [2]. (b) Choose CPU, GPU or TPU-style systolic accelerator for each: branch-heavy OS control; millions of independent pixel operations; large dense matrix multiplication. Give one reason per choice [1.5]. (c) Explain how transient/speculative execution can leave a cache-timing trace even when its architectural results are discarded. Distinguish the classic Spectre branch-misprediction mechanism from the classic Meltdown permission-check mechanism [1.5].
+
+END OF QUESTION PAPER

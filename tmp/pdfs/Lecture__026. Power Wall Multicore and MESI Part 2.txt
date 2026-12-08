@@ -1,0 +1,730 @@
+
+--- PAGE 1 ---
+C SA 2 2 2 · M O D E R N CO M P U T E R A RC H I T EC T U R E
+Lecture 21
+Too Hot to
+Go Faster
+The power wall, multicore, and how cores agree on 
+memory (MESI)
+Why your laptop has many cores at 3–4 GHz instead of one core at 10 
+GHz, and the new problem that decision created.
+Brijesh Shukla · Newton School of Technology
+Four cores on one chip: AMD quad-core Opteron die (2007). Image: AMD, via Wikimedia Commons.
+
+
+--- PAGE 2 ---
+5
+Page faults
+Sometimes the page is not in RAM at all. The hardware cannot fix that alone, so it calls the 
+OS.
+CSA222 · Modern Computer Architecture · Lecture 20
+41
+
+
+--- PAGE 3 ---
+Anatomy of a page fault
+Railway version: your coach is still in the yard. The station master must bring it in.
+CSA222 · Modern Computer Architecture · Lecture 20
+42
+1
+Trap:  Program touches page 2. MMU finds V = 0, stops, and hands control to the OS.
+2
+Check:  Is this address legal for this program? No → segmentation fault. Yes → 
+continue.
+3
+Find a frame:  Use a free frame. None free? Pick a victim page that has not been 
+used lately (the A bit helps).
+4
+Save the victim:  If the victim is dirty (D = 1), write it to disk first.
+5
+Load the page:  Read page 2 from disk into the frame. Slow! The OS runs another 
+program meanwhile.
+6
+Update tables:  Page 2: V = 1, frame = 3. Victim: V = 0. Remove the victim's old TLB 
+entry.
+7
+Restart:  Run the same instruction again. This time it works.
+CPU + MMU
+OS
+trap: V = 0
+RAM
+frame 0 · page 5
+frame 1 · page 1
+frame 2 · page 0
+frame 3 · page 7
+DISK
+page 2 lives here
+frame 3 · page 7  (victim)
+write page 7 out 
+(dirty)
+frame 3 · page 2  (new)
+read page 2 in
+page 2: V=1, PFN=3   page 7: V=0
+↻ restart the instruction: TLB miss → walk → V = 1 → done
+
+
+--- PAGE 4 ---
+2004: the world's biggest chip company hit a wall
+Intel had promised 10 GHz processors. They never came.
+CSA222 · Modern Computer Architecture · Lecture 21
+02
+2000
+Intel's plan: keep raising the clock, reaching 10 GHz by about 
+2011. The Pentium 4 is built to run fast.
+May 2004
+Intel cancels "Tejas", its next Pentium 4, planned to run at 7 GHz 
+and beyond. The reason: heat and power.
+Oct 2004
+Intel cancels the 4 GHz Pentium 4. The fastest one ever sold 
+stops at 3.8 GHz.
+2006
+The new plan: Core 2 Duo. TWO cores, each at a LOWER clock 
+(up to 2.93 GHz). And it is faster.
+Pentium 4 (Prescott) die: one big core. Photo: cole8888, CC BY-SA 2.0, Wikimedia 
+Commons.
+Prescott-era Pentium 4s used up to ~115 W on one core 
+and were famous for running hot.
+Engineers did not run out of ideas. They ran out of a way to remove the heat. Today: why, and what the industry did instead.
+
+
+--- PAGE 5 ---
+CSA222 · Modern Computer Architecture · Lecture 21
+03
+The warning came three years earlier
+February 2001, the world's biggest chip conference (ISSCC)
+“We don't know how to cool a 
+5000-watt processor.”
+Pat Gelsinger, Intel (later its CEO), showing where chip heat was 
+heading if clock speeds kept rising.
+For comparison: a laptop chip today uses about 15–45 W, a desktop chip 
+about 65–250 W.
+HIS PREDICTION, IF NOTHING CHANGED
+2005
+as hot as a nuclear reactor
+2010
+as hot as a rocket nozzle
+2015
+as hot as the surface of the sun
+He was half joking. But the point was serious: the path the industry was on would melt the chip.
+
+
+--- PAGE 6 ---
+Today's plan
+Four parts. Each one creates the question the next part answers.
+CSA222 · Modern Computer Architecture · Lecture 21
+04
+1
+The free lunch
+For 30 years, smaller 
+transistors gave free speed. 
+Why did it stop?
+2
+The power wall
+One formula, P = C·V²·f, 
+explains why clocks stopped 
+at 3–4 GHz, and why more 
+cores won.
+3
+The new problem
+Every core has its own 
+cache. Now two cores can 
+disagree about memory.
+4
+MESI
+Four states that keep every 
+cache honest, plus how 
+cores hear each other.
+By the end you can explain the power wall with one formula, and trace MESI states for any 2-core sequence.
+
+
+--- PAGE 7 ---
+1
+The 30-year free lunch
+Every new generation of chips was faster, without getting hotter. Here is why.
+CSA222 · Modern Computer Architecture · Lecture 21
+05
+
+
+--- PAGE 8 ---
+Two famous observations, often mixed up
+Moore talks about HOW MANY transistors. Dennard talks about HOW MUCH HEAT.
+CSA222 · Modern Computer Architecture · Lecture 21
+06
+Moore's Law  (1965)
+The number of transistors on a chip doubles about every two 
+years.
+ 
+Because each new manufacturing process makes transistors smaller, 
+more of them fit in the same area.
+Dennard scaling  (1974)
+When a transistor shrinks, its voltage and current shrink too, 
+so the heat per square millimetre stays the SAME.
+ 
+Robert Dennard and colleagues at IBM.
+An everyday picture: a city builds smaller flats, so more families fit on the same land (Moore). Dennard says each smaller flat 
+also uses less electricity, so the whole building's bill stays the same.
+Moore's Law slowed but kept going. Dennard scaling is the one that broke, around 2005.
+
+
+--- PAGE 9 ---
+Three gifts with every new generation
+Shrink everything by the same factor, and Dennard's rule gives you all three at once.
+CSA222 · Modern Computer Architecture · Lecture 21
+07
+Old generation
+9 transistors · 1 GHz
+shrink
+New generation
+36 transistors · faster clock
+Same chip size, same orange colour: the heat per mm² did not change.
+More transistors
+More fit in the same area (Moore).
+A faster clock
+Smaller transistors switch faster.
+Same heat
+Power per mm² stays flat (Dennard). Same 
+fan, same heatsink.
+This is why, in the 1990s, every new computer was simply faster than the last one, with no extra effort from programmers.
+
+
+--- PAGE 10 ---
+The clock race, and the knee
+Clock speed of Intel's top desktop chip in each year (base clock).
+CSA222 · Modern Computer Architecture · Lecture 21
+08
+1993 → 2004: the climb
+66 MHz to 3.8 GHz: almost 60× in 11 years. 
+Doubling about every 2 years.
+2005 → today: flat
+Stuck around 3–4 GHz for twenty years, 
+even though transistors kept shrinking.
+What about "5.8 GHz turbo"?
+Modern chips boost one or two cores for 
+short bursts, only while they stay cool.
+Chips: Pentium, Pentium II/III, Pentium 4, Core 2 Extreme, Core i7, Core i9.
+Same company, same engineers, better transistors every year. So why did the line go flat?
+
+
+--- PAGE 11 ---
+What broke around 2005?
+Transistors became so small that two physical effects stopped Dennard's rule.
+CSA222 · Modern Computer Architecture · Lecture 21
+09
+Leakage
+Tiny transistors leak current even when they 
+are switched OFF.
+ 
+Like a tap that keeps dripping when it is closed. 
+Every drip is wasted power, turned into heat.
+Voltage got stuck
+Supply voltage fell from 5 V (1990s) to about 1 
+V, then stopped.
+ 
+Go lower and transistors cannot switch ON and 
+OFF reliably. With voltage stuck, power per mm² 
+started to rise.
+Laptop heat pipe and fan. Photo: Hannes Grobe, CC BY-SA 4.0, 
+Wikimedia Commons.
+All this heat must be carried away by 
+something like this. A small laptop can 
+remove only about 15–45 W.
+Result: a smaller, faster chip now produced MORE heat per mm². Raising the clock further meant 
+more heat than any normal fan or heatsink could remove.
+The free lunch was over. To see exactly how much heat a faster clock costs, we need one formula.
+
+
+--- PAGE 12 ---
+2
+The power wall
+One short formula explains the flat line, and why more cores was the answer.
+CSA222 · Modern Computer Architecture · Lecture 21
+10
+
+
+--- PAGE 13 ---
+The power formula
+The power a chip uses every time its transistors switch (dynamic power).
+CSA222 · Modern Computer Architecture · Lecture 21
+11
+P  =  C  ×  V²  ×  f
+C
+Capacitance
+How much electric charge the circuits must 
+fill and empty on every switch. Fixed by the 
+chip design.
+Think: the size of the bucket.
+V
+Voltage
+How hard the electricity is pushed. It is 
+SQUARED: 20% more voltage = 44% more 
+power.
+Think: the water pressure.
+f
+Frequency
+Clock speed: how many times per second 
+everything switches. Double f, double the 
+power.
+Think: how often you fill the bucket.
+Leakage (slide 9) adds extra power on top of this. But this formula alone is enough to explain the wall.
+
+
+--- PAGE 14 ---
+Worked example 1: 20% faster clock
+A core uses power P. We raise f by 20%, which needs 20% more voltage too.
+CSA222 · Modern Computer Architecture · Lecture 21
+13
+new f = 1.2 × f
+new V = 1.2 × V
+ 
+new P = C × (1.2V)² × (1.2f)
+      = 1.2² × 1.2 × C·V²·f
+      = 1.44 × 1.2 × P
+      = 1.73 × P
++20%
+before
+speed
++73%
+before
+power & heat
+20% more speed costs 73% more power and heat. Every extra step up the clock gets more and more expensive.
+Now flip the idea around: what if we slow DOWN a little, and use two cores?
+
+
+--- PAGE 15 ---
+Worked example 2: two slower cores
+Two cores, each running at 80% of the voltage and clock. Compare with one full-speed core.
+CSA222 · Modern Computer Architecture · Lecture 21
+14
+one slower core:
+P₁ = (0.8)² × 0.8 × P = 0.51 × P
+ 
+two slower cores:
+2 × 0.51 P = 1.02 × P  ≈ same power
+ 
+work done:
+2 × 0.8 = 1.6 × the work
+ONE CORE
+Core
+f, V
+power 1.0
+work 1.0
+TWO SLOWER CORES
+Core
+0.8f
+Core
+0.8f
+power 1.02 · work 1.6
+60% more work for the same power!
+The catch: this only helps if the program can split its work across both cores. A program that runs one step at a time still uses one core 
+(remember Amdahl's law, Lecture 16).
+This calculation is why every phone and laptop sold today has many cores.
+
+
+--- PAGE 16 ---
+The kitchen picture
+A restaurant needs to serve twice as many dishes. Two choices.
+CSA222 · Modern Computer Architecture · Lecture 21
+15
+Choice A: one chef works 2× faster
+He sweats, burns out, makes mistakes. There is a limit to how 
+fast one person can chop.
+= one core at a very high clock
+Choice B: hire more chefs
+Each works at a calm, normal speed. Together they serve far 
+more dishes.
+= many cores at a normal clock
+Keep this kitchen in mind. In Part 3 the chefs will run into a new problem: keeping their copies of the orders in sync.
+
+
+--- PAGE 17 ---
+See it on real silicon
+Two chips from the same era. Look for the repeated blocks: those are the cores.
+CSA222 · Modern Computer Architecture · Lecture 21
+16
+Photo: cole8888, CC BY-SA 2.0, via Wikimedia Commons
+Image: AMD, via Wikimedia Commons
+ONE core
+FOUR cores
+Pentium 4 (Prescott), 2004–05: one big core, built to chase clock speed.
+AMD quad-core Opteron, 2007: four identical cores side by side on one 
+chip.
+The transistors that once went into making one core faster now go into making more cores.
+
+
+--- PAGE 18 ---
+The core count took off
+Number of cores in Intel's top desktop chip of each year.
+CSA222 · Modern Computer Architecture · Lecture 21
+17
+Pentium 4 → Core 2 Extreme → Core i7 → Core i9. Clock stayed around 3–4 GHz the whole time.
+Your phone
+usually 6–8 cores
+Your laptop
+usually 8–16 cores
+A data-centre server chip
+96–128 cores or more
+Since 2005, more speed comes from more 
+cores, not a faster clock.
+
+
+--- PAGE 19 ---
+3
+The new problem
+More cores means more caches. And caches can disagree.
+CSA222 · Modern Computer Architecture · Lecture 21
+20
+
+
+--- PAGE 20 ---
+Every core has its own private cache
+This is how a typical modern chip is laid out (Lectures 17–19).
+CSA222 · Modern Computer Architecture · Lecture 21
+21
+Core 0
+L1 (private)
+L2 (private)
+Core 1
+L1 (private)
+L2 (private)
+Core 2
+L1 (private)
+L2 (private)
+Core 3
+L1 (private)
+L2 (private)
+L3 (shared by all cores)
+Main memory (DRAM), shared
+Two private caches can each hold a COPY of the same memory location. Reading is fine. Writing is where trouble starts.
+
+
+--- PAGE 21 ---
+The coherence bug, step by step
+Two cores, write-back caches (Lecture 19), and one variable X.
+CSA222 · Modern Computer Architecture · Lecture 21
+23
+1
+Both cores read X
+Core 0 cache
+X = 0
+Core 1 cache
+X = 0
+Memory
+X = 0
+Both caches now hold a copy of X. All copies 
+agree. No problem.
+2
+Core 0 writes X = 5
+Core 0 cache
+X = 5
+Core 1 cache
+X = 0
+Memory
+X = 0
+Core 0 changes ITS copy. Write-back: 
+memory is not updated yet. Core 1 hears 
+nothing.
+3
+Core 1 reads X
+Core 0 cache
+X = 5
+Core 1 cache
+X = 0  ✕
+Memory
+X = 0
+Core 1 finds X in its own cache: a hit! It 
+happily uses 0. WRONG.
+Same variable, two different values at the same moment. The program gets a wrong answer, and nothing crashes.
+
+
+--- PAGE 22 ---
+Two ways to fix it
+When a core writes, the other caches must find out. But what should they be told?
+CSA222 · Modern Computer Architecture · Lecture 21
+25
+Option 1: write-update
+"X is now 5. Update your copy."
+ 
+Every write sends the new value to every cache that has a copy. If a 
+core writes X 100 times in a loop, that is 100 messages.
+Option 2: write-invalidate
+"I changed X. Throw away your copy."
+ 
+Only the first write sends a message. After that the others have no 
+copy, so the next 99 writes are silent. Anyone who needs X later 
+fetches the fresh value.
+what real CPUs use
+Kitchen version: Chef A shouts "Table 5 changed, tear up your slip!" Chefs B and C throw away their slips, and ask Chef A next time 
+they need table 5.
+MESI is a write-invalidate protocol. Same idea as write-back in Lecture 19: do not send what nobody needs yet.
+
+
+--- PAGE 23 ---
+4
+MESI
+Every cache line carries one of four states: Modified, Exclusive, Shared or Invalid.
+CSA222 · Modern Computer Architecture · Lecture 21
+26
+
+
+--- PAGE 24 ---
+Four states from two simple questions
+For each line in my cache: Have I changed it? Does anyone else have a copy?
+CSA222 · Modern Computer Architecture · Lecture 21
+27
+Only MY cache has it
+Others MAY have it too
+I changed it
+(dirty)
+Not changed
+(clean)
+M
+Modified
+Mine alone, and changed. 
+Memory is out of date!
+Not allowed
+Changed AND shared would mean 
+disagreeing copies. MESI never lets this 
+happen.
+E
+Exclusive
+Mine alone, unchanged. 
+Matches memory.
+S
+Shared
+Unchanged. Other caches 
+may hold the same copy.
+I  Invalid: no usable copy here (never loaded, or thrown away)
+Kitchen version
+ 
+M
+I changed my slip; mine is the 
+only correct one.
+ 
+E
+Only I have a slip, same as the 
+original.
+ 
+S
+Several chefs hold the same slip.
+ 
+I
+My slip is torn up.
+Every line in every cache is in exactly one of these four states at any moment.
+
+
+--- PAGE 25 ---
+What each state allows
+The whole protocol in one table. Exams love this.
+CSA222 · Modern Computer Architecture · Lecture 21
+28
+State
+Who has it?
+Memory up to date?
+Can I read it?
+Can I write it?
+M
+only me
+No: I hold the only correct 
+copy
+Yes, a hit
+Yes, silently
+E
+only me
+Yes
+Yes, a hit
+Yes, silently → becomes M
+S
+me, maybe others
+Yes
+Yes, a hit
+First tell others to invalidate → M
+I
+not me
+—
+No: a miss, fetch it
+No: a miss, fetch it and invalidate 
+others → M
+Why E is useful: private data can be written with no message at all.
+Why M matters: if someone else asks for this line, I must hand over 
+my copy, because memory is old.
+
+
+--- PAGE 26 ---
+How do caches hear each other? Snooping
+All caches sit on one shared bus. Every cache listens ("snoops") to every message on it.
+CSA222 · Modern Computer Architecture · Lecture 21
+29
+Core 0
+M  X = 5
+writes X
+Core 1
+I
+had S → now I
+Core 2
+I
+no copy: ignores
+S H A R E D B U S
+Core 0 announces: "invalidate X!"
+Main memory
+Each cache asks: "Do I have X?" Yes → change my state. No → 
+ignore it.
+Kitchen: the head chef shouts across the kitchen. Every chef hears 
+every shout.
+
+
+--- PAGE 27 ---
+Snooping vs directory
+Shouting works in a small kitchen. In a stadium, you need a register.
+CSA222 · Modern Computer Architecture · Lecture 21
+34
+Snooping: tell everyone
+C0
+C1
+C2
+C3
+C4
+C5
+C6
+C7
+message
+Directory: ask the register
+DIRECTORY
+X → C2, C5
+Y → C1
+Z → none
+C2
+C5
+only the caches that hold X get a message
+How it works
+Every message goes to every cache
+A table records who holds each line
+Like
+An announcement in the class WhatsApp group
+The class monitor's register: message only those who need it
+Good for
+A few cores: simple and fast
+Many cores: far less traffic
+Used in
+Small chips (a handful of cores)
+Big server chips (dozens to 100+ cores)
+Both use the same MESI states. Only the way messages are delivered differs.
+
+
+--- PAGE 28 ---
+Common mistakes
+The slips that cost marks.
+CSA222 · Modern Computer Architecture · Lecture 21
+35
+"Power wall = battery running out"
+It is about HEAT in a plugged-in chip: voltage cannot drop further, 
+and a faster clock makes too much heat.
+"Moore's Law and Dennard scaling are the same"
+Moore: how many transistors. Dennard: heat per mm². Dennard 
+broke around 2005; Moore continued.
+"Coherence only makes programs slower"
+Without it, programs give WRONG answers. It is about 
+correctness first.
+Mixing up M and E
+Both mean "only my cache has it". M = changed (memory is old). 
+E = unchanged (memory matches).
+"S means at least two caches have it"
+S means others MAY have it. The other copies could already have 
+been evicted.
+"A write to E needs a bus message"
+No: E → M is silent, because nobody else has a copy. Only a write 
+to S (or I) needs a message.
+
+
+--- PAGE 29 ---
+Key takeaways
+Five sentences that cover the lecture.
+CSA222 · Modern Computer Architecture · Lecture 21
+36
+01
+Dennard scaling (shrink a transistor, keep heat per mm² the same) gave free clock speed for 30 years, until leakage and stuck voltage 
+broke it around 2005.
+02
+Power ≈ C × V² × f, and a faster clock needs a higher voltage, so power grows roughly like f³. This is the power wall: clocks stopped at 
+about 3–4 GHz.
+03
+Two cores at 80% speed use about the same power as one full-speed core but do 1.6× the work. So the industry switched to many 
+cores.
+04
+Each core has its own cache. Without coherence, one core can keep using a stale copy and silently compute wrong answers.
+05
+MESI gives every line a state (Modified, Exclusive, Shared, Invalid). Writes invalidate other copies. Caches hear each other by snooping 
+a shared bus, or through a directory on big chips.
+
+
+--- PAGE 30 ---
+Practice
+Exam-style. Answers on the next slide.
+CSA222 · Modern Computer Architecture · Lecture 21
+37
+1
+Power
+A core runs at 3 GHz and 1.0 V and uses 60 W. To reach 3.6 GHz 
+it needs 1.2 V. What is its new power?
+2
+Cores vs clock
+Instead, we use two cores, each at 75% of the original voltage 
+and clock. Total power compared with one full core? Total 
+work?
+3
+MESI trace
+Both caches start I. Steps: Core 1 reads X, Core 1 writes X, Core 
+0 reads X, Core 0 writes X. Give both states after each step.
+4
+Concept
+Which MESI state means memory holds an old value? Which 
+state lets a core write with no bus message at all?
+
+
+--- PAGE 31 ---
+Practice: answers
+CSA222 · Modern Computer Architecture · Lecture 21
+38
+1. Power
+P ∝ V² × f = 1.2² × 1.2 = 1.728
+60 W × 1.728 ≈ 104 W
+20% more speed, 73% more power.
+2. Two cores at 75%
+one core: 0.75³ = 0.42 × P
+two cores: 0.84 × P  (16% LESS power)
+work: 2 × 0.75 = 1.5× (if the program splits well)
+3. MESI trace
+Step
+Core 0
+Core 1
+Why
+Core 1 reads X
+I
+E
+nobody else has it
+Core 1 writes X
+I
+M
+E → M is silent: no bus message
+Core 0 reads X
+S
+S
+Core 1 supplies the value, memory updated
+Core 0 writes X
+M
+I
+Core 0 broadcasts "invalidate X"
+4. M means memory is old. E lets a core write with no bus message (E → M).
+
+
+--- PAGE 32 ---
+END OF LECTURE 21
+More cores.
+One truth.
+Next lecture: how software actually uses all these cores (threads and 
+parallel programming).
+M
+E
+S
+I
+CSA222 · Modern Computer Architecture · Lecture 21
+39

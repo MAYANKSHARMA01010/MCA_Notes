@@ -1,0 +1,949 @@
+
+--- PAGE 1 ---
+C SA 2 2 2 · M O D E R N CO M P U T E R A RC H I T EC T U R E
+Lecture 20
+The Great
+Illusion
+Virtual memory, page tables and the TLB
+Every address your program has ever printed was fake. Today we find 
+out who is faking it, how, and why your computer could not work 
+without it.
+Brijesh Shukla · Newton School of Technology
+Program 1
+0x404064
+Program 2
+0x404064
+RAM
+
+
+--- PAGE 2 ---
+How big is the lie?
+Every program is promised far more memory than the machine has.
+CSA222 · Modern Computer Architecture · Lecture 20
+04
+128 TB
+the address space each program gets on 64-bit Linux (2⁴⁷ bytes)
+One program's address space
+128 TB
+this dot: a laptop's 16 GB of RAM (1/8192 of the 
+square)
+A busy laptop runs ~300 programs and services.
+300 × 128 TB ≈ 38,400 TB promised.  RAM actually present: 16 GB.
+The trick:
+hand out addresses freely, but hand out real RAM only for the small 
+parts a program actually touches. Today: how the hardware pulls this 
+off on every single memory access.
+
+
+--- PAGE 3 ---
+Today's plan
+Five parts. Each one answers the question the previous one raises.
+CSA222 · Modern Computer Architecture · Lecture 20
+05
+1
+Why fake 
+addresses?
+What breaks when 
+programs use real RAM 
+addresses directly.
+2
+Pages & page 
+tables
+Cut memory into equal 
+pieces; keep a list of 
+where each piece really 
+is.
+3
+Translation
+Split, look up, glue. 
+Done by hand on six 
+numericals.
+4
+The TLB
+Translation on every 
+access is slow. Cache 
+the translations.
+5
+Page faults
+When the page is not in 
+RAM at all, the OS steps 
+in.
+By the end: translate any address by hand, size a page table, and compute access time with a TLB and with page faults.
+
+
+--- PAGE 4 ---
+1
+Why fake addresses?
+Imagine every program used real RAM addresses directly. Three things go wrong.
+CSA222 · Modern Computer Architecture · Lecture 20
+06
+
+
+--- PAGE 5 ---
+A world without the illusion
+Programs use real RAM addresses. Watch what breaks.
+CSA222 · Modern Computer Architecture · Lecture 20
+07
+1
+Programs collide
+free
+Program A
+free
+OS
+0x2000
+0x1000
+Program B
+also wants
+0x1000
+✕
+Both were compiled to use address 0x1000. 
+Only one of them can have it.
+2
+Anyone can wreck anything
+free
+Program A
+free
+OS
+bad pointer
+*p = 0
+One buggy pointer in any program can 
+overwrite the OS itself. The whole machine 
+dies.
+3
+Too big to fit
+Game
+12 GB
+does not
+fit
+RAM
+8 GB
+A program can never be bigger than the 
+RAM that physically exists.
+Early computers really worked like this, and programmers had to work around all three problems by hand.
+
+
+--- PAGE 6 ---
+The fix: put a translator in the middle
+Programs never touch a real RAM address. Every address goes through a translator first.
+CSA222 · Modern Computer Architecture · Lecture 20
+09
+Your program
+only ever sees virtual addresses
+virtual address
+0x00404064
+MMU
+Memory Management Unit: the translator 
+circuit inside the CPU
+physical address
+0x11d422064
+RAM
+real, physical memory
+Programs collide
+Each program gets its own translation. Same virtual address, different physical place: exactly our 
+experiment.
+Anyone can wreck anything
+The translator checks permissions on every access. A forbidden access is stopped before it reaches 
+RAM.
+Too big to fit
+The translator can say "that piece is not in RAM right now, it is on disk", and the OS brings it in.
+"All problems in computer science can be solved by another level of indirection."  — David Wheeler. This is that level.
+
+
+--- PAGE 7 ---
+You already use this system: the train ticket
+Your ticket names a coach. It does not say where on the platform that coach will stand.
+CSA222 · Modern Computer Architecture · Lecture 20
+10
+YOUR TICKET
+Coach  
+B3
+Berth  
+42
+COACH POSITION
+B1  →  5
+B2  →  6
+B3  →  7
+A1  →  9
+PLATFORM
+ENG
+1
+GEN
+2
+S1
+3
+S2
+4
+B1
+5
+B2
+6
+B3
+7
+PC
+8
+A1
+9
+H1
+10
+GEN
+11
+SLR
+12
+B3 stands at position 7
+Inside B3:
+38
+39
+40
+41
+42
+43
+44
+45
+Berth 42 is berth 42, wherever the coach stands.
+The board is the translator.
+ 
+Ticket says B3. Board says position 7. The berth 
+number is copied straight across, never looked up.
+
+
+--- PAGE 8 ---
+Same idea, computer words
+Every part of the railway system has an exact match inside the CPU.
+CSA222 · Modern Computer Architecture · Lecture 20
+11
+RAILWAY
+VIRTUAL MEMORY
+Coach on your ticket  (B3)
+Virtual page number  (VPN)
+Position on the platform  (7)
+Physical frame number  (PFN)
+Berth number  (42), never changes
+Offset, never changes
+Coach position board
+Page table
+Every train has its own board
+Every program (process) has its own page table
+Train 1 (program 1)
+B3
+Train 2 (program 2)
+B3
+Same coach name, different spot. That is our 
+experiment: same address 0x404064, different 
+frames.
+
+
+--- PAGE 9 ---
+2
+Pages, frames and page tables
+Cut memory into equal pieces, and keep a list of where each piece really is.
+CSA222 · Modern Computer Architecture · Lecture 20
+12
+
+
+--- PAGE 10 ---
+Cut both memories into equal pieces
+Virtual memory is cut into PAGES. Physical RAM is cut into FRAMES. Same size, typically 4 KB.
+CSA222 · Modern Computer Architecture · Lecture 20
+13
+VIRTUAL  (one program's view)
+page 0   0x0000–0x0FFF
+page 1   0x1000–0x1FFF
+page 2   0x2000–0x2FFF
+page 3   0x3000–0x3FFF
+page 4   unused
+page 5   unused
+page 6   unused
+page 7   0x7000–0x7FFF
+PHYSICAL RAM
+frame 0   other program
+frame 1   
+frame 2   other program
+frame 3   
+frame 4   
+frame 5   
+DISK
+page 2 is on disk
+Neighbours can be far apart
+Pages 0 and 1 sit next to each other in the program's 
+view, but land in frames 3 and 5. The program never 
+notices.
+Unused pages cost nothing
+Pages 4 to 6 have no frame at all. A promise of memory 
+is free until the program actually uses it.
+Equal sizes: any page fits any free frame
+So RAM never gets chopped into useless gaps. The only 
+waste is the unused tail of a program's last page.
+
+
+--- PAGE 11 ---
+Two programs, one RAM
+Each program sees its own neat memory from page 0. RAM is a shuffled mix of everyone.
+CSA222 · Modern Computer Architecture · Lecture 20
+14
+PHYSICAL RAM
+frame 0  OS
+frame 1  B · page 0
+frame 2  A · page 0
+frame 3  free
+frame 4  B · page 1
+frame 5  A · page 1
+frame 6  libc (shared)
+frame 7  free
+Program A
+page 0 · code
+page 1 · data
+page 2 · libc
+Program B
+page 0 · code
+page 1 · data
+page 2 · libc
+Both have a "page 0". A's lands in frame 2, B's in 
+frame 1. Neither can even name the other's frame.
+Sharing is free. The C library is loaded once; both 
+tables point at frame 6, marked read-only.
+Isolation is not a wall. It is simply that each program's table only lists its own frames.
+
+
+--- PAGE 12 ---
+The page table: just an array
+One row per virtual page. Row number = page number. Each row says which frame holds that page.
+CSA222 · Modern Computer Architecture · Lecture 20
+15
+PFN (frame)
+V
+row =
+VPN
+0
+3
+1
+1
+5
+1
+2
+—
+0
+on disk
+3
+1
+1
+4
+—
+0
+unused
+5
+—
+0
+unused
+6
+—
+0
+unused
+7
+4
+1
+Page table of the program on the previous-but-one slide
+Lookup = one array access
+Need page 3? Go straight to row 3: frame 1. No searching, ever.
+The VPN is not stored
+It is the row number, the position in the array. Only the frame number and a 
+few bits are stored.
+V = valid bit
+V = 1: the page is in RAM, in that frame.  V = 0: not in RAM (on disk, or never 
+used). Touching it calls the OS: a page fault (Part 5).
+One page table per program. The OS fills it in; the hardware reads it on every access.
+
+
+--- PAGE 13 ---
+Where does the page table live?
+In ordinary RAM. The CPU only needs to know where it starts.
+CSA222 · Modern Computer Architecture · Lecture 20
+16
+CPU
+Page Table Base Register (PTBR)
+0x8000
+x86 calls this register CR3
+RAM
+other data
+A: row 0 → frame 2
+0x8000
+A: row 1 → frame 5
+0x8004
+A: row 2 → frame 6
+0x8008
+…
+other data
+A's table
+B: row 0 → frame 1
+0x9000
+B: row 1 → frame 4
+0x9004
+B: row 2 → frame 6
+0x9008
+0x9000
+after switching to 
+B: B's table
+Switching programs = changing ONE register
+The OS writes the new table's address into the PTBR. Instantly, every address 
+means something different.
+How the hardware finds row n:  entry address = PTBR + VPN × entry size     e.g.  0x8000 + 2 × 4 = 0x8008
+Every program keeps its own 
+table, so A's rows and B's rows 
+can say completely different 
+things about "page 0".
+
+
+--- PAGE 14 ---
+Inside one page-table entry
+A row is more than a frame number. A few spare bits carry the rules for that page.
+CSA222 · Modern Computer Architecture · Lecture 20
+17
+PFN  (physical frame number)
+31
+12
+other
+11
+7
+D
+6
+A
+5
+cache
+4
+3
+U
+2
+W
+1
+V
+0
+A 32-bit entry, based on the x86 layout (simplified)
+PFN
+Where the page is: the frame number. The actual 
+answer of the lookup.
+V  (valid)
+Is the page in RAM right now? 0 → page fault. 
+(x86 calls it P, "present".)
+W  (writable)
+0 = read-only. Program code and string constants 
+live in such pages.
+U  (user)
+0 = OS only. Ordinary programs cannot touch 
+these pages at all.
+A  (accessed)
+Hardware sets it when the page is used. Helps the 
+OS spot pages nobody uses.
+D  (dirty)
+Hardware sets it when the page is written. Dirty 
+pages must be saved to disk before eviction, like 
+Lecture 19's dirty bit.
+64-bit systems use 8-byte entries and add NX ("no execute"): data pages cannot be run as code, which blocks a whole family of attacks.
+
+
+--- PAGE 15 ---
+3
+Translation
+Split the address. Look up one row. Glue it back. On every load, every store, every 
+instruction.
+CSA222 · Modern Computer Architecture · Lecture 20
+19
+
+
+--- PAGE 16 ---
+Split the address: page number + offset
+32-bit address, 4 KB pages. Like coach + berth: high bits say WHICH page, low bits say WHERE inside it.
+CSA222 · Modern Computer Architecture · Lecture 20
+20
+VPN  (virtual page number)
+31
+12
+which page  (the coach)
+offset
+11
+0
+which byte inside it  (the berth)
+Offset: 12 bits
+4 KB page = 4096 bytes = 2¹² bytes. 12 bits can name every byte inside 
+one page: 0 to 4095.
+VPN: the rest, 20 bits
+32 − 12 = 20 bits. So there are 2²⁰ ≈ 1 million pages in the address 
+space.
+Hex shortcut: 12 bits = 3 hex digits. With 4 KB pages, the LAST 3 HEX DIGITS are the offset.   0x00404064  →  page 0x00404, offset 
+0x064
+offset bits = log₂(page size)        VPN bits = address bits − offset bits
+
+
+--- PAGE 17 ---
+Why the offset never changes
+A page is placed into a frame as one whole block. Nothing inside it moves.
+CSA222 · Modern Computer Architecture · Lecture 20
+21
+virtual page 0x404
+0x000
+0x800
+0xFFF
+4096 bytes
+physical frame 0x11d422
+0x000
+0x800
+0xFFF
+4096 bytes
+the whole 4 KB block is placed into the frame
+x lives here: byte 0x064 (100 bytes in)
+still byte 0x064
+Only the page number changes:
+ 
+0x00404 064
+  ↓       ↓
+0x11d422 064
+Translation = swap the top, keep the bottom. That is the entire job.
+
+
+--- PAGE 18 ---
+Translate 0x2ABC
+The hex way. Use the page table from the previous slide.
+CSA222 · Modern Computer Architecture · Lecture 20
+23
+GIVEN
+• 16-bit virtual address
+• 4 KB pages → 12-bit offset = last 3 hex digits
+• Page table: 0→0x3, 1→0x5, 2→0x7, 3→0x0
+VA
+2
+A
+B
+C
+VPN = 0x2
+offset = 0xABC
+in binary:  0010  1010 1011 1100
+Look up:  page_table[0x2] = 0x7
+PA
+7
+A
+B
+C
+PA = 0x7ABC
+Notice: ABC appears in both answers. Only the 
+first digit changed, 2 became 7. With 4 KB 
+pages: swap the front, keep the last three hex 
+digits.
+Check the pattern: 0x1234 → 0x5234 (previous slide), 0x2ABC → 0x7ABC (this slide).
+
+
+--- PAGE 19 ---
+A full page table
+Five accesses. One works normally, then three more kinds of answer.
+CSA222 · Modern Computer Architecture · Lecture 20
+25
+16-bit VA, 4 KB pages
+VPN
+PFN
+V
+W
+0
+0x3
+1
+1
+1
+0x7
+1
+1
+2
+—
+0
+—
+3
+0x0
+1
+1
+4
+0x9
+1
+0
+W = 0 means read-only
+access
+VPN
+offset
+look up
+result
+(a) read 0x0ABC
+0
+ABC
+PFN 0x3
+PA = 0x3ABC
+(b) read 0x1F00
+1
+F00
+PFN 0x7
+PA = 0x7F00
+(c) read 0x2010
+2
+010
+V = 0
+PAGE FAULT → OS
+(d) read 0x3004
+3
+004
+PFN 0x0
+PA = 0x0004
+(e) WRITE 0x4123
+4
+123
+W = 0
+PROTECTION FAULT
+(d) is a trap: frame 0 is a real frame. 
+"0x0004" is a perfectly fine answer.
+Three kinds of answer: a physical address (V = 1, allowed); a page fault (V = 0, the OS must bring the page in); 
+a protection fault (the page exists but this access is forbidden, e.g. writing a read-only page → segmentation 
+fault).
+
+
+--- PAGE 20 ---
+How big is a page table?
+The question every exam asks: bits first, then entries, then bytes.
+CSA222 · Modern Computer Architecture · Lecture 20
+26
+GIVEN
+• 32-bit virtual address
+• 4 KB pages
+• 4-byte page-table entries
+VPN: 20 bits
+31
+12
+offset: 12
+11
+0
+WORKING
+offset bits = log₂(4096)        = 12
+VPN bits    = 32 − 12           = 20
+entries     = 2²⁰               = 1,048,576
+table size  = 2²⁰ × 4 bytes     = 4 MB
+4 MB for EVERY program
+ 
+even "hello world", which uses a handful of pages. 200 
+programs running → 800 MB of RAM spent on tables 
+alone.
+Remember this problem. Part 3 ends with the fix (multi-level page tables).
+
+
+--- PAGE 21 ---
+The problem: a huge table, almost all empty
+Look at how a real program uses its address space.
+CSA222 · Modern Computer Architecture · Lecture 20
+29
+stack
+unused
+(every row: V = 0)
+heap
+data
+code
+0xFFFFFFFF
+0x00000000
+32-bit program, 4 GB address space
+32-bit: 4 MB of table per program
+A million rows, even for hello world (Numerical 4).
+64-bit: 512 GB of table per program
+48-bit addresses, 4 KB pages → 2³⁶ rows × 8 bytes = 2³⁹ bytes = 512 GB. More than the RAM 
+of almost any computer. Impossible.
+But look at the program on the left
+Almost every row says V = 0, "nothing here". We are storing millions of empty rows.
+Fix: do not store the empty parts. Give the page table itself a table.
+
+
+--- PAGE 22 ---
+4
+The TLB: making translation fast
+Translation happens on every access. So we cache the translations themselves.
+CSA222 · Modern Computer Architecture · Lecture 20
+32
+
+
+--- PAGE 23 ---
+The hidden cost: every access becomes two, or five
+The page table lives in RAM. Reading it is itself a memory access, before the real one.
+CSA222 · Modern Computer Architecture · Lecture 20
+33
+No translation (dream)
+data
+100 ns
+One-level page table
+table
+data
+200 ns  (2× slower)
+x86-64: four-level table
+L1
+L2
+L3
+L4
+data
+500 ns  (5× slower)
+one RAM access ≈ 100 ns
+Every instruction fetch, every load, every store pays this. Lecture 17's memory wall, multiplied by five. Translation must become 
+almost free, or virtual memory is unusable.
+
+
+--- PAGE 24 ---
+The commuter's trick
+You do not read the coach board every day. You remember.
+CSA222 · Modern Computer Architecture · Lecture 20
+34
+A daily commuter
+"B3 always stops near the tea stall." He walks straight 
+there. He reads the board only on a new train.
+TLB: Translation Lookaside Buffer
+A tiny, very fast memory inside the CPU holding recent 
+translations, page → frame. Check it first; read the page table 
+only if it is not there.
+Why a tiny TLB is enough: one 4 KB page holds 1024 ints. Walk through an int array:
+…
+a[0]: TLB miss, walk the table once
+a[1] … a[1023]: TLB hits
+1 slow lookup, then 1023 free ones: 99.9% hits. Locality again (Lecture 17), this time for translations.
+
+
+--- PAGE 25 ---
+The full journey of one address
+Three outcomes, wildly different costs. Do not mix them up.
+CSA222 · Modern Computer Architecture · Lecture 20
+36
+CPU gives a virtual address
+In the TLB?
+yes
+Physical address ready (~1 cycle)
+Get the data: caches, then 
+RAM
+no: TLB miss
+Walk the page table in RAM (tens 
+to hundreds of cycles)
+V = 1?
+yes
+Copy the entry into the TLB
+retry: now a hit
+no
+PAGE FAULT: trap to the OS (Part 5)
+Cost of each outcome
+ 
+TLB hit
+about 1 cycle
+ 
+TLB miss
+tens to hundreds of cycles
+ 
+Page fault
+millions of cycles
+
+
+--- PAGE 26 ---
+Effective access time with a TLB
+Same idea as AMAT in Lecture 19: a weighted average of the two paths.
+CSA222 · Modern Computer Architecture · Lecture 20
+37
+TLB hit
+probability h
+t
+m  (the data)
+= t + m
+TLB miss
+probability 1 − h
+t
+m  (page table)
+m  (the data)
+= t + 2m
+EAT  =  h × (t + m)  +  (1 − h) × (t + 2m)
+t
+time to search the TLB (paid on BOTH paths: we always check it first)
+m
+one main-memory access
+h
+TLB hit ratio, e.g. 0.98
+Assumes a one-level page table and no page 
+faults. With a k-level table, a miss costs t + (k + 
+1) × m.
+Common mistake: forgetting t on the miss path. You always search the TLB first, hit or miss.
+
+
+--- PAGE 27 ---
+How much does a TLB help?
+Classic exam numbers. Compute, then compare.
+CSA222 · Modern Computer Architecture · Lecture 20
+38
+GIVEN
+• TLB search t = 20 ns
+• Memory access m = 100 ns
+• One-level page table, no page faults
+h = 0.80:  0.80 × 120 + 0.20 × 220 = 96 + 44  = 140 ns
+h = 0.98:  0.98 × 120 + 0.02 × 220 = 117.6 + 4.4 = 122 ns
+no TLB:    every access = m + m        = 200 ns
+ideal (no translation)
+100 ns
+no TLB
+200 ns
+TLB, h = 80%
+140 ns
+TLB, h = 98%
+122 ns
+At 98% hits, translation adds just 22% on top of the ideal 100 ns, instead of 100%.
+
+
+--- PAGE 28 ---
+5
+Page faults
+Sometimes the page is not in RAM at all. The hardware cannot fix that alone, so it calls the 
+OS.
+CSA222 · Modern Computer Architecture · Lecture 20
+41
+
+
+--- PAGE 29 ---
+Anatomy of a page fault
+Railway version: your coach is still in the yard. The station master must bring it in.
+CSA222 · Modern Computer Architecture · Lecture 20
+42
+1
+Trap:  Program touches page 2. MMU finds V = 0, stops, and hands control to the OS.
+2
+Check:  Is this address legal for this program? No → segmentation fault. Yes → 
+continue.
+3
+Find a frame:  Use a free frame. None free? Pick a victim page that has not been 
+used lately (the A bit helps).
+4
+Save the victim:  If the victim is dirty (D = 1), write it to disk first.
+5
+Load the page:  Read page 2 from disk into the frame. Slow! The OS runs another 
+program meanwhile.
+6
+Update tables:  Page 2: V = 1, frame = 3. Victim: V = 0. Remove the victim's old TLB 
+entry.
+7
+Restart:  Run the same instruction again. This time it works.
+CPU + MMU
+OS
+trap: V = 0
+RAM
+frame 0 · page 5
+frame 1 · page 1
+frame 2 · page 0
+frame 3 · page 7
+DISK
+page 2 lives here
+frame 3 · page 7  (victim)
+write page 7 out 
+(dirty)
+frame 3 · page 2  (new)
+read page 2 in
+page 2: V=1, PFN=3   page 7: V=0
+↻ restart the instruction: TLB miss → walk → V = 1 → done
+
+
+--- PAGE 30 ---
+How slow is a page fault?
+Stretch time so that one RAM access takes one second.
+CSA222 · Modern Computer Architecture · Lecture 20
+43
+real time
+if RAM took 1 second
+feels like
+TLB hit
+~1 ns
+a hundredth of a second
+a blink
+RAM access
+~100 ns
+1 second
+one breath
+Page fault, from an SSD
+~100 µs
+1,000 seconds
+about 17 minutes
+Page fault, from a hard disk
+~8 ms
+80,000 seconds
+about 22 hours
+This is why a laptop "freezes" when RAM is full. If programs need more pages than RAM holds, the system spends nearly all its time 
+faulting. This is called thrashing.
+
+
+--- PAGE 31 ---
+Common mistakes
+The slips that cost marks.
+CSA222 · Modern Computer Architecture · Lecture 20
+48
+"TLB miss = page fault"
+A TLB miss reads the page table in RAM (tens to hundreds of 
+cycles). A page fault goes to disk (millions).
+"The offset changes"
+Never. VA offset = PA offset. Only page number → frame number is 
+looked up.
+"VPN and PFN have the same width"
+Only if virtual and physical sizes match. VPN = VA bits − offset, PFN 
+= PA bits − offset.
+"The page table stores the VPN"
+The VPN is the row number. (The TLB does store the VPN, as a tag, 
+because any entry can hold any page.)
+"Segmentation fault = the computer crashed"
+Only the offending program is stopped. It is protection working.
+Forgetting t on the TLB-miss path
+The TLB is always searched first: hit costs t + m, miss costs t + 2m 
+(one-level table).
+
+
+--- PAGE 32 ---
+Key takeaways
+Six sentences that cover the lecture.
+CSA222 · Modern Computer Architecture · Lecture 20
+49
+01
+Programs use virtual addresses. The MMU translates each one to a physical address, giving every program a private memory, protection, and 
+room bigger than RAM.
+02
+Virtual memory is cut into pages, RAM into frames of the same size (typically 4 KB). Each program's page table maps page number → frame 
+number.
+03
+Translate: split the address into VPN + offset, frame = table[VPN], physical address = frame + the SAME offset. offset bits = log₂(page size).
+04
+Flat tables are huge and mostly empty (4 MB per program at 32 bits). Multi-level tables store only the parts in use.
+05
+The TLB caches recent translations. EAT = h(t + m) + (1 − h)(t + 2m). Locality makes hit ratios of 98%+ normal.
+06
+A page fault (V = 0) traps to the OS, which may evict a victim (write back if dirty), loads the page from disk, updates the table and restarts. EAT = 
+(1 − p)m + p × fault time.
+
+
+--- PAGE 33 ---
+Practice
+Exam-style. Answers in the notes.
+CSA222 · Modern Computer Architecture · Lecture 20
+50
+1
+Sizing
+36-bit virtual address, 32-bit physical address, 8 KB pages, 4-byte 
+entries. Find offset, VPN and PFN bits, and the page-table size.
+2
+Translation
+1 KB pages. Page table: 0→4, 1→9, 2→invalid, 3→1. Translate 
+logical addresses 1100, 2100 and 3300.
+3
+TLB
+t = 10 ns, m = 80 ns, two-level page table, h = 95%. Find EAT. What h 
+keeps EAT ≤ 95 ns?
+4
+Page faults
+m = 50 ns. Fault service 5 ms (clean victim) or 12 ms (dirty); 40% 
+dirty. Largest fault rate p for EAT ≤ 60 ns?
+Always the same order: bits → split → look up → glue. For timing: draw both paths, then weight them.
+
+
+--- PAGE 34 ---
+END OF LECTURE 20
+Every address
+is a promise.
+The MMU keeps it.
+Next lecture: parallelism and multicore. Why chips stopped getting 
+faster cores, and started getting more of them.
+0x404
+064
+0x11d422
+064
+translate
+CSA222 · Modern Computer Architecture · Lecture 20
+51

@@ -1,0 +1,75 @@
+
+--- PAGE 1 ---
+Introduction to Pipelining: 5-Stage MIPS Pipeline 
+Recap of Single-Cycle; Problem with That Approach 
+Pipelining Intuition: The Laundry Analogy 
+The 5-Stage MIPS Pipeline + Pipeline Registers 
+Pipeline Diagrams 
+Throughput, Latency, and Ideal Speedup 
+Hazards Preview 
+ 
+ 
+ 
+Pipeline Hazards: Data Hazards & Forwarding 
+Hazard Taxonomy: Structural, Data, Control 
+RAW, WAR, WAW; Why Only RAW for In-Order 
+Naive Solution: Stalls (Bubbles) 
+Forwarding (Bypassing) 
+The Load-Use Hazard: Forwarding + Stall 
+Compiler Scheduling 
+ 
+ 
+Control Hazards, Branch Prediction, CPI/IPC & Amdahl's Law 
+Control Hazards from Branches 
+Static Branch Prediction 
+Dynamic Prediction: 1-bit and 2-bit Predictors 
+CPI, IPC, MIPS as Performance Metrics 
+Amdahl's Law and Worked Examples 
+ 
+ 
+The Memory Wall, DRAM Latency & Locality 
+Recap of Memory Hierarchy; The Memory Wall 
+Why DRAM is Slow: Physical Organisation 
+Locality Principles: Temporal and Spatial 
+How Caches Exploit Locality 
+AMAT and Preview of Cache Organisation 
+ 
+ 
+Cache Organisation: Direct-Mapped & Set-Associative 
+Recap; Cache Anatomy (Lines, Tags, Valid Bits) 
+Address Breakdown: Tag / Index / Offset 
+Direct-Mapped Caches 
+N-Way Set-Associative Caches 
+Fully Associative + The Three Cs 
+ 
+ 
+ 
+Replacement, Write Policies & Multi-Level AMAT 
+Replacement Policies: LRU, FIFO, Random 
+Belady's Optimal (Theoretical Reference) 
+Write Policies: Write-Through vs Write-Back 
+
+
+--- PAGE 2 ---
+Write-Allocate vs No-Write-Allocate 
+AMAT in Multi-Level Hierarchies 
+ 
+ 
+ 
+Virtual Memory: Pages, Page Tables & TLBs 
+Why Virtual Memory? Process Isolation, Larger AS 
+Pages, Frames, Page Table Structure 
+Address Translation Step by Step 
+The TLB as a Translation Cache 
+Page Faults and OS Interaction 
+ 
+ 
+End of Single-Core Scaling: Multicore & MESI 
+Dennard Scaling and Its Collapse 
+The Power Wall and the Shift to Multicore 
+The Cache Coherence Problem 
+MESI Protocol: States and Transitions 
+Snooping vs Directory-Based Coherence 
+ 
+ 
+ 

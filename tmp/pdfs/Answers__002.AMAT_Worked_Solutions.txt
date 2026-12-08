@@ -1,0 +1,543 @@
+
+--- PAGE 1 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+1
+MCA / CONTEST 2 / FOCUSED PRACTICE
+AMAT & conversions
+36 questions - worked solutions
+Q01-Q18: all distinct AMAT and directly related conversion/line-utilisation numerical blocks found in the two relevant lecture
+PDFs. Both worked examples and end-of-lecture questions are included. Repeated examples are merged with both
+locations noted.
+Q19-Q24: relevant AMAT, cache-performance and conversion problems from the existing 36-question Contest 2 practice
+set. Their original question numbers are cited.
+Q25-Q36: 12 new hard problems covering three/four levels, mixed clocks and time units, inverse targets, cumulative versus
+incremental latency, global versus local rates, write-backs and CPU-time conversion.
+Sources: Lecture/023.The_Memory_Wall_DRAM_and_Locality.pdf;
+Lecture/025.Replacement_Write_Policies_and_Multilevel_AMAT.pdf;
+Practice/Questions/001.Contest_2_Numerical_Questions.pdf. Source page numbers below mean actual PDF pages, not
+printed slide numbers.
+Pehle yeh rules yaad rakho
+Clock(ns)=1/f(GHz); cycles=time(ns) x f(GHz). DRAM CAS(ns)=CL x1000 / actual DRAM clock(MHz). DDR transfer-rate
+labels actual clock se different ho sakte hain.
+One level: A=H1+m1P. Three levels: A=H1+m1[H2+m2(H3+m3P)]. Four levels: A=H1+m1[H2+m2{H3+m3(H4+m4P)}].
+Inside se outside solve karo.
+Every lookup time is incremental unless a question explicitly says TOTAL/cumulative. Miss penalty is EXTRA. Nested
+expressions use LOCAL miss rates. Global DRAM fraction is the product of all local miss rates.
+All penalties add serially unless explicit overlap/hiding is given. Base CPI that includes hits must not pay lookup time again.
+TLB effective access time (EAT) is a separate model and is not mixed into this AMAT sheet.
+Answers show mathematical expected times; fractional average CPU cycles are allowed. A hardware question requiring
+whole-cycle rounding must say so. Data-transfer bandwidth is decimal bytes/ns or GB/s as specified.
+
+
+--- PAGE 2 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+2
+01 / FROM LECTURE PDFs
+DDR clock and CAS conversion
+Source: Lecture 023: Memory Wall, PDF page 36
+Actual clock use karo, transfer rate nahi. tCAS(ns)=CL x1000 / clock(MHz).
+DDR4-2666: 19x1000/1333=14.25356 ns. DDR4-3200: 16x1000/1600=10 ns.
+Second module has 4.25356 ns lower CAS latency. CAS-only latency ratio=14.25356/10=1.42536. Yeh
+full RAM-access speedup nahi hai; activation/controller delays alag ho sakte hain.
+
+
+--- PAGE 3 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+3
+02 / FROM LECTURE PDFs
+Different CL values, equal time
+Source: Lecture 023: Memory Wall, PDF page 34
+CL16: 16/1.6=10 ns. CL8: 8/0.8=10 ns. Dono equal.
+4 GHz CPU par 1 ns=4 CPU cycles, hence each CAS delay=40 CPU cycles.
+CL counts DRAM clock ticks; CPU cycles aur DRAM cycles ko mix mat karo.
+
+
+--- PAGE 4 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+4
+03 / FROM LECTURE PDFs
+L1 warm-up and hit-rate improvement
+Source: Lecture 023: Memory Wall, PDF page 30
+m=1-h. Baseline AMAT=4+0.05x200=14 cycles.
+At 99% hits: AMAT=4+0.01x200=6 cycles. Cache-access speedup from hit-rate
+improvement=14/6=2.33333.
+Against the specified 200-cycle uncached path: speedups are 200/14=14.28571 and 200/6=33.33333.
+CPU-program speedup tabhi same hoga jab poora runtime isi access cost se governed ho.
+
+
+--- PAGE 5 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+5
+04 / FROM LECTURE PDFs
+Adding L2 to an L1 hierarchy
+Source: Lecture 023: Memory Wall, PDF page 31; Lecture 025: Replacement / Writes / AMAT, PDF page 23 (repeated
+example merged)
+Without L2: 4+0.05x200=14 cycles.
+L2 service average=12+0.20x200=52 cycles. With L2: 4+0.05x52=6.6 cycles.
+Access-time speedup=14/6.6=2.121212. Global DRAM-refill rate=0.05x0.20=0.01=1%.
+L2 ka 20% miss rate sirf L1 misses ke upar apply hota hai.
+
+
+--- PAGE 6 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+6
+05 / FROM LECTURE PDFs
+Solve backwards for a hit rate
+Source: Lecture 023: Memory Wall, PDF page 36
+Current AMAT=2+0.10x150=17 cycles.
+For target: 2+(1-h)x150=5. So 1-h=3/150=0.02; h=0.98=98%.
+For AMAT at most 5 cycles, hit rate kam-se-kam 98% chahiye.
+
+
+--- PAGE 7 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+7
+06 / FROM LECTURE PDFs
+Sequential line utilisation
+Source: Lecture 023: Memory Wall, PDF page 36
+Elements per line=64/8=8. Pehla element miss, next seven hit.
+Miss rate=1/8=12.5%; hit rate=7/8=87.5%.
+Exact fraction assumes a whole number of fully consumed lines, or the long-scan limit.
+
+
+--- PAGE 8 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+8
+07 / FROM LECTURE PDFs
+One-level AMAT
+Source: Lecture 025: Replacement / Writes / AMAT, PDF page 20, first example
+Har reference lookup pay karta hai. AMAT=1+0.05x100=6 cycles.
+Common error: 0.95x1+0.05x100=5.95 wrong hoga because 100 is EXTRA penalty, total miss-path time
+nahi.
+
+
+--- PAGE 9 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+9
+08 / FROM LECTURE PDFs
+Mixed ns and cycles
+Source: Lecture 025: Replacement / Writes / AMAT, PDF page 20, second example
+Clock period=1/2=0.5 ns. Lookup=2x0.5=1 ns.
+AMAT=1+0.04x60=3.4 ns. In cycles: 3.4/0.5=6.8 cycles.
+Alternative: penalty=60/0.5=120 cycles, AMAT=2+0.04x120=6.8 cycles.
+
+
+--- PAGE 10 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+10
+09 / FROM LECTURE PDFs
+Local and global miss-rate funnel
+Source: Lecture 025: Replacement / Writes / AMAT, PDF page 21
+L1 misses=10,000-9600=400, so m1=400/10,000=4%.
+L2 misses=400-300=100. Local m2=100/400=25%. Global L2 miss rate=100/10,000=1%=m1xm2.
+DRAM receives 100 demand refills. Global percentage ka denominator original 10,000 hai.
+
+
+--- PAGE 11 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+11
+10 / FROM LECTURE PDFs
+Two-level numerical
+Source: Lecture 025: Replacement / Writes / AMAT, PDF page 22
+Inside se solve karo. L2 average=10+0.25x150=47.5 cycles.
+AMAT=1+0.04x47.5=2.9 cycles.
+Expanded check: 1+0.04x10+0.04x0.25x150=1+0.4+1.5=2.9.
+
+
+--- PAGE 12 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+12
+11 / FROM LECTURE PDFs
+Three levels, incremental latencies
+Source: Lecture 025: Replacement / Writes / AMAT, PDF page 24
+L3 average=40+0.50x200=140 cycles.
+L2 average=12+0.20x140=40 cycles.
+AMAT=4+0.05x40=6 cycles.
+DRAM fraction=0.05x0.20x0.50=0.005=0.5%. Small last-level rate ko directly 50% of all CPU accesses
+mat samajhna.
+
+
+--- PAGE 13 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+13
+12 / FROM LECTURE PDFs
+Bigger versus faster L1
+Source: Lecture 025: Replacement / Writes / AMAT, PDF page 25
+A=1+0.06P; B=2+0.04P.
+At P=20: A=2.2, B=2.8 cycles; A wins.
+At P=100: A=7, B=6 cycles; B wins.
+Break-even: 1+0.06P=2+0.04P gives P=50 cycles. Below 50 A wins; above 50 B wins.
+
+
+--- PAGE 14 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+14
+13 / FROM LECTURE PDFs
+Inverse single-level target
+Source: Lecture 025: Replacement / Writes / AMAT, PDF page 26, part a
+1+50m<=2 gives m<=1/50=0.02.
+Hit rate h=1-m>=0.98=98%. Boundary check: 1+0.02x50=2 cycles.
+
+
+--- PAGE 15 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+15
+14 / FROM LECTURE PDFs
+Inverse L2 local miss target
+Source: Lecture 025: Replacement / Writes / AMAT, PDF page 26, part b
+1+0.05(10+200m2)<=2.
+10+200m2<=20; m2<=10/200=0.05=5%. Required L2 local hit rate>=95%.
+Global DRAM rate at boundary=0.05x0.05=0.25%.
+
+
+--- PAGE 16 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+16
+15 / FROM LECTURE PDFs
+Dirty victims with and without hiding
+Source: Lecture 025: Replacement / Writes / AMAT, PDF page 27
+Expected miss penalty without overlap=20+0.40x20=28 cycles.
+AMAT=1+0.05x28=2.4 cycles.
+With ideal complete write-back hiding: AMAT=1+0.05x20=2 cycles. Delay drops 0.4 cycles/access;
+eventual write traffic disappear nahi hota.
+
+
+--- PAGE 17 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+17
+16 / FROM LECTURE PDFs
+Which improvement saves most?
+Source: Lecture 025: Replacement / Writes / AMAT, PDF page 28
+Baseline=4+0.05(12+0.20x200)=6.6 cycles. Changes independent hain.
+Change
+AMAT cycles
+Reduction cycles
+L1 hit 97%
+4+0.03x52=5.56
+1.04
+L2 hit 82%
+4+0.05(12+0.18x200)=6.40
+0.20
+L2 lookup 10
+4+0.05(10+0.20x200)=6.50
+0.10
+L1 lookup 3
+3+0.05x52=5.60
+1.00
+Best specified improvement: L1 hit rate to 97%, saving 1.04 cycles/access.
+
+
+--- PAGE 18 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+18
+17 / FROM LECTURE PDFs
+Three-level end-of-lecture practice
+Source: Lecture 025: Replacement / Writes / AMAT, PDF page 32, question 3
+L3=30+0.40x200=110 cycles. L2=8+0.30x110=41 cycles.
+AMAT=1+0.03x41=2.23 cycles.
+Global DRAM fraction=0.03x0.30x0.40=0.0036=0.36%.
+
+
+--- PAGE 19 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+19
+18 / FROM LECTURE PDFs
+Cache stalls become CPI
+Source: Lecture 025: Replacement / Writes / AMAT, PDF page 32, question 4
+Without L2: stall CPI=1.4x0.03x80=3.36; total CPI=4.56.
+With L2: L1 miss penalty=12+0.20x80=28 cycles. Stall CPI=1.4x0.03x28=1.176; total CPI=2.376.
+Same instruction count and clock: speedup=4.56/2.376=1.919192. L1 hit time dobara charge mat karo.
+
+
+--- PAGE 20 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+20
+19 / EXISTING PRACTICE
+Double the clock, hit the memory wall
+Source: Existing Contest 2 practice: question 14
+At 2 GHz, one cycle is 0.5 ns. Miss penalty=80/0.5=160 cycles. Stall CPI=0.02(160)=3.2; total CPI=4.4.
+Time/instruction=4.4(0.5)=2.2 ns.
+At 4 GHz, one cycle is 0.25 ns. Penalty=320 cycles, stall CPI=6.4, total CPI=7.6. Time/instruction=1.9 ns.
+Speedup=2.2/1.9=1.157895, despite doubling the clock. Larger CPI here does not mean the CPU got
+slower: the unit, a cycle, became shorter.
+For a new miss frequency m, time/instruction=1.2(0.25)+80m=0.3+80m ns.
+Require 0.3+80m <= 2.2/1.5=1.4666667, giving m <= 0.014583333 misses/instruction. This is at most
+one miss per 68.5714 instructions, on average.
+The required miss-frequency reduction is (0.02-0.01458333)/0.02=27.0833%. Clock changes must
+convert fixed physical latency into new cycle counts.
+
+
+--- PAGE 21 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+21
+20 / EXISTING PRACTICE
+When a larger block loses despite a lower miss rate
+Source: Existing Contest 2 practice: question 16
+Miss penalties are 20+64/16=24 ns and 20+128/16=28 ns.
+A miss rate=x/16+(1-x)=1-15x/16.
+B miss rate=x/32+(1-x)=1-31x/32.
+AMAT_A=1+24(1-15x/16)=25-22.5x ns.
+AMAT_B=1.2+28(1-31x/32)=29.2-27.125x ns.
+At x=0.8: miss rates are 0.25 and 0.225. AMAT_A=7 ns; AMAT_B=7.5 ns. A wins although its miss rate is
+higher.
+Break-even: 25-22.5x=29.2-27.125x, so 4.625x=4.2 and x=168/185=0.908108108.
+For x below 90.8108%, A wins; above it, B wins. At equality they tie. At x=1, AMATs are 2.5 and 2.075 ns.
+A miss-rate improvement must pay for both a longer hit lookup and a longer refill. This model deliberately
+excludes interactions between streams; those would require an actual reference trace.
+
+
+--- PAGE 22 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+22
+21 / EXISTING PRACTICE
+Padding cures deterministic thrashing
+Source: Existing Contest 2 practice: question 20
+The direct cache has 64 slots. Original A and B blocks differ by 4096/64=64, so corresponding lines share
+a slot. Alternating arrays evicts the line on every access: 512 misses.
+At B=4160, B blocks are shifted by 65 rather than 64. For group g=floor(i/16), A uses slot g and B uses
+slot g+1. Within that 16-element group there is one first miss per array, followed by hits.
+At the next group, A may evict the preceding B line from slot g+1, but the preceding line has already
+delivered all 16 needed integers. There is no future reuse to lose. Total=16 groups x2=32 misses.
+A two-way cache has 32 sets. Original corresponding blocks still share a set, but both fit. Each of 32
+distinct blocks misses once: 32 misses.
+Original AMAT=1+1(50)=51 ns.
+Each fix: miss rate=32/512=1/16; AMAT=1+50/16=4.125 ns. Speedup per access=51/4.125=12.363636,
+at the specified unchanged lookup times.
+The result concerns cache accesses only. A complete program may have other computation that reduces
+its overall speedup.
+
+
+--- PAGE 23 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+23
+22 / EXISTING PRACTICE
+Three levels, dirty victims, and a traffic funnel
+Source: Existing Contest 2 practice: question 23
+Expected L3 miss penalty=80+0.30(80)=104 ns.
+L3 service average=12+0.40(104)=53.6 ns.
+L2 service average=4+0.25(53.6)=17.4 ns.
+AMAT=1+0.04(17.4)=1.696 ns.
+Level/transfer
+Expected count per million CPU accesses
+L1 lookups
+1,000,000
+L2 lookups
+40,000
+L3 lookups
+10,000
+DRAM refills
+4000
+Dirty L3 write-backs
+1200
+L3 local miss rate is 40%, but global DRAM-refill rate is 0.04(0.25)(0.40)=0.004=0.4%.
+DRAM bytes=(4000+1200)64=332,800 bytes. This includes both directions; it excludes tags, addresses
+and protocol messages.
+With all write-back latency hidden: AMAT=1+0.04[4+0.25(12+0.40(80))]=1.6 ns. The removed delay is
+0.04(0.25)(0.40)(0.30)(80)=0.096 ns/access.
+The data traffic remains 332,800 bytes under this ideal latency-hiding assumption. A buffer hides waiting;
+it does not erase the eventual writes.
+
+
+--- PAGE 24 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+24
+23 / EXISTING PRACTICE
+Everything stalls: pipeline, hierarchy and translation
+Source: Existing Contest 2 practice: question 34
+At 2 GHz, L1 miss penalty P=10+0.20(100)=30 cycles.
+Instruction-cache stall CPI=0.01(30)=0.30.
+Data references/instruction=0.30+0.10=0.40. Data-cache stall CPI=0.40(0.04)(30)=0.48.
+Load-use stall CPI=0.30(0.20)=0.06. Branch stall CPI=0.20(0.10)(3)=0.06.
+TLB misses/instruction=0.002+0.40(0.01)=0.006. TLB stall CPI=0.006(80)=0.48.
+Total CPI=1+0.30+0.48+0.06+0.06+0.48=2.38. IPC=1/2.38=0.420168.
+Runtime=10^8(2.38)/(2x10^9)=0.119 s.
+At 2.5 GHz, fixed physical delays require 1.25x as many cycles: L2=12.5, memory=125, walk=100.
+Fractional values are valid as expected-time units in this model. New L1 miss
+penalty=12.5+0.20(125)=37.5 cycles.
+New cache stall CPI=0.01(37.5)+0.40(0.04)(37.5)=0.975. New TLB stall CPI=0.006(100)=0.6.
+New total CPI=1+0.06+0.06+0.975+0.6=2.695; IPC=0.371058. Runtime=10^8(2.695)/(2.5x10^9)=0.1078
+s.
+Actual speedup=0.119/0.1078=1.103896, less than the frequency ratio 1.25. Keeping memory penalties
+numerically unchanged in cycles would give the wrong answer.
+
+
+--- PAGE 25 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+25
+24 / EXISTING PRACTICE
+The better AMAT design barely wins the program
+Source: Existing Contest 2 practice: question 36
+A data AMAT=0.4+0.06(20)=1.6 ns. A miss penalty in cycles=20/0.4=50. Stall CPI=0.4(0.06)(50)=1.2.
+Total CPI=2.2; time/instruction=2.2(0.4)=0.88 ns.
+B data lookup=2(0.45)=0.9 ns, so data AMAT=0.9+0.03(20)=1.5 ns.
+B base CPI=1+0.4=1.4. Miss penalty=20/0.45=44.444444 cycles. Stall
+CPI=0.4(0.03)(44.444444)=0.533333. Total CPI=1.933333; time/instruction=1.933333(0.45)=0.87 ns.
+B improves data AMAT by 1.6/1.5=1.066667, but whole-program speedup is only 0.88/0.87=1.011494.
+Many cycles are unrelated to data-cache miss service, and B lengthens their clock.
+Let B clock be t ns. Its time/instruction=1.4t+0.4(0.03)(20)=1.4t+0.24 ns. To tie or beat A:
+1.4t+0.24<=0.88, giving t<=0.64/1.4=16/35=0.457142857 ns.
+The given 0.45 ns clock narrowly meets the threshold. Comparing only miss rates, only CPI, or only data
+AMAT would obscure how small the program-level gain is.
+
+
+--- PAGE 26 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+26
+25 / NEW / HARD MULTILEVEL
+Mixed-unit three-level hierarchy
+Source: New hard problem 1
+Clock=1/3.2=0.3125 ns. H1=3x0.3125=0.9375 ns; H3=60x0.3125=18.75 ns.
+L3 average=18.75+0.40x75=48.75 ns. L2=5+0.25x48.75=17.1875 ns.
+AMAT=0.9375+0.06x17.1875=1.96875 ns=6.3 CPU cycles.
+Counts: L2=60,000; L3=15,000; DRAM=6000. Global DRAM rate=0.06x0.25x0.40=0.6%.
+
+
+--- PAGE 27 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+27
+26 / NEW / HARD MULTILEVEL
+Four levels and a microsecond conversion
+Source: New hard problem 2
+Clock=0.4 ns. H1=0.8 ns, H2=3.2 ns, H4=40 ns. DRAM=0.12x1000=120 ns.
+L4=40+0.20x120=64 ns. L3=12+0.25x64=28 ns.
+L2=3.2+0.30x28=11.6 ns. AMAT=0.8+0.04x11.6=1.264 ns.
+In CPU cycles: 1.264/0.4=3.16. Global DRAM=0.04x0.30x0.25x0.20=0.0006=0.06%.
+
+
+--- PAGE 28 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+28
+27 / NEW / HARD MULTILEVEL
+Inverse rate plus an impossible target
+Source: New hard problem 3
+H1=2/3 ns; H2=12/3=4 ns.
+AMAT=2/3+0.05[4+0.20(15+90x)]=61/60+0.9x ns.
+For 1.25 ns: x<=(1.25-61/60)/0.9=7/27=25.925926%. L3 hit rate>=20/27=74.074074%.
+At x=0 the minimum AMAT is 61/60=1.0166667 ns. Therefore 1 ns target impossible hai, even with
+perfect L3 hits.
+
+
+--- PAGE 29 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+29
+28 / NEW / HARD MULTILEVEL
+Convert global miss rates into local rates
+Source: New hard problem 4
+m1=0.08. Local m2=0.02/0.08=0.25. Local m3=0.005/0.02=0.25.
+AMAT=1+0.08x5+0.02x20+0.005x100=2.3 ns.
+Counts: L1=200,000; L2=16,000; L3=4000; DRAM=1000.
+Expanded formula mein global rates directly use ho sakte hain; nested formula mein local rates chahiye.
+
+
+--- PAGE 30 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+30
+29 / NEW / HARD MULTILEVEL
+Cumulative latency is not incremental latency
+Source: New hard problem 5
+Outcome probabilities: L1 hit=0.9; L2 hit=0.1x0.8=0.08; L3 hit=0.1x0.2x0.75=0.015;
+DRAM=0.1x0.2x0.25=0.005. Sum=1.
+AMAT=0.9x2+0.08x8+0.015x25+0.005x120=3.415 ns.
+Incremental costs: H1=2, H2=8-2=6, H3=25-8=17, memory extra=120-25=95 ns.
+Nested check: 2+0.1[6+0.2(17+0.25x95)]=3.415 ns.
+Using total 8,25,120 as incremental values would incorrectly give 3.9 ns.
+
+
+--- PAGE 31 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+31
+30 / NEW / HARD MULTILEVEL
+Frequency increase with fixed memory times
+Source: New hard problem 6
+Old physical H1=1 ns, H2=3 ns, H3=10 ns. Lower hierarchy cost=3+0.2(10+0.4x80)=11.4 ns.
+Old AMAT=1+0.05x11.4=1.57 ns=6.28 cycles.
+At 5 GHz H1=0.8 ns; lower hierarchy unchanged. New AMAT=0.8+0.57=1.37 ns=6.85 cycles.
+Miss stalls per instruction in physical time=0.4x0.05x11.4=0.228 ns in both designs.
+Old time/instruction=1.1/4+0.228=0.503 ns. New=1.1/5+0.228=0.448 ns.
+Speedup=0.503/0.448=1.122768.
+Higher AMAT in cycles ke bawajood physical access time improve ho sakta hai.
+
+
+--- PAGE 32 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+32
+31 / NEW / HARD MULTILEVEL
+Dirty costs at two different levels
+Source: New hard problem 7
+H1=2/2=1 ns. L3 miss penalty=100+0.5x100=150 ns. L3 average=20+0.4x150=80 ns.
+L1 miss service=0.3x8+8+0.25x80=30.4 ns. AMAT=1+0.04x30.4=2.216 ns=4.432 cycles.
+L1 dirty write-backs=1,000,000x0.04x0.30=12,000 lines (768,000 bytes to L2).
+DRAM refills=1,000,000x0.04x0.25x0.40=4000. DRAM dirty write-backs=2000.
+DRAM data bytes=(4000+2000)x64=384,000. L1-to-L2 bytes ko DRAM traffic mein directly add mat karo.
+
+
+--- PAGE 33 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+33
+32 / NEW / HARD MULTILEVEL
+Block size, bandwidth and break-even
+Source: New hard problem 8
+For either line size L, lower hierarchy=4+0.25[15+0.40(50+L/b)]=12.75+0.1L/b ns.
+A AMAT=0.5+0.06(12.75+6.4/b)=1.265+0.384/b.
+B AMAT=0.7+0.04(12.75+12.8/b)=1.21+0.512/b.
+At b=16: A=1.289 ns; B=1.242 ns.
+Tie: 1.265+0.384/b=1.21+0.512/b gives b=0.128/0.055=2.3272727 bytes/ns=2.3272727 GB/s (decimal).
+Below this positive threshold A wins; above it B wins. Larger line ka refill slow bandwidth par expensive
+hai.
+
+
+--- PAGE 34 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+34
+33 / NEW / HARD MULTILEVEL
+When is an added L3 worthwhile?
+Source: New hard problem 9
+Old AMAT=1+0.05(5+0.30x100)=2.75 ns.
+New=1+0.05[5+0.30(12+0.40x100)]=2.03 ns. Speedup=2.75/2.03=1.354680.
+For L3 to tie: H3+0.4x100=100, so H3=60 ns. Strict benefit requires H3<60 ns.
+For target 2 ns with H3=12: AMAT=1.43+1.5m3<=2, hence m3<=0.38=38%; hit rate>=62%. The stated
+40% miss design improves AMAT but narrowly misses the 2 ns target.
+
+
+--- PAGE 35 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+35
+34 / NEW / HARD MULTILEVEL
+Infer frequency and two unknown local rates
+Source: New hard problem 10
+Clock period=0.8/2=0.4 ns, so frequency=2.5 GHz. L2 lookup=10x0.4=4 ns.
+Let m1,m2 be local rates. Given m1m2=0.01.
+AMAT=0.8+4m1+100m1m2=1.8+4m1=2.12, so m1=0.08=8%.
+m2=0.01/0.08=0.125=12.5%.
+AMAT in cycles=2.12/0.4=5.3. Plug-back: 0.8+0.08(4+0.125x100)=2.12 ns.
+
+
+--- PAGE 36 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+36
+35 / NEW / HARD MULTILEVEL
+DDR marketing rates inside an AMAT problem
+Source: New hard problem 11
+CAS A=16/1.6=10 ns; CAS B=36/3=12 ns. Extra penalties are 60 and 62 ns. Faster transfer-rate label
+does not guarantee lower CAS time.
+CPU period=0.25 ns: H1=1 ns; H2=3 ns.
+AMAT A=1+0.05(3+0.2x60)=1.75 ns=7 cycles.
+AMAT B=1+0.05(3+0.2x62)=1.77 ns=7.08 cycles.
+For B to match: 1+m1(15.4)<=1.75 gives m1<=0.75/15.4=4.87012987%.
+No bandwidth conclusion nikalo: question ne bandwidth differences explicitly exclude kiye hain.
+
+
+--- PAGE 37 ---
+CONTEST 2 / AMAT + CONVERSIONS / 36 QUESTIONS
+37
+36 / NEW / HARD MULTILEVEL
+Shared lower hierarchy with separate I/D rates
+Source: New hard problem 12
+Physical times: H1=1 ns, H2=3 ns, H3=10 ns, DRAM=80 ns.
+L1 miss service=3+0.25(10+0.4x80)=13.5 ns=40.5 CPU cycles.
+Data AMAT=1+0.03x13.5=1.405 ns=4.215 cycles.
+Demand L1 misses/instruction=0.005+0.4x0.03=0.017. Stall CPI=0.017x40.5=0.6885. Total CPI=1.8885.
+Runtime=10^8x1.8885/(3x10^9)=0.06295 s=62.95 ms.
+For variable L2 local miss y, L1 penalty=3+y(42) ns=9+126y cycles.
+CPI=1.2+0.017(9+126y)=1.353+2.142y. Target gives y<=(1.6-1.353)/2.142=0.11531279=11.531279%.
+Required L2 hit rate>=88.468721%.

@@ -1,0 +1,625 @@
+
+--- PAGE 1 ---
+MCA  ·  LOOPS IN ASSEMBLY
+Factorial and Fibonacci in 
+MIPS
+Two loops: one multiplies down to 1, one prints a sequence
+5!  =  120
+5 × 4 × 3 × 2 × 1
+count down, multiply as you go
+n = 5
+0 1 1 2 3 5
+print as you go
+
+
+--- PAGE 2 ---
+The Plan: One Recipe, Two Programs
+We will build both programs the same way, in the same five steps.
+1
+Write it in C
+so the logic is clear first
+2
+Choose registers
+one register per variable
+3
+Learn new 
+instructions
+blez, mult, mflo, syscall 
+11
+4
+Write the MIPS
+fill in the loop skeleton
+5
+Trace it by hand
+check every value, then 
+run it
+Factorial
+Count down from n, multiplying as you go.
+result = result × counter,  counter = n … 1
+Fibonacci
+Print F(0) to F(n), separated by spaces.
+print b, then slide the window (a, b)
+MCA  ·  Factorial and Fibonacci in MIPS
+2
+
+
+--- PAGE 3 ---
+The Loop Skeleton: Counting Down
+Both of today's programs count a counter down to zero. Here is that shape.
+      init               # runs ONCE, before loop:
+loop: blez counter, done # finished? then leave
+      body               # the real work
+      counter--          # count down by one
+      j    loop          # go round again
+done: ...
+Why count down? Because MIPS can compare a register with zero in 
+one instruction: blez.
+Watch the label. Init goes BEFORE loop:. Put it after, and it resets 
+every pass.
+counter = n
+counter > 0 ?
+yes
+body
+counter--
+j loop
+no
+done
+The test is at the top. If n is 0, the body never runs at all.
+MCA  ·  Factorial and Fibonacci in MIPS
+3
+
+
+--- PAGE 4 ---
+Factorial: The Idea
+n! = n × (n − 1) × … × 2 × 1.  Multiply your way down to 1.
+In how many ways can 4 objects be held in 4 hands?
+hand 1
+4
+×
+hand 2
+3
+×
+hand 3
+2
+×
+hand 4
+1
+= 24 choices
+That is counting down: 4 choices, then 3, then 2, then 1. Our 
+program does exactly the same, starting from n.
+Why result = 1? Multiplying by 1 changes nothing, so it is the safe 
+starting value. For n = 0 the loop never runs and the answer is 
+correctly 1.
+THE SAME LOOP IN C
+int result  = 1;
+int counter = n;
+while (counter > 0) {
+    result = result * counter;
+    counter--;
+}
+printf("%d", result);
+5! = 5 × 4 × 3 × 2 × 1 = 120. Counting down gives the same answer as 
+counting up, because the order of a multiplication does not matter.
+MCA  ·  Factorial and Fibonacci in MIPS
+4
+
+
+--- PAGE 5 ---
+Three Instructions We Need
+blez for the test, mult and mflo for the multiply.
+blez  $t1, done
+Branch if Less than or Equal to Zero. If $t1 ≤ 0, jump to done. 
+Otherwise carry on with the next instruction.
+$t1
+$t1 ≤ 0 ?
+action
+2
+no
+stay in loop
+1
+no
+stay in loop
+0
+yes
+jump to done
+It compares with zero only, so no slt is needed. That is why we 
+count down.
+mult  $t0, $t1   then   mflo  $t0
+Multiplying two 32-bit numbers can give an answer up to 64 bits long. 
+So mult puts the answer in two special registers:
+HI
+LO
+top 32 bits
+bottom 32 bits
+mflo $t0 copies LO into $t0. For small answers, HI is just 0 and LO 
+holds the whole result.
+addiu $t1, $t1, -1  adds −1 to $t1: that is how we count 
+down.
+MCA  ·  Factorial and Fibonacci in MIPS
+5
+
+
+--- PAGE 6 ---
+Factorial in MIPS
+The complete program. Everything happens inside main.
+.text
+.globl main
+main:
+    li    $v0, 5       # read integer
+    syscall
+    move  $a0, $v0     # n
+    li    $t0, 1       # result = 1
+    move  $t1, $a0     # counter = n
+loop:
+    blez  $t1, done    # counter <= 0 -> done
+    mult  $t0, $t1     # HI:LO = result * counter
+    mflo  $t0          # result = LO
+    addiu $t1, $t1, -1 # counter--
+    j     loop
+done:
+    move  $a0, $t0
+    li    $v0, 1       # print integer
+    syscall
+    li    $v0, 10      # exit
+    syscall
+Registers
+Reg
+Holds
+$t0
+result
+$t1
+counter
+$a0
+n, then the value to print
+$v0
+syscall number and input
+LO
+product from mult
+Syscalls
+$v0
+Service
+5
+read integer (arrives in $v0)
+1
+print integer in $a0
+10
+exit
+MCA  ·  Factorial and Fibonacci in MIPS
+6
+
+
+--- PAGE 7 ---
+Tracing fact(5)
+One row per test. $t1 counts down, $t0 grows.
+Pass
+$t1  counter
+counter ≤ 0 ?
+HI:LO = result × counter
+$t0 after
+–
+5
+start
+–
+1
+1
+5
+no
+1 × 5 = 5
+5
+2
+4
+no
+5 × 4 = 20
+20
+3
+3
+no
+20 × 3 = 60
+60
+4
+2
+no
+60 × 2 = 120
+120
+5
+1
+no
+120 × 1 = 120
+120
+6
+0
+yes: done
+–
+print 120
+120
+5! = 120
+Notice
+Pass 5 multiplies by 1, which changes 
+nothing. It is wasted but harmless, 
+and it keeps the code simple.
+MCA  ·  Factorial and Fibonacci in MIPS
+7
+
+
+--- PAGE 8 ---
+Fibonacci: The Assignment
+Read n, then print F(0) to F(n), with a space between consecutive numbers.
+Requirements
+•
+Read one integer n.
+•
+Use a loop. No recursion.
+•
+Print F(0) up to F(n).
+•
+Put a space between consecutive numbers.
+INPUT
+5
+OUTPUT
+0 1 1 2 3 5
+Read the example carefully. It tells us three things:
+n + 1 numbers
+n = 5 prints SIX numbers: F(0), F(1), … F(5).
+Nothing else
+No prompt, no labels. The checker compares the output exactly.
+MCA  ·  Factorial and Fibonacci in MIPS
+8
+
+
+--- PAGE 9 ---
+Fibonacci: The Idea
+Each number is the sum of the two before it.  F(0) = 0,  F(1) = 1
+n
+0
+1
+2
+3
+4
+5
+6
+7
+8
+F(n)
+0
+1
+1
+2
+3
+5
+8
+13
+21
+You only ever need the last two numbers
+To make the next number, add the last two. And since we print 
+each number as soon as we have it, we never need to store the 
+list.
+Gujarat, about 1150
+The scholar Hemachandra described this rule for counting rhythms 
+in poetry: the next number is the sum of the last one and the one 
+before it.
+A window of two, sliding along   (navy = a, b · orange = next)
+0
+1
+1
+2
+3
+5
+next = 1
+0
+1
+1
+2
+3
+5
+next = 2
+0
+1
+1
+2
+3
+5
+next = 3
+0
+1
+1
+2
+3
+5
+next = 5
+MCA  ·  Factorial and Fibonacci in MIPS
+9
+
+
+--- PAGE 10 ---
+Printing With Spaces in Between
+Six numbers need only five spaces. So the first number is special.
+0
+␣1
+␣1
+␣2
+␣3
+␣5
+printed once, before the 
+loop
+each pass of the loop prints a space, then a number  (␣ = space)
+The plan: print F(0) on its own before the loop. Then the loop runs n times, and each pass 
+prints a space followed by the next number. No space ever ends up at the end.
+Printing a space: syscall 11 prints one character, and the 
+character is given by its ASCII code. The code for a space is 32.
+li $a0, 32
+li $v0, 11
+syscall
+Syscalls used
+$v0
+Service
+5
+read integer → $v0
+1
+print integer in $a0
+11
+print character in $a0
+10
+exit
+Keep nothing in $a0
+Every print puts a new value in $a0. So a, b 
+and the counter must live in $t registers.
+MCA  ·  Factorial and Fibonacci in MIPS
+10
+
+
+--- PAGE 11 ---
+Fibonacci: C Code and Registers
+Print F(0) first, then let the loop print the rest.
+THE SAME PROGRAM IN C
+int a = 0, b = 1, next;
+int counter = n;
+printf("%d", a);       // F(0), no space
+while (counter > 0) {
+    printf(" %d", b);  // space, then number
+    next = a + b;
+    a = b;
+    b = next;
+    counter--;
+}
+The loop runs n times, so n + 1 numbers are printed in total.
+Variable
+Register
+Role
+counter
+$t3
+numbers left to print
+a
+$t0
+the older of the two
+b
+$t1
+the newer: printed next
+next
+$t2
+a + b, held for a moment
+(print)
+$a0
+value or character to print
+(service)
+$v0
+which syscall to run
+n is read straight into the counter, because it is not needed for anything 
+else.
+MCA  ·  Factorial and Fibonacci in MIPS
+11
+
+
+--- PAGE 12 ---
+The Update-Order Trap
+Start with a = 2 and b = 3. The next number should be 5.
+WRONG
+a = b
+a = 3     b = 3
+b = a + b
+a = 3     b = 3 + 3 = 6
+b = 6.  Wrong. The old a was overwritten before we used it.
+RIGHT
+next = a + b
+next = 5     a = 2, b = 3
+a = b
+a = 3     b = 3
+b = next
+a = 3     b = 5
+b = 5.  Correct. next saved the sum before anything changed.
+Like swapping the juice in two glasses: you need a third glass to hold one of them for a moment. In our code, that third glass is $t2.
+MCA  ·  Factorial and Fibonacci in MIPS
+12
+
+
+--- PAGE 13 ---
+Fibonacci in MIPS
+The complete program, tested in MARS: input 5 gives exactly 0 1 1 2 3 5.
+.text
+.globl main
+main:
+    li    $v0, 5          # read integer
+    syscall
+    move  $t3, $v0        # counter = n
+    li    $t0, 0          # a = F(0)
+    li    $t1, 1          # b = F(1)
+    move  $a0, $t0        # print F(0), no space
+    li    $v0, 1
+    syscall
+loop:
+    blez  $t3, done       # counter <= 0 -> done
+    li    $a0, 32         # print a space
+    li    $v0, 11
+    syscall
+    move  $a0, $t1        # print b
+    li    $v0, 1
+    syscall
+    addu  $t2, $t0, $t1   # next = a + b
+    move  $t0, $t1        # a = b
+    move  $t1, $t2        # b = next
+    addiu $t3, $t3, -1    # counter--
+    j     loop
+done:
+    li    $v0, 10         # exit
+    syscall
+F(0) before the loop
+Printed on its own, so no space appears in front of it.
+Space, then number
+Each pass prints a space (syscall 11 with 32), then b 
+(syscall 1).
+Then slide the window
+next = a + b, a = b, b = next. In that order.
+Why addu?
+It is add without the overflow check. The What If 
+slide shows why that matters.
+MCA  ·  Factorial and Fibonacci in MIPS
+13
+
+
+--- PAGE 14 ---
+Tracing n = 5
+Watch the output grow one number per pass.
+Pass
+$t3
+prints
+next = a + b
+a
+b
+output so far
+before
+5
+0
+–
+0
+1
+0
+1
+5
+␣1
+0 + 1 = 1
+1
+1
+0 1
+2
+4
+␣1
+1 + 1 = 2
+1
+2
+0 1 1
+3
+3
+␣2
+1 + 2 = 3
+2
+3
+0 1 1 2
+4
+2
+␣3
+2 + 3 = 5
+3
+5
+0 1 1 2 3
+5
+1
+␣5
+3 + 5 = 8
+5
+8
+0 1 1 2 3 5
+6
+0
+done
+–
+–
+–
+finished
+Check: the loop ran 5 times and printed 6 numbers in total, exactly as 
+required.
+Look at pass 5: after printing 5 it already computes 8, which is never 
+printed. Remember that.
+MCA  ·  Factorial and Fibonacci in MIPS
+14
+
+
+--- PAGE 15 ---
+What If n Were Large? Overflow
+Not needed for this assignment. But what would our programs actually do?
+A register holds 32 bits. The largest positive number it can hold is 2,147,483,647. Anything bigger does not fit.
+Factorial
+12!
+479,001,600
+fits
+13!
+6,227,020,800
+too big
+mult keeps the full answer in HI:LO, but mflo takes only LO.
+For n = 13 the program prints 1,932,053,504: wrong, and with no 
+warning.
+To detect it: after mult, read HI with mfhi. If HI is not 0, the answer did 
+not fit.
+Fibonacci
+F(46)
+1,836,311,903
+fits
+F(47)
+2,971,215,073
+too big
+With addu (our code) it wraps around silently: n = 47 ends with 
+−1,323,752,223.
+With add, MARS stops with an overflow error, already at n = 46, 
+because the loop computes one number ahead.
+This is why our code uses addu: it never crashes on a number it does not 
+even print.
+MCA  ·  Factorial and Fibonacci in MIPS
+15
+
+
+--- PAGE 16 ---
+Mistakes to Watch For, and How to Check
+With an automatic checker, the output must match exactly.
+Mistake  →  what you see
+A space after the last number
+output does not match
+Forgot to print F(0)
+output starts at 1
+Loop runs n − 1 times
+last number missing
+Updated a before computing next
+wrong numbers
+Kept a value in $a0
+the next print overwrites it
+Init placed after loop:
+never finishes
+Checking in MARS
+1
+Step through one instruction at a time.
+2
+Watch $t0, $t1 and $t3 in the Registers pane.
+3
+Compare each pass with the trace table.
+Test the smallest inputs first
+Input
+Expected output
+0
+0
+1
+0 1
+2
+0 1 1
+5
+0 1 1 2 3 5
+MCA  ·  Factorial and Fibonacci in MIPS
+16
+
+
+--- PAGE 17 ---
+ONE MORE THING
+Try It With Recursion
+Both definitions can also be written in terms of themselves:
+n! = n × (n − 1)!
+F(n) = F(n − 1) + F(n − 2)
+Challenge: write factorial as a function that calls itself with jal.
+One hint: the moment fact calls fact, jal overwrites $ra. Where could you keep a copy so the function still finds its way 
+home?
+Practice:  1. Print the factorials 1! to n!, separated by spaces.    2. Print only the even Fibonacci numbers up to F(n).

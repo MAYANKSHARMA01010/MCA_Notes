@@ -1,0 +1,1386 @@
+
+--- PAGE 1 ---
+CSA222 · MODERN COMPUTER ARCHITECTURE
+LAB 13
+MIPS Assembly III:
+Branching & Loops
+Conditional logic · if / else · loop shapes · running product ·
+overflow
+90-minute hands-on lab · B.Tech CS · Year 3
+Anuj Kumar · Newton School of Technology
+beq $t0,$t1,skip
+000100 01000 01001 0000000000000010
+0x11090002
+skip two instructions when equal
+
+
+--- PAGE 2 ---
+PLAN
+Run of show: 90 minutes, 30 of them hands-on
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0:00
+0:05
+0:15
+0:25
+0:37
+0:47
+1:21
+1:30
+0:51
+#
+Segment
+Min
+What happens
+1
+Hook + recap
+5
+Warm-up from Lab 12; overflow and bad branches: Ariane 5, Boeing 787, 2038
+2
+Conditions
+10
+Every comparison from slt/beq/bne; signed vs unsigned; backward branches
+3
+If shapes
+10
+One-sided, if/else, else-if chain, && and ||
+4
+Loop shapes
+12
+while, do-while, count-down; sentinel input; continue and break; cost per pass
+5
+Multiply and overflow
+10
+Running product with mult/mflo; factorial growth; HI check
+6
+Bug hunt
+4
+Five broken branch and loop snippets
+7
+Hands-on
+30
+Even or Odd, Sum 0 to 9, Iterative Factorial of 5, Iterative Factorial of Any Number
+8
+Debrief
+6
+Reference solutions, cold calls, what Lab 14 borrows
+9
+Exit
+3
+Exit ticket; preview of Lab 14
+CSA222 · Modern Computer Architecture · Lab 13 — MIPS Assembly III: Branching & Loops
+2 / 29
+
+
+--- PAGE 3 ---
+PLAN
+By minute 90 you can…
+1. Express any comparison (<, <=, >, >=, ==, !=) with slt, beq, bne;
+know signed slt from unsigned sltu.
+2. Write one-sided, two-sided and chained if structures, and && /
+|| conditions.
+3. Choose a loop shape (top-tested, bottom-tested, count-down,
+sentinel) and say what it costs per pass.
+4. Use mult/mflo inside a loop and detect overflow with HI.
+5. Handle edge cases on purpose: 0!, 1!, and the first input that
+overflows (13!).
+6. Trace any loop or branch in a table before you run it.
+Open-book lab.
+Both reference sheets stay open.
+Trace table on paper before you
+run.
+Portal problems today
+• A Number Is Even or Odd
+• Find the Sum from 0 to 9
+• Iterative Factorial of 5
+• Iterative Factorial of Any Number
+Finishers: GCD, Collatz, Fibonacci,
+digit sum
+CSA222 · Modern Computer Architecture · Lab 13 — MIPS Assembly III: Branching & Loops
+3 / 29
+
+
+--- PAGE 4 ---
+PLAN
+The MIPS block: today the program starts making decisions
+LAB 11 · done
+MIPS Assembly I
+Machine, registers, syscalls,
+arithmetic, HI/LO, scalar
+memory.
+Used today
+andi, mult/mflo,
+div/mfhi, syscall 5 and 4
+LAB 12 · done
+Memory and arrays
+Base + offset, index vs
+pointer, the counted loop,
+running best.
+Used today
+loop skeleton, bge/ble/j,
+one-sided if, register plan,
+trace tables
+LAB 13 · today
+Branching, loops and
+conditional logic
+Every control-flow shape.
+Portal
+A Number Is Even or Odd ·
+Find the Sum from 0 to 9 ·
+Iterative Factorial of 5 ·
+Iterative Factorial of Any
+Number
+Unlocks
+beq bne slt sltu,
+&&/||, loop shapes, HI
+overflow check
+LAB 14
+Functions, stack frames
+and recursion
+Calling convention, $ra,
+$sp.
+Portal
+Recursive Factorial ·
+Recursive Fibonacci
+Unlocks
+jal jr, $ra, $sp, saved
+registers, push/pop
+CSA222 · Modern Computer Architecture · Lab 13 — MIPS Assembly III: Branching & Loops
+4 / 29
+
+
+--- PAGE 5 ---
+PLAN
+Warm-up from Lab 12 (2 minutes, hands up)
+1. bge $t3,$t1,done: which two real instructions?
+2. Name the four places a counted-loop bug can
+live.
+3. Base = 0x1000: address of arr[5]?
+4. Why must a running maximum start at arr[0],
+not 0?
+Why these four? Question 1 is every condition today. Question 2 is every loop today. Question 4 is the same
+trap as starting a product at 0 or a sum at 1. Question 3 keeps the base-plus-offset habit alive for Lab 14’s stack.
+CSA222 · Modern Computer Architecture · Lab 13 — MIPS Assembly III: Branching & Loops
+5 / 29
+
+
+--- PAGE 6 ---
+1 · HOOK + RECAP
+Overflow and wrong comparisons: how real machines fail
+When
+Incident
+What overflowed
+Consequence
+4 Jun 1996
+Ariane 5, flight 501
+64-bit float (horizontal velocity)
+converted to a 16-bit signed integer,
+range −32,768 to 32,767; conversion
+unprotected
+Inertial software shut down 37 s after
+ignition; breakup at T+39 s; loss about
+$370–500 million
+1 May 2015
+Boeing
+787,
+FAA
+directive
+Software counter in the generator
+control units overflowed after 248 days
+of continuous power
+All four units could fail-safe together:
+loss of all AC power. Fix: power-cycle
+19 Jan 2038
+Y2038 (predicted)
+Signed 32-bit seconds since 1970:
+231 −1 = 2,147,483,647
+03:14:07 UTC: the counter wraps
+negative
+Arithmetic check. 248 days matches a signed 32-bit
+counter ticking every 10 ms: 231/100/86400 = 248.55
+days (an inference; the FAA notice says only “software
+counter”).
+Today. Your factorial hits the same wall: 12! =
+479,001,600 fits a signed 32-bit word, 13! =
+6,227,020,800 does not. A branch on HI is the guard the
+Ariane code lacked.
+CSA222 · Modern Computer Architecture · Lab 13 — MIPS Assembly III: Branching & Loops
+6 / 29
+
+
+--- PAGE 7 ---
+2 · CONDITIONS
+Every comparison is built from slt, beq and bne
+Branch if
+Real instructions
+Note
+a == b
+beq a,b,L
+1 instruction
+a != b
+bne a,b,L
+1 instruction
+a < b
+slt $at,a,b ; bne $at,$zero,L
+blt
+a >= b
+slt $at,a,b ; beq $at,$zero,L
+bge
+a > b
+slt $at,b,a ; bne $at,$zero,L
+bgt
+a <= b
+slt $at,b,a ; beq $at,$zero,L
+ble (Sheet K)
+a < 5
+slti $at,a,5 ; bne $at,$zero,L
+immediate form
+a == 0
+beq a,$zero,L
+$zero is free
+Two shapes cover everything.
+Equality: beq/bne compare two
+registers directly.
+Order: slt writes 1 or 0 into a
+register; beq/bne then test that
+register against $zero.
+The polarity decides the branch: bne
+$at,$zero,L jumps when the condition
+holds; beq $at,$zero,L jumps when it
+fails. Loops usually branch out on the
+failing test.
+CSA222 · Modern Computer Architecture · Lab 13 — MIPS Assembly III: Branching & Loops
+7 / 29
+
+
+--- PAGE 8 ---
+2 · CONDITIONS
+Signed vs unsigned: slt and sltu disagree on the same bits
+li
+$t0, -1
+# 0xFFFFFFFF
+li
+$t1, 1
+slt
+$t2, $t0, $t1
+# signed: 1
+sltu
+$t3, $t0, $t1
+# unsigned: 0
+Bit pattern
+signed value
+unsigned value
+0x00000001
+1
+1
+0x7FFFFFFF
+2,147,483,647
+2,147,483,647
+0x80000000
+−2,147,483,648
+2,147,483,648
+0xFFFFFFFF
+−1
+4,294,967,295
+Same 32 bits, two readings. slt treats bit 31 as
+a sign; sltu treats it as a big magnitude bit.
+slti sign-extends its immediate; sltiu
+sign-extends it, then compares unsigned (Sheet
+K).
+Use sltu for addresses and lengths; slt for
+int values. The pseudo-branches blt/bge/…
+are signed.
+CSA222 · Modern Computer Architecture · Lab 13 — MIPS Assembly III: Branching & Loops
+8 / 29
+
+
+--- PAGE 9 ---
+2 · CONDITIONS
+Backward branches: a negative offset in the same field
+0x00400020: loop: lw
+$t4, 0($t0)
+0x00400024:
+add
+$t2,$t2,$t4
+0x00400028:
+addi $t0,$t0,4
+0x0040002C:
+addi $t3,$t3,1
+0x00400030:
+bne
+$t0,$t5,loop
+Sheet K: BTA = PC + 4 + signext(imm)×4
+Target 0x00400020 = 0x00400030 + 4 + imm×4
+⇒imm×4 = −20 ⇒imm = −5 = 0xFFFB
+op
+000101
+5 = bne
+rs
+01000
+$t0
+rt
+01101
+$t5
+imm
+1111111111111011
+−5
+0x150DFFFB
+The same 16-bit field carries +2 forward (Lab 12: 0x11090002) or −5 backward. It is sign-extended (Lab 11’s
+rule), then multiplied by 4. Every loop’s closing branch is a negative number.
+CSA222 · Modern Computer Architecture · Lab 13 — MIPS Assembly III: Branching & Loops
+9 / 29
+
+
+--- PAGE 10 ---
+3 · IF SHAPES
+If and if/else: branch over the block, and jump over the else
+One-sided: if (a < b) x = 1;
+bge
+$t0, $t1, skip
+# FAILS -> skip
+li
+$t2, 1
+# then-block
+skip:
+# rest
+Two-sided: if (a < b) x = 1; else x = 2;
+bge
+$t0, $t1, else_
+# FAILS -> else
+li
+$t2, 1
+# then-block
+j
+endif
+# jump OVER else
+else_: li
+$t2, 2
+# else-block
+endif:
+# rest
+a < b ?
+then: x = 1
+else: x = 2
+endif:
+yes
+no
+j endif
+Forgot the j endif? The then-block falls straight
+into the else-block, and both run.
+Rule: branch on the opposite of the source
+condition, so the fall-through path is the
+then-block.
+CSA222 · Modern Computer Architecture · Lab 13 — MIPS Assembly III: Branching & Loops
+10 / 29
+
+
+--- PAGE 11 ---
+3 · IF SHAPES
+Program I: an else-if chain (negative, zero, positive)
+.data
+neg_s:
+.asciiz "negative\n"
+zer_s:
+.asciiz "zero\n"
+pos_s:
+.asciiz "positive\n"
+.text
+.globl main
+main:
+li
+$v0, 5
+syscall
+move
+$t0, $v0
+bge
+$t0, $zero, not_neg
+la
+$a0, neg_s
+b
+show
+not_neg: bne
+$t0, $zero, is_pos
+la
+$a0, zer_s
+b
+show
+is_pos: la
+$a0, pos_s
+show:
+li
+$v0, 4
+syscall
+li
+$v0, 10
+syscall
+input
+bge ≥0?
+bne̸ = 0?
+prints
+−5
+no
+—
+negative
+0
+yes
+no
+zero
+12
+yes
+yes
+positive
+Each case ends with b show so control
+reaches one print only. The last case
+needs no jump: it falls into show.
+An else-if chain is a ladder of tests: each
+failed test drops to the next rung. The
+pattern reappears in Lab 14’s base cases.
+CSA222 · Modern Computer Architecture · Lab 13 — MIPS Assembly III: Branching & Loops
+11 / 29
+
+
+--- PAGE 12 ---
+3 · IF SHAPES
+&& and ||: two tests, one target
+if (x >= 10 && x <= 20) count++;
+slti $at, $t0, 10
+# x < 10 ?
+bne
+$at, $zero, skip
+# FAILS first test
+li
+$t9, 20
+bgt
+$t0, $t9, skip
+# FAILS second test
+addi $t2, $t2, 1
+# both hold
+skip:
+if (x < 0 || x > 100) bad++;
+blt
+$t0, $zero, hit
+# first holds: done
+li
+$t9, 100
+ble
+$t0, $t9, skip
+# second fails too
+hit:
+addi $t3, $t3, 1
+skip:
+Operator
+Shape
+A && B
+branch to skip if A fails; branch to skip if B fails;
+else fall into the block
+A || B
+branch to the block if A holds; branch to skip if
+B fails; else fall into the block
+Short-circuit for free. If A already decides the
+answer, B is never evaluated. That is why C can
+write if (p != 0 && p->x > 3) safely.
+Range test in one comparison: sltiu with a
+shifted value tests 10 ≤x ≤20 as an unsigned
+compare of x −10 < 11. Compilers do exactly
+this.
+CSA222 · Modern Computer Architecture · Lab 13 — MIPS Assembly III: Branching & Loops
+12 / 29
+
+
+--- PAGE 13 ---
+4 · LOOP SHAPES
+Three loop shapes, and what each costs per pass
+while: test at the top
+loop: bge
+$t0,$t1,done
+# 2
+...body...
+addi $t0,$t0,1
+# 1
+j
+loop
+# 1
+done:
+do-while: test at the bottom
+loop: ...body...
+addi $t0,$t0,1
+# 1
+blt
+$t0,$t1,loop
+# 2
+count-down to zero
+loop: ...body...
+addi $t1,$t1,-1
+# 1
+bne
+$t1,$zero,loop # 1
+while, top test: 5 per pass
+53.3 µs
+do-while, bottom test: 4 per pass
+42.7 µs
+count-down, one bne: 3 per pass
+32.0 µs
+1000 passes, a 1-instruction body, 93.75 MHz, ideal CPI = 1
+Overhead per pass (counter + test + jump):
+while 4, do-while 3, count-down 2.
+Bottom-tested loops drop the j; count-down
+drops the slt too (compare with $zero is free).
+A do-while runs the body at least once: wrong
+for n = 0.
+CSA222 · Modern Computer Architecture · Lab 13 — MIPS Assembly III: Branching & Loops
+13 / 29
+
+
+--- PAGE 14 ---
+4 · LOOP SHAPES
+Program J: a sentinel loop (read until 0)
+.text
+.globl main
+main:
+li
+$t2, 0
+# sum
+li
+$t3, 0
+# count
+loop:
+li
+$v0, 5
+syscall
+# value in $v0
+beq
+$v0, $zero, done
+# sentinel 0 ends input
+add
+$t2, $t2, $v0
+addi
+$t3, $t3, 1
+j
+loop
+done:
+move
+$a0, $t2
+li
+$v0, 1
+syscall
+# prints the sum
+li
+$v0, 10
+syscall
+Input 5 3 8 0 →output 16
+read
+0?
+sum
+count
+5
+no
+5
+1
+3
+no
+8
+2
+8
+no
+16
+3
+0
+yes
+16
+3
+The exit test sits in the middle: read, test,
+then work. Testing $v0 directly avoids a
+move. The sentinel itself is never added.
+Lab 12’s array programs can take their data
+this way without knowing n in advance.
+$t3 holds the count if you want to print the
+average.
+CSA222 · Modern Computer Architecture · Lab 13 — MIPS Assembly III: Branching & Loops
+14 / 29
+
+
+--- PAGE 15 ---
+4 · LOOP SHAPES
+continue and break: labels, nothing more
+Count multiples of 3 in 1..20
+li
+$t2, 0
+# count
+li
+$t3, 1
+# i
+li
+$t6, 3
+li
+$t7, 20
+loop:
+bgt
+$t3, $t7, done
+# test
+div
+$t3, $t6
+mfhi
+$t4
+# i mod 3
+bne
+$t4, $zero, next
+# CONTINUE
+addi
+$t2, $t2, 1
+next:
+addi
+$t3, $t3, 1
+# update
+j
+loop
+done:
+# $t2 = 6 : 3 6 9 12 15 18
+C statement
+MIPS
+continue
+b next where next: is the update
+line
+break
+b done where done: is the first line
+after the loop
+The pointer/counter update must sit after
+next:. Put it before, and continue skips
+the update: infinite loop.
+div $t3,$t6 then mfhi: Lab 11’s HI/LO in
+service. A parity test is the same idea with
+andi $t4,$t3,1.
+CSA222 · Modern Computer Architecture · Lab 13 — MIPS Assembly III: Branching & Loops
+15 / 29
+
+
+--- PAGE 16 ---
+5 · MULTIPLY AND OVERFLOW
+Program K: a running product (3 to the power 4)
+.text
+.globl main
+main:
+li
+$t0, 3
+# base
+li
+$t1, 4
+# exponent
+li
+$t2, 1
+# result = 1
+(not 0!)
+li
+$t3, 0
+# i = 0
+loop:
+bge
+$t3, $t1, done
+mult
+$t2, $t0
+# HI:LO = result * base
+mflo
+$t2
+# result = LO
+addi
+$t3, $t3, 1
+j
+loop
+done:
+li
+$v0, 1
+move
+$a0, $t2
+syscall
+# prints 81
+li
+$v0, 10
+syscall
+Output: 81
+pass
+i at test
+result after
+init
+0
+1
+0
+0
+3
+1
+1
+9
+2
+2
+27
+3
+3
+81
+exit
+4
+81
+Accumulators have an identity. Sum starts
+at 0 (identity of +). Product starts at 1
+(identity of ×). Start a product at 0 and it
+stays 0 forever.
+mult writes HI and LO, never a register.
+Forget mflo and $t2 never changes.
+CSA222 · Modern Computer Architecture · Lab 13 — MIPS Assembly III: Branching & Loops
+16 / 29
+
+
+--- PAGE 17 ---
+5 · MULTIPLY AND OVERFLOW
+Factorial growth meets the 32-bit wall at 13!
+0!
+1
+1!
+1
+2!
+2
+3!
+6
+4!
+24
+5!
+120
+6!
+720
+7!
+5,040
+8!
+40,320
+9!
+362,880
+10!
+3,628,800
+11!
+39,916,800
+12!
+479,001,600
+13!
+6,227,020,800
+231 −1 = 2,147,483,647
+(signed 32-bit limit)
+bar length = log10(n!)
+n!
+32-bit result (hex)
+Reading
+12!
+0x1C8CFC00
+479,001,600: correct, HI = 0
+13!
+HI = 1, LO = 0x7328CC00
+true 6,227,020,800; LO alone = 1,932,053,504: a plausible-looking wrong answer
+CSA222 · Modern Computer Architecture · Lab 13 — MIPS Assembly III: Branching & Loops
+17 / 29
+
+
+--- PAGE 18 ---
+5 · MULTIPLY AND OVERFLOW
+Detecting overflow after mult, and choosing the edge cases
+mult
+$t1, $t2
+mfhi
+$t5
+# HI
+mflo
+$t1
+# LO = candidate
+sra
+$t6, $t1, 31
+# 0 or -1: sign of LO
+bne
+$t5, $t6, ovf
+# HI != sign of LO
+General signed rule: a 64-bit product fits in 32 bits
+only if HI equals the sign extension of LO (all zeros
+for a non-negative LO, all ones for a negative one).
+For factorial, HI != 0 is enough: no factorial lies
+between 231 and 232 (12! < 231, 13! > 232).
+mul rd,rs,rt (Sheet K) discards HI: it cannot detect
+overflow. This is why the Ariane conversion needed an
+explicit guard.
+n
+expected
+why
+0
+1
+empty product; loop
+body never runs
+1
+1
+loop from 2: never runs
+5
+120
+2·3·4·5
+10
+3,628,800
+12
+479,001,600
+largest that fits
+13
+overflow
+HI = 1
+<0
+portal decides
+loop never runs: prints
+1 unless guarded
+Decide the policy first. What should the
+program print for 13? For −3? The portal’s
+expected output tells you. Then branch to a
+label that prints it.
+CSA222 · Modern Computer Architecture · Lab 13 — MIPS Assembly III: Branching & Loops
+18 / 29
+
+
+--- PAGE 19 ---
+6 · BUG HUNT
+Bug hunt: one primary bug per snippet (pairs, 3 minutes)
+S1 loop body never runs
+li
+$t0, 0
+# i
+li
+$t1, 10
+# n
+loop: ble $t0,$t1,done
+...
+S4 5! prints 1
+loop: bgt
+$t2,$t0,done
+mult $t1,$t2
+addi $t2,$t2,1
+j
+loop
+S2 sum is only the first term
+loop: bge
+$t0,$t2,done
+add
+$t1,$t1,$t0
+addi $t0,$t0,1
+done: ...
+S5 5! prints 0
+li
+$t1, 0
+# result
+li
+$t2, 2
+# i
+loop: ...
+mult $t1,$t2
+mflo $t1
+S3 Even prints Odd
+andi $t1,$t0,1
+bne
+$t1,$zero,even_l
+# print "Odd"
+b
+show
+even_l: # print "Even"
+Rules: find the bug, state the
+symptom, fix in one line.
+Answers next slide.
+CSA222 · Modern Computer Architecture · Lab 13 — MIPS Assembly III: Branching & Loops
+19 / 29
+
+
+--- PAGE 20 ---
+6 · BUG HUNT
+Bug hunt: answers
+Root cause
+Fix
+S1
+Exit test inverted: i <= n is true at i = 0, so the loop
+exits immediately. The exit branch must fire when
+the loop condition fails.
+bge $t0,$t1,done
+S2
+No j loop: control falls through to done after one
+pass.
+add j loop before done:
+S3
+Branch polarity: bne fires when bit 0 is 1 (odd) but
+jumps to the even label.
+beq $t1,$zero,even_l
+S4
+mult without mflo: the product stays in LO, the
+register never changes.
+mflo $t1 after mult
+S5
+Product initialised to 0, the identity of +, not of ×.
+Every product is 0.
+li $t1, 1
+Debugging order used all semester: (1) read the symptom, (2) write the trace table, (3) find the first row that
+differs from what you expect, (4) fix that line only.
+CSA222 · Modern Computer Architecture · Lab 13 — MIPS Assembly III: Branching & Loops
+20 / 29
+
+
+--- PAGE 21 ---
+7 · HANDS-ON
+Hands-on: 30 minutes, four portal problems
+#
+Portal problem
+Skills
+Min
+Test cases
+1
+A Number Is Even or Odd
+syscall 5, andi, beq
+6
+0 Even; 7 Odd; −4 Even; −3 Odd
+2
+Find the Sum from 0 to 9
+counted loop, accumulator
+6
+45
+3
+Iterative Factorial of 5
+loop, mult/mflo
+8
+120
+4
+Iterative Factorial of Any Number
+read n, edge cases, HI
+10
+0 →1; 1 →1; 5 →120; 12 →
+479001600; 13 →overflow
+⋆
+GCD (Euclid)
+div, mfhi, loop
+—
+(48,18) →6; (17,5) →1
+⋆
+Collatz steps
+parity branch + loop
+—
+6 →8; 27 →111
+⋆
+Iterative Fibonacci
+two values, move
+—
+F(10) →55; F(0) →0
+⋆
+Digit sum
+div by 10 loop
+—
+1234 →10
+Before you raise a hand: trace
+table on paper. I will ask to see
+it.
+Checkpoints
+1:03 problems 1–2 submitted
+1:11 problem 3 submitted
+1:19 two minutes left
+Code craft (10 pts): branch
+polarity commented 3, trace
+table 2, exit 2, edge cases 2,
+labels 1
+Read the portal’s starter code and expected text first (e.g. the exact strings for Even/Odd, and what 13 or a negative should
+print). Match it exactly.
+CSA222 · Modern Computer Architecture · Lab 13 — MIPS Assembly III: Branching & Loops
+21 / 29
+
+
+--- PAGE 22 ---
+7 · HANDS-ON
+Plans, no code: read the sheet, then write
+1. Even or Odd
+1. Read into $v0,
+copy out
+2. Mask bit 0
+3. Branch on it
+4. Print the
+matching string
+on each path
+Watch: polarity;
+negatives work with
+andi.
+2. Sum 0 to 9
+1. i=0, sum=0
+2. Test top: exit
+when i ≥10
+3. Add, increment,
+jump
+4. Print, exit
+Watch: 0..9 is ten
+terms; answer 45.
+3. Factorial of 5
+1. result=1, i=2
+2. Exit when i > 5
+3. mult, mflo
+4. Increment, jump
+Watch: start at 1;
+mflo.
+4. Factorial, any n
+1. Read n
+2. Same loop as 3,
+bound = n
+3. After each mult:
+check HI
+4. Print result or
+the overflow
+text
+Watch: 0! and 1!; 13.
+Sheet J: mult/mflo/mfhi, syscalls. Sheet K: slt, andi (zero-extends), branch semantics. Finishers: div+mfhi is the
+remainder (GCD, digit sum); srl $t0,$t0,1 halves a positive number.
+CSA222 · Modern Computer Architecture · Lab 13 — MIPS Assembly III: Branching & Loops
+22 / 29
+
+
+--- PAGE 23 ---
+8 · DEBRIEF
+Reference solutions: 1. Even or Odd, 2. Sum 0 to 9
+1. A Number Is Even or Odd
+.data
+even_s: .asciiz "Even\n"
+odd_s:
+.asciiz "Odd\n"
+.text
+.globl main
+main:
+li
+$v0, 5
+syscall
+move
+$t0, $v0
+andi
+$t1, $t0, 1
+beq
+$t1, $zero, is_even
+la
+$a0, odd_s
+b
+show
+is_even: la
+$a0, even_s
+show:
+li
+$v0, 4
+syscall
+li
+$v0, 10
+syscall
+2. Find the Sum from 0 to 9
+.text
+.globl main
+main:
+li
+$t0, 0
+# i
+li
+$t1, 0
+# sum
+li
+$t2, 10
+# limit
+loop:
+bge
+$t0, $t2, done
+add
+$t1, $t1, $t0
+addi
+$t0, $t0, 1
+j
+loop
+done:
+li
+$v0, 1
+move
+$a0, $t1
+syscall
+li
+$v0, 10
+syscall
+Sums after each pass: 0, 1, 3, 6, 10, 15, 21, 28, 36, 45.
+Closed form n(n −1)/2 with n = 10 gives 45 in a
+handful of instructions; the loop costs about 4 per
+pass.
+CSA222 · Modern Computer Architecture · Lab 13 — MIPS Assembly III: Branching & Loops
+23 / 29
+
+
+--- PAGE 24 ---
+8 · DEBRIEF
+Reference solution: 3. Iterative Factorial of 5
+.text
+.globl main
+main:
+li
+$t0, 5
+# n
+li
+$t1, 1
+# result
+li
+$t2, 2
+# i
+loop:
+bgt
+$t2, $t0, done
+mult
+$t1, $t2
+mflo
+$t1
+addi
+$t2, $t2, 1
+j
+loop
+done:
+li
+$v0, 1
+move
+$a0, $t1
+syscall
+li
+$v0, 10
+syscall
+i at test
+i > 5?
+result after pass
+2
+no
+2
+3
+no
+6
+4
+no
+24
+5
+no
+120
+6
+yes
+120
+Why start i at 2? Multiplying by 1 changes
+nothing, so the loop can skip it. It also makes 0!
+and 1! fall out for free: the body never runs and
+the result stays 1.
+Count-down variant: result = 1; while (n
+> 1) { result *= n; n--; }. Same answer,
+one fewer register.
+CSA222 · Modern Computer Architecture · Lab 13 — MIPS Assembly III: Branching & Loops
+24 / 29
+
+
+--- PAGE 25 ---
+8 · DEBRIEF
+Reference solution: 4. Iterative Factorial of Any Number
+.data
+ovf_s:
+.asciiz "Overflow\n"
+.text
+.globl main
+main:
+li
+$v0, 5
+syscall
+move
+$t0, $v0
+# n
+li
+$t1, 1
+# result
+li
+$t2, 2
+# i
+loop:
+bgt
+$t2, $t0, done
+mult
+$t1, $t2
+mfhi
+$t3
+bne
+$t3, $zero, ovf # HI != 0: overflow
+mflo
+$t1
+addi
+$t2, $t2, 1
+j
+loop
+done:
+li
+$v0, 1
+move
+$a0, $t1
+syscall
+# print n!
+b
+exit
+ovf:
+li
+$v0, 4
+la
+$a0, ovf_s
+syscall
+# print the message
+exit:
+li
+$v0, 10
+syscall
+n
+result
+0, 1
+1 (loop never runs)
+5
+120
+12
+479001600
+13
+branch taken at i = 13: Overflow
+Policy for negative n and the exact overflow text are the portal’s choice: check its expected output. The two exits share
+exit:, so the program has one syscall 10.
+CSA222 · Modern Computer Architecture · Lab 13 — MIPS Assembly III: Branching & Loops
+25 / 29
+
+
+--- PAGE 26 ---
+8 · DEBRIEF
+Cold calls: name first, then the question
+1. blt $a,$b,L in real instructions?
+2. slt vs sltu on −1 and 1?
+3. Backward branch, target 5 instructions up: the
+immediate?
+4. Why does andi $t1,$t0,1 work for −3?
+5. In if/else, why is a j needed after the then-block?
+6. Code x >= 10 && x <= 20.
+7. Which loop shape has the least overhead, and
+why?
+8. What does beq $v0,$zero,done do after
+syscall 5?
+9. 12! vs 13! in a signed 32-bit word?
+10. Why does HI != 0 catch 13!?
+11. Why is 0! = 1 with no special case in the loop?
+12. After mult, where is the product?
+13. Where must the update sit for continue?
+14. Why start a product at 1 but a sum at 0?
+Then, 2 minutes: “What mistake did you make most often today? Tell your neighbour.” Share the top two with
+the room.
+CSA222 · Modern Computer Architecture · Lab 13 — MIPS Assembly III: Branching & Loops
+26 / 29
+
+
+--- PAGE 27 ---
+8 · DEBRIEF
+What Lab 14 borrows from today
+Lab
+Portal problem
+Lab 13 tool it needs
+New in that lab
+14
+Recursive Factorial
+base case = a branch (n <= 1);
+mult/mflo; the running product
+jal/jr, $ra, $sp; the product built on
+the way back
+14
+Recursive Fibonacci
+two base cases (else-if ladder); add;
+edge cases
+two recursive calls; saving n and
+F(n−1) across a call
+14
+Both
+base + offset from Lab 12 (0($t0),
+4($t0)); edge cases 0!, 1!, F(0), F(1)
+the same offsets with $sp as base,
+including negative ones
+Recursion = a branch + a call. The base case is
+today’s if; the recursive case is a loop whose
+counter lives on the stack. Iterative factorial’s i
+becomes one stack frame per value of n.
+Readiness check before Lab 14: you can (1) code
+if/else and && from memory, (2) write while and
+count-down loops, (3) check HI after mult, (4)
+trace a loop in a table. If not, redo Programs I and
+K.
+CSA222 · Modern Computer Architecture · Lab 13 — MIPS Assembly III: Branching & Loops
+27 / 29
+
+
+--- PAGE 28 ---
+9 · EXIT
+Exit ticket, and next lab: functions and the stack
+Exit ticket (2 min)
+1. blt $t0,$t1,L: which two real
+instructions?
+2. What does a 32-bit mult for 13! leave in
+LO, and what tells you it overflowed?
+3. andi $t1,$t0,1 with $t0 = −3: what is in
+$t1?
+Lab 14 portal: Recursive Factorial, Recursive
+Fibonacci.
+Teaser: Lab 14 starts here
+fact:
+addi
+$sp, $sp, -8
+# make room
+sw
+$ra, 4($sp)
+# save return address
+sw
+$a0, 0($sp)
+# save n
+# if (n <= 1) return 1
+<- today's branch
+# else return n * fact(n-1) <- a call
+lw
+$a0, 0($sp)
+lw
+$ra, 4($sp)
+addi
+$sp, $sp, 8
+# free the frame
+jr
+$ra
+# return
+Bring Programs I and K and your trace tables. Lab 14
+puts today’s branch and Lab 12’s base-plus-offset onto
+the stack.
+CSA222 · Modern Computer Architecture · Lab 13 — MIPS Assembly III: Branching & Loops
+28 / 29
+
+
+--- PAGE 29 ---
+LAB 13 · ONE-PAGE CHEAT SHEET
+Copy this. Then trace before you run.
+a == b, a != b
+beq a,b,L ; bne a,b,L
+a < b
+slt $at,a,b ; bne $at,$zero,L
+a >= b
+slt $at,a,b ; beq $at,$zero,L
+UNSIGNED
+sltu instead of slt (addresses, lengths)
+IF
+b<opposite> skip ; then-block ; skip:
+IF/ELSE
+b<opp> else ; then ; j end ; else: ... ; end:
+A && B
+b<A fails> skip ; b<B fails> skip ; body ; skip:
+A || B
+b<A holds> body ; b<B fails> skip ; body: ... ; skip:
+WHILE
+L: exit-test ; body ; update ; j L
+COUNT-DOWN
+body ; addi n,n,-1 ; bne n,$zero,L
+SENTINEL
+read ; beq $v0,$zero,done ; use ; j loop
+PRODUCT
+result=1 ; mult r,i ; mflo r (HI!=0: overflow)
+Identities
+sum starts at 0 · product starts at 1 · max starts at arr[0]
+Limits
+signed 32-bit max 2,147,483,647 · 12! fits · 13! overflows (LO = 1,932,053,504)
+Bugs
+inverted exit test · missing j · wrong polarity · mult without mflo
+Sources: MIPS Quick Reference (JHU CS333); MIPS Reference Sheet v1.12 (D. Broman, KTH); ESA Ariane 501 Inquiry Board
+report (19 July 1996); FAA airworthiness directive, Boeing 787 (1 May 2015). Next: Lab 14 (stack and recursion).

@@ -1,0 +1,468 @@
+
+--- PAGE 1 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+1
+MCA / CONTEST 2
+Numerical practice
+36 challenging problems - questions only
+Strictly aligned to the Contest 2 syllabus: pipelining, hazards, prediction and performance, DRAM and
+locality, cache organisation, replacement and write policies, virtual memory, multicore and MESI.
+All question tasks require numerical results, execution schedules, address calculations, or state/traffic
+traces. There are no standalone theory essays. Solutions include the reasoning needed to derive and
+check each result.
+Coverage
+01-04 Pipeline timing, registers and throughput
+05-08 Stalls, forwarding and instruction scheduling
+09-12 Prediction, CPI, IPC, MIPS and Amdahl
+13-16 DRAM, latency, locality and AMAT
+17-20 Cache address fields, associativity and conflicts
+21-24 Replacement, writes, multi-level AMAT and probability
+25-28 Page tables, translation, TLBs and page faults
+29-33 Power scaling, multicore, MESI and coherence traffic
+34-36 Combined numerical design challenges
+Source: Syllabus/003.Contest_2_Syllabus.pdf. This edition adapts the earlier 36-problem set to a numerical-only question
+format. Use matching question numbers across all files.
+
+
+--- PAGE 2 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+2
+Calculation conventions
+KiB/MiB/GiB/TiB are powers of two. GB/s is decimal. Addresses are byte addresses. Cache capacity
+counts data only unless otherwise stated.
+Q5-Q7 use a single-issue, in-order IF-ID-EX-MEM-WB pipeline. WB writes in the first half-cycle; ID reads
+in the second. An ID read can see a same-cycle WB write. Stage outputs are available at the end of their
+stage.
+Full forwarding supplies EX inputs from EX/MEM and MEM/WB. Store data is also forwarded in EX. No
+same-cycle MEM-to-EX path exists, so an immediate load-use dependence needs one stall.
+For finite five-stage sequences, include four fill/drain cycles and count the final instruction through its
+WB/pass-through slot. The common model has no branch delay slots. Basic branches resolve in MEM
+with a three-cycle error penalty; explicit question assumptions override this.
+A local miss rate is conditional on reaching that level. Lookup times are incremental. Base CPI may
+already include hit time. Add stalls only as specified; no overlap is assumed unless explicitly allowed.
+Cold caches/TLBs are stated explicitly. LRU updates on hits and misses; FIFO only on insertion. Each
+MESI and page-fault question defines its own accounting conventions.
+Write the unit with every intermediate result. For traces, decide the hit/miss or prediction using the state
+BEFORE updating it. Several questions intentionally make a lower miss rate or higher IPC a misleading
+guide to total runtime.
+Suggested practice order
+Attempt 4-6 questions per sitting, then check the worked solutions. For a final mixed challenge, solve
+Q34-Q36 without opening the answer file. The first two sections establish exact timing before the later
+multi-topic problems.
+
+
+--- PAGE 3 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+3
+01 / Pipeline foundations
+Finite batches defeat ideal speedup
+The IF, ID, EX, MEM and WB logic delays are 180, 120, 160, 240 and 100 ps. A single-cycle CPU has no
+interstage overhead. A pipelined CPU adds 20 ps to each stage. Ignore hazards.
+(a) Find the single-cycle period and the 5-stage period, first-instruction latency, steady throughput, and
+time for N instructions.
+(b) Split MEM into two 120 ps stages. Recompute these quantities for six stages.
+(c) Find the smallest positive integer N for which each pipeline reaches speedup at least 3.5 over
+single-cycle. Report any target that has no finite solution.
+02 / Pipeline foundations
+Find the optimal stage boundaries
+Seven indivisible logic blocks, in order, have delays [90,130,70,160,80,110,60] ps. Partition them into
+exactly five nonempty contiguous stages; each stage adds 15 ps overhead. You may combine adjacent
+blocks but cannot split or reorder a block.
+(a) Find the minimum possible clock period and give one partition.
+(b) For 64 independent instructions, compare this design with a seven-stage design and a single-cycle
+design with no register overhead. Include fill/drain time.
+
+
+--- PAGE 4 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+4
+03 / Pipeline foundations
+Rebuild the pipeline-register budget
+Adapt the lecture datapath to 64-bit data, a 48-bit PC, 32-bit instructions and 64 architectural registers.
+Sign-extended immediates are 64 bits. Control widths remain EX=4, M=3, WB=2.
+IF/ID carries instruction and PC+4. ID/EX carries all controls, PC+4, two register values, immediate, rt and
+rd numbers. EX/MEM carries remaining controls, branch target, Zero, ALU result, store data and
+destination number. MEM/WB carries remaining controls, memory data, ALU result and destination
+number.
+Compute each register width and their total. Then add an rs number to ID/EX for forwarding comparisons
+and one valid bit to each pipeline register. Compare the final total with the lecture's 389-bit baseline.
+04 / Pipeline foundations
+Laundry with an unequal bottleneck
+A laundry has one washer (30 min/load), one dryer (40 min/load), and one folding station (20 min/load).
+Each machine handles one load at a time, different machines operate concurrently, transfers take zero
+time, and buffering is unlimited.
+For 12 identical loads, find the optimal makespan, individual-load latency, steady throughput and speedup
+over processing all loads serially with no overlap. Then add a second dryer and recompute. Also give
+completion times for loads 1, 2 and 12 in both configurations.
+
+
+--- PAGE 5 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+5
+05 / Hazards and forwarding
+A dependency chain with two load-use interlocks
+Use the common pipeline conventions in the front matter. All store data is selected/forwarded in EX; there
+is no special MEM-stage store-data bypass.
+I1: lw  r1,0(r10)
+I2: add r2,r1,r3
+I3: sub r4,r2,r1
+I4: lw  r5,0(r4)
+I5: add r6,r5,r2
+I6: xor r2,r6,r1
+I7: sw  r2,4(r4)
+I8: add r7,r2,r6
+(a) Give EX cycles, stalls, forwarding sources and total completion time with forwarding.
+(b) Repeat without any forwarding, retaining same-cycle WB-to-ID register-file visibility. Count completion
+at the final instruction's WB.
+06 / Hazards and forwarding
+Schedule a four-iteration kernel
+A loop body, unrolled four times with branch/address-update overhead removed, contains for k=0,1,2,3:
+lw  temp,4k(rA)
+add temp,temp,rC
+sw  temp,4k(rB)
+A and B are disjoint arrays, all addresses are valid, no exceptions or volatile accesses constrain
+reordering, and each output depends only on its corresponding input. Full EX forwarding includes store
+data. Separate instruction/data memories are used.
+Find cycles for the original 12 instructions. Produce a legal stall-free schedule using at most two
+temporary registers. Find the minimum cycle count under single issue.
+
+
+--- PAGE 6 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+6
+07 / Hazards and forwarding
+Dependencies are not all pipeline stalls
+Consider five ALU instructions:
+I1: add r1,r2,r3
+I2: sub r4,r1,r5
+I3: xor r2,r4,r6
+I4: or  r1,r2,r7
+I5: add r8,r1,r4
+List the true RAW edges (from the latest preceding writer), and all WAR and WAW register-name
+constraints. Count each kind. Find total cycles with full forwarding and with no forwarding. State the
+number of WAR and WAW stall cycles required in this in-order five-stage machine.
+08 / Hazards and forwarding
+Remove a structural hazard, pay a clock penalty
+A 200-instruction finite batch incurs exactly 80 instruction-fetch stalls from a unified single-ported
+memory, 24 load-use stall cycles, and six branch mispredictions costing three cycles each. These lost
+cycles are explicitly disjoint and additive. Its five-stage clock is 300 ps.
+A split-memory redesign removes all 80 structural stalls but increases the clock to 330 ps. All other counts
+are unchanged. Compute total cycles, execution times, CPI including fill/drain, speedup, and the largest
+redesign clock period that still wins.
+
+
+--- PAGE 7 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+7
+09 / Branches and performance
+A two-bit predictor can tie a one-bit predictor
+A branch produces T T T N T T N N, repeated twice with no reset. A one-bit predictor begins at N. A
+two-bit saturating predictor begins at 01 (weak N); 00/01 predict N and 10/11 predict T.
+Trace the pre-update states and predictions, count errors for each predictor and for always-T/always-N,
+and give final states. If branches are 25% of instructions and each error costs three cycles, compute
+steady CPI and IPC for all four policies. Base CPI is 1 and no other stalls occur.
+10 / Branches and performance
+Destructive aliasing in the prediction table
+Two static branches A and B map to the same two-bit counter. A is always T and B always N. The
+dynamic order is A,B repeated eight times. Initial state is 01. Updates are immediate, with no speculative
+update complications.
+Compare errors with one shared counter against separate counters, both initially 01. In a 100-instruction
+region containing exactly these 16 branches, compute total cycles and speedup, ignoring fill/drain. Base
+CPI=1 and misprediction penalty=3. How many state bits are required in the two configurations?
+
+
+--- PAGE 8 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+8
+11 / Branches and performance
+An earlier branch decision can lose
+Design M resolves branches in MEM, has a 250 ps clock and a three-cycle misprediction penalty. Design
+D resolves in ID with a 270 ps clock and a one-cycle penalty. Branches are 20% of instructions; predictor
+miss rate is 10% in both. Both designs have 0.06 load-use stall cycles per instruction.
+D additionally stalls one cycle for 25% of branches because their operands are unavailable in ID. These
+extra stalls do not overlap any others. Base CPI=1.
+Compare runtime per instruction and IPC. Find D's break-even clock period at this miss rate. At its actual
+270 ps clock, can any predictor accuracy make D beat M's stated performance?
+12 / Branches and performance
+Misleading MIPS and inverse Amdahl
+Two compiled versions perform the same useful task. A executes 10^9 instructions at CPI=1 and 2 GHz.
+B executes 1.5x10^9 instructions at CPI=0.8 and 2.4 GHz. Compute runtime, IPC and MIPS ratings and
+the runtime speedup of B over A.
+Separately, an original program spends 40% of time in memory operations, 35% in ALU work and 25%
+elsewhere. A redesign speeds memory 2x and ALU work 4x, with no overlap or other changes. Find total
+speedup. Keeping ALU speedup at 4x, what memory speedup is required for total speedup at least 2.5x?
+What is the ceiling as memory speedup tends to infinity?
+
+
+--- PAGE 9 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+9
+13 / Memory wall and locality
+DRAM rows: latency is not bandwidth
+A single open-page DRAM bank starts precharged. Requests to rows A,A,B,B,A,C,C,C are served serially
+with no overlap. tRCD=tCAS=tRP=14 ns and each read burst takes 4 ns after CAS. A row hit costs
+CAS+burst; an initially closed bank needs activation; a row conflict needs precharge and activation. Rows
+stay open after reads.
+Find every request latency, average latency, and average cycles at 3.2 GHz. If reordering is legal and
+requests may be grouped by row, find the minimum total time and savings. Ignore refresh, queues and
+bus turnaround.
+14 / Memory wall and locality
+Double the clock, hit the memory wall
+A CPU has base CPI=1.2, excluding misses. There are 0.02 last-level misses per instruction, each adding
+80 ns with no overlap. The CPU clock increases from 2 to 4 GHz while base CPI and miss frequency
+remain unchanged.
+Compute stall cycles/instruction, total CPI, runtime per instruction and speedup. At 4 GHz, what
+maximum miss frequency achieves at least 1.5x speedup over the original 2 GHz system?
+
+
+--- PAGE 10 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+10
+15 / Memory wall and locality
+Row traversal, column traversal, and blocking
+A row-major 64x64 array contains 4-byte integers and starts on a 64-byte boundary. A cold 4 KiB
+direct-mapped data cache has 64-byte lines. Only array reads use this cache; loop variables and the sum
+remain in registers. No prefetching.
+Count exact misses for (a) row traversal, (b) column traversal, and (c) 8x8 tiled traversal in loop order
+ii,jj,i,j (ii and jj step by 8; i and j cover the tile). Give miss rates for all three traversals and the
+column-to-row miss-count ratio.
+16 / Memory wall and locality
+When a larger block loses despite a lower miss rate
+Compare two caches. A has 64-byte lines and 1 ns hit time. B has 128-byte lines and 1.2 ns hit time.
+Each miss adds 20 ns setup plus line size/16 ns transfer time (bandwidth 16 bytes/ns).
+A fraction x of accesses belong to long aligned sequential 4-byte-integer scans; their miss rates are 1/16
+and 1/32 respectively. Other accesses always miss in either cache. Assume no cross-stream reuse or
+pollution beyond these specified rates.
+Find AMAT at x=0.8, the break-even x, and which design wins on either side. Count hit lookup time on
+misses too.
+
+
+--- PAGE 11 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+11
+17 / Cache organisation
+Tag storage is real storage
+A physically addressed cache uses 48-bit byte addresses, 64 KiB of data, 64-byte lines and four ways. It
+is write-back with one valid and one dirty bit per line. Use an information-minimal exact-LRU encoding of
+ceil(log2(4!)) bits per set. Ignore ECC, coherence bits and implementation padding.
+Find sets, field widths, total storage bits and bytes, and overhead as a percentage of data capacity. Split
+address 0x123456789ABC into tag, index and byte offset. Reconstruct the line base from those fields.
+18 / Cache organisation
+A partitioned cache beats fully associative LRU
+All caches start empty, hold four blocks total, and use LRU where replacement is needed. Trace block
+references:
+0,4,0,4,1,5,1,5,8,0,4,1,5,8
+Compare direct-mapped (4 sets), two-way (2 sets) and fully associative (1 set).
+For each direct/two-way miss classify: first-ever reference is compulsory; otherwise a miss is capacity if
+an equal-capacity fully associative LRU shadow also misses at that reference, or conflict if that shadow
+hits. Give hit/miss strings and counts. Also calculate two-way misses minus fully associative misses.
+
+
+--- PAGE 12 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+12
+19 / Cache organisation
+Reverse engineer a cache from the address split
+A 32-bit byte-addressed cache's address diagram is TAG[31:12], INDEX[11:5], OFFSET[4:0]. Its
+advertised DATA capacity is 16 KiB. It uses write-back, one valid and one dirty bit per line, and the same
+ideal exact-LRU encoding as Q17.
+Derive line size, sets, ways, tag width, comparator count per lookup and total storage bits. Give the
+byte-address stride between different blocks that map to the same set with the same offset. How many
+such blocks fit simultaneously in that set?
+20 / Cache organisation
+Padding cures deterministic thrashing
+A cold 4 KiB direct-mapped cache has 64-byte lines. Two arrays of 256 four-byte integers begin at byte
+addresses A=0 and B=4096. The access order is A[0],B[0],A[1],B[1],...,A[255],B[255]. Other data do not
+use the cache.
+Count misses, then repeat if B is moved to 4160. Repeat the original layout with a two-way cache of the
+same data capacity and line size. With lookup 1 ns and extra miss penalty 50 ns, compute average
+access time and speedup for each fix. Give the miss rate for each configuration.
+
+
+--- PAGE 13 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+13
+21 / Replacement and writes
+Belady anomaly and an optimal yardstick
+Trace 1,2,3,4,1,2,5,1,2,3,4,5 through initially empty fully associative caches of capacity three and four
+blocks. For each capacity, compute FIFO, LRU and Belady OPT miss counts and hit/miss strings.
+For FIFO, hits do not change queue order. For OPT, ties among blocks never used again may be broken
+by evicting the lowest-numbered block. Calculate the change in misses when capacity rises from three to
+four for each policy.
+22 / Replacement and writes
+Count write traffic in bytes, not just transactions
+A cold two-line direct-mapped cache has 64-byte blocks. References below use BLOCK numbers; every
+W modifies one four-byte word:
+R0,W0,W2,W2,R0,W1,R1,W3,R1.
+Compare write-back/write-allocate with write-through/no-write-allocate. Count hits, misses, full-block
+memory reads, memory writes, and total transferred bytes. No write combining, no hidden fills on bypass
+stores, no partial-line fetch optimization. Finally flush any resident dirty lines and include their traffic. Show
+cumulative traffic after each reference.
+
+
+--- PAGE 14 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+14
+23 / Replacement and writes
+Three levels, dirty victims, and a traffic funnel
+A serial cache hierarchy has incremental lookup times L1=1 ns, L2=4 ns, L3=12 ns. Local miss rates are
+4%,25%,40%. A DRAM refill adds 80 ns. Every L3 miss evicts a valid line; 30% of victims are dirty, and
+each dirty write-back adds another 80 ns before the refill. No write buffer or overlap.
+Find AMAT. Out of 10^6 processor accesses, give accesses reaching each level, DRAM refill count,
+write-back count and DRAM data bytes for 64-byte lines. Ignore write-back lookups/traffic at upper levels
+and count only the specified L3 victims. What AMAT results if an ideal separate write-back path
+completely hides the dirty-victim delay?
+24 / Replacement and writes
+Expected damage from random replacement
+A full four-way set initially contains hot block A plus three other blocks. Each epoch accesses three
+never-before-seen blocks mapping to this set, then accesses A. There are 100 epochs. Random
+replacement independently chooses one of the four ways on every miss, including an A miss; hits do not
+change contents. Every epoch begins with A resident because its preceding A access loaded or hit it.
+Find A's miss probability per epoch, expected A misses, and expected total misses. Compare exact LRU
+on the same full initial state, with A initially most recently used. Find the probability that A survives all 100
+epochs without a miss.
+
+
+--- PAGE 15 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+15
+25 / Virtual memory and TLBs
+Sparse four-level page tables
+A machine has 48-bit virtual addresses, 40-bit physical addresses, 4 KiB pages and 8-byte PTEs. Page
+tables are four levels, each table occupies one 4 KiB page and each index is 9 bits. No huge pages.
+A process maps every page in [0,6 MiB), and one additional page beginning at virtual address 1 TiB. No
+other pages are mapped. Allocate only necessary page-table pages, including the root; intermediate
+entries directly point to the next table.
+Find VPN/PFN/offset widths, flat-page-table size, mapped-data-page count, and the exact number of
+table pages at each level. Exclude mapped data from table storage.
+26 / Virtual memory and TLBs
+Translate, then separate TLB conflicts from faults
+With 32-bit VAs, 36-bit PAs and 4 KiB pages, a valid writable PTE maps VPN 0x12345 to PFN 0xABCD.
+Translate VA 0x12345ABC. If the flat table begins at physical 0x00100000 and PTEs occupy 8 bytes, find
+that PTE's physical address.
+Separately, a cold four-entry TLB is two-way with two sets, indexed by VPN mod 2, using LRU. Trace
+VPNs 0,2,4,0,2,4. All pages are resident and permitted. Compare misses with a cold fully associative
+four-entry LRU TLB.
+A second process maps VPN 0x12345 to PFN 0x123. Translate the same VA there and calculate the
+difference between the two physical addresses.
+
+
+--- PAGE 16 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+16
+27 / Virtual memory and TLBs
+Rare faults dominate effective access time
+A serial TLB lookup takes 1 ns. Data access takes 50 ns after translation. A TLB hit rate of 98% is
+measured over references; every TLB miss performs four dependent PTE reads, each 50 ns. There are
+no page-walk-cache hits, and no second TLB lookup charge on a successful walk.
+For each reference independently, a page fault adds an EXTRA 8 ms on top of this baseline cost,
+including all fault detection, victim handling and restart work not already charged. Fault probability is
+10^-6.
+Find baseline EAT, EAT including faults, and the largest fault probability for EAT <=60 ns. If context
+switching reduces TLB hit rate to 90%, recompute EAT with the original fault probability.
+28 / Virtual memory and TLBs
+Nominal TLB reach can be useless
+A 64-entry TLB has 16 sets, four ways, LRU and 4 KiB pages. A program repeatedly accesses one byte
+at addresses k x64 KiB, for k=0..31 in that order, for 100 passes. The TLB is cold. The data cache always
+hits in 2 ns after translation, TLB lookup costs 1 ns, and each TLB miss adds 80 ns, with no overlap or
+faults.
+Find nominal reach, actual misses and EAT. Compare fully associative 64-entry LRU. Then remap the
+same virtual range with a 2 MiB page; assume an initially empty huge-page TLB can retain this translation
+and the same 80 ns miss cost. Find its misses and EAT.
+
+
+--- PAGE 17 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+17
+29 / Multicore and MESI
+Voltage, leakage, multicore and energy
+One core runs at 3 GHz and 1 V, using 60 W dynamic power plus 10 W leakage. A smaller operating
+point is 2.4 GHz and 0.8 V, with the same effective switched capacitance and 8 W leakage per core.
+Compare two slow cores with one original core for power, ideally parallel throughput and energy per fixed
+useful task. How many slow cores fit a 140 W budget?
+For that maximum core count, evaluate a task whose original runtime is 10% serial and 90% perfectly
+parallel. All cores remain powered at their stated total operating power for the whole task. Give speedup
+and energy ratio to the original one-core run.
+30 / Multicore and MESI
+Dennard scaling with and without voltage scaling
+A process shrink multiplies each linear transistor dimension and capacitance per transistor by s=0.7, so
+transistor density rises by 1/s^2. Under ideal constant-field scaling, voltage scales by s and frequency by
+1/s. Switching activity is unchanged; ignore leakage.
+Find per-transistor dynamic power and power-density ratios. Then repeat if voltage cannot shrink but
+frequency still scales by 1/s. To retain original power density in this voltage-stuck case, what fraction of
+transistors may switch at that frequency? Alternatively, if all transistors switch, what maximum frequency
+ratio is allowed?
+
+
+--- PAGE 18 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+18
+31 / Multicore and MESI
+Three-core MESI with data values and dirty intervention
+Use atomic, serialized MESI transactions. Three private write-back/write-allocate caches start I for line X;
+memory X=0. A read of an unshared line grants E. An M owner responding to another core's BusRd
+supplies the line, updates memory and becomes S. A write miss uses BusRdX, invalidates all sharers and
+ends M. S writes use BusUpgr. E->M is silent. Evicting M writes memory.
+Trace: C0 reads X; C0 writes 1; C1 reads; C2 writes 2; C0 reads; C1 writes 3; C1 evicts; C2 reads.
+Give all states, memory and returned values after each action. Count BusRd, BusRdX, BusUpgr, dirty
+flushes and 64-byte cache fills. Ignore other lines.
+32 / Multicore and MESI
+False sharing creates ownership ping-pong
+Two cores each update a different eight-byte counter. Counters share one 64-byte cache line and start
+uncached. The exact schedule alternates one store by C0 and one by C1 until each has made 1000
+stores. Every write miss or ownership transfer uses one 8-byte control request and one 64-byte data
+transfer. No other messages or final flush are counted; all transactions are serialized.
+Compare total requests, data bytes and control+data bytes with a padded layout placing counters in
+different lines. Find bandwidth-only lower bounds at 16 GB/s (decimal), and separate transaction-latency
+bounds if each transaction takes 40 ns. Report both bounds separately.
+
+
+--- PAGE 19 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+19
+33 / Multicore and MESI
+Directory capacity and coherence message scaling
+A 64-core system tracks 64 MiB of memory in 64-byte lines. A full-map directory uses one sharer bit per
+core and two additional state bits per line, densely packed with no padding.
+Find directory storage and overhead relative to tracked data. Each of 100,000 writes upgrades a line
+currently shared by four cores, including the writer. Compare snooping against a directory: snooping
+delivers an invalidation to all 63 other caches; the directory targets only the three other sharers. Each
+actual sharer sends one acknowledgement. Every delivery or acknowledgement is 8 bytes. Exclude the
+writer-to-directory request and final grant in both models. Count deliveries, acknowledgements and total
+bytes.
+34 / Integrated challenge
+Everything stalls: pipeline, hierarchy and translation
+A long run executes 10^8 instructions at 2 GHz. Base CPI=1 includes L1 hit processing but excludes all
+listed stalls. Loads are 30%, stores 10%, branches 20%. Exactly 20% of loads cause one load-use stall.
+Branch miss rate=10%, penalty=3 cycles.
+I-cache miss rate=1%; D-cache miss rate=4%. An L1 miss adds L2 lookup 10 cycles, then, on 20% of L2
+accesses, another 100 cycles for memory. Instruction-TLB miss rate is 0.2% per instruction fetch;
+data-TLB miss rate is 1% per load/store. Each TLB miss adds 80 cycles. All penalties are additive, with
+no overlap, write-backs or page faults.
+Compute CPI, IPC and runtime. Increase clock to 2.5 GHz: logic/base CPI, load-use and branch cycles
+are unchanged; L2, memory and page-walk PHYSICAL times stay fixed. Recompute runtime and actual
+speedup.
+
+
+--- PAGE 20 ---
+CONTEST 2 / NUMERICAL PRACTICE / 36 PROBLEMS
+20
+35 / Integrated challenge
+Amdahl meets a shared bandwidth ceiling
+A task takes one second on one core and is 5% serial. Perfectly scaling parallel work would demand 2
+GB/s per active core, but shared memory supplies only 12 GB/s. Model effective parallel cores as
+min(n,6), while the serial part always runs at original one-core speed. There is no other overhead.
+For integer n from 1 to 16, runtime is 0.05+0.95/min(n,6) seconds and chip power is 20+5n watts,
+constant throughout the run. Find the fastest useful core count, maximum speedup, and minimum-energy
+core count. Is 5x speedup possible? With 16 cores available, what bandwidth is needed for 6x speedup in
+the same model?
+36 / Integrated challenge
+The better AMAT design barely wins the program
+A program has 0.4 data accesses per instruction, no instruction-cache misses and no other stalls. Design
+A has a 0.4 ns clock, base CPI=1 including a one-cycle L1 hit, and data miss rate=6%. Each data miss
+adds a fixed physical 20 ns beyond the lookup.
+Design B has a 0.45 ns clock, data miss rate=3%, but every data access takes two cycles instead of one.
+Model this as an extra 0.4 cycles/instruction added to base CPI. Miss service still adds 20 ns; no overlap
+occurs.
+Compare data AMAT, CPI and total runtime per instruction. Find overall speedup and the largest B clock
+period that can tie or beat A, keeping these cycle-count assumptions and miss rates fixed.

@@ -1,0 +1,727 @@
+
+--- PAGE 1 ---
+C SA 2 2 2 · M O D E R N CO M P U T E R A RC H I T EC T U R E
+Lecture 24 · The final lecture
+Real Chips,
+Real Consequences,
+What Comes Next
+How everything we built combines in real products, where 
+it broke, what it costs the world, and where you can take it 
+from here.
+Brijesh Shukla · Newton School of Technology
+Silicon wafers, 2 to 8 inches across. Each square on a wafer becomes one chip. Wikimedia Commons.
+
+
+--- PAGE 2 ---
+CSA222 · Modern Computer Architecture · Lecture 24
+02
+From one transistor to 80 billion
+Every layer of this journey is something you now understand.
+1947
+The first transistor
+1 switch
+Bell Labs. A replica of the original.
+1971
+Intel 4004
+2,300
+transistors
+The first single-chip microprocessor.
+2010
+NVIDIA GF110
+3 billion
+transistors
+The GTX 580 chip that trained 
+AlexNet.
+2022
+NVIDIA H100
+80 billion
+transistors
+Pictured: its older sibling, the A100 
+chip.
+
+
+--- PAGE 3 ---
+50 years: 35 million times more transistors
+Transistors on one chip, on a log scale (each grid line is 10× the one below).
+CSA222 · Modern Computer Architecture · Lecture 24
+03
+2,300
+transistors in the Intel 4004 (1971)
+80,000,000,000
+transistors in an NVIDIA H100 (2022)
+And yet…
+every one of those 80 billion is still a 
+switch, wired into gates, adders, 
+registers, pipelines and caches. Exactly 
+the layers you studied, stacked very 
+high.
+This growth (Moore's law) is why architecture matters: the tricks change every decade, the ideas underneath do not.
+
+
+--- PAGE 4 ---
+PA R T 1
+1
+Real chips mix 
+everything
+Real products don't pick ONE kind of core. They 
+combine several, each shaped for a different job, on 
+the same chip.
+Apple M1 (2020): the main chip (CPU, GPU, Neural Engine), with its memory chips right beside it in one 
+package. Wikimedia Commons.
+
+
+--- PAGE 5 ---
+Not all cores are equal, on purpose
+For most of this course we imagined "the CPU". A real phone chip is a whole team.
+CSA222 · Modern Computer Architecture · Lecture 24
+06
+THE PICTURE IN OUR HEADS
+CPU
+one kind of core,
+doing everything
+Simple to think about. Wasteful in practice: the same big core wakes 
+up to check email and to run a game.
+THE REAL PICTURE (A PHONE CHIP)
+big cores
+LITTLE cores
+GPU
+Neural engine (NPU)
+camera
+security
+shared memory
+Each unit is the best design for ONE kind of work: the four flavours 
+from Lecture 23, plus a few specialists.
+This is "heterogeneous computing": different kinds of processors in one system. It describes almost every device you own.
+
+
+--- PAGE 6 ---
+big.LITTLE: a truck and a scooter
+Phone chips pair a few powerful cores with several efficient ones, and switch between them all day.
+CSA222 · Modern Computer Architecture · Lecture 24
+07
+POWER NEEDED vs SPEED (illustrative)
+speed →
+↑ power
+big cores: the truck
+Fast, wide, out-of-order. Opening an app, a game, a heavy 
+web page. Burns a lot of power.
+LITTLE cores: the scooter
+Small and simple. Music, messages, background sync. Sips 
+the battery.
+Real examples
+• Arm big.LITTLE (2011) started it in phones
+• Intel P-cores + E-cores in PCs (2021)
+• Apple A17 Pro: 2 performance + 4 efficiency cores
+Both kinds run the SAME instructions, so any program can move between them. The power wall (Lecture 21) is why this exists.
+
+
+--- PAGE 7 ---
+One chip, one memory: no more copying
+Apple-style "unified memory": the CPU, GPU and neural engine all use the same RAM.
+CSA222 · Modern Computer Architecture · Lecture 24
+08
+Separate chips, separate memories
+CPU
+GPU
+CPU RAM
+GPU RAM
+copy!
+Typical gaming PC: data is copied across a cable (PCIe) before the GPU 
+can touch it. Slow, and costs energy.
+One chip, one shared memory
+CPU
+GPU
+NPU
+ONE shared RAM
+Apple M-series and phone chips: every unit reads the same bytes in 
+place. No copy, less energy.
+Remember: moving data costs more than computing on it (Lecture 23). Unified memory simply removes a whole trip.
+
+
+--- PAGE 8 ---
+CSA222 · Modern Computer Architecture · Lecture 24
+09
+Server racks in a data centre. Wikimedia Commons.
+The data centre: a whole building of 
+different chips
+Each request you send to an AI app passes through several kinds of processor.
+CPU
+the manager: runs the operating system, splits up 
+jobs, talks to storage
+GPU
+the workforce: trains AI models, thousands of cores 
+in parallel
+TPU / AI chip
+the specialist: matrix maths for running models at 
+huge scale
+DPU
+the postal service: a chip just for moving network 
+data, so the CPU doesn't have to
+The CPU stopped being "the computer". It is now the coordinator of a 
+team.
+
+
+--- PAGE 9 ---
+Who decides what runs where?
+You never write "run this on the little core". Two layers of software decide for you.
+CSA222 · Modern Computer Architecture · Lecture 24
+10
+FOLLOW ONE PHOTO THROUGH YOUR PHONE
+Camera unit
+captures raw pixels
+Neural engine
+finds faces, sharpens, 
+removes noise
+GPU
+applies filters to millions of 
+pixels
+big CPU core
+saves the file, updates the 
+gallery app
+LITTLE core
+uploads to the cloud quietly 
+later
+The OS scheduler
+Picks a big or LITTLE core for each thread, many times a second. 
+Watches battery, temperature and how urgent the work is.
+Libraries and drivers
+Decide whether work goes to the CPU, GPU or neural engine at 
+all. Your camera app just asks: "enhance this photo".
+Good hardware design includes good software that hides it. Programmers get the speed without the headache.
+
+
+--- PAGE 10 ---
+PA R T 2
+2
+Who pays for our 
+speed?
+Every chip in this course has a life before it reaches 
+your hand, and after it leaves. Let's follow one chip, 
+and meet the people who pay for it.
+Workers burn cables for copper at Agbogbloshie, Accra, Ghana (2019). Photo: Muntaka Chasant, CC 
+BY-SA 4.0.
+
+
+--- PAGE 11 ---
+CSA222 · Modern Computer Architecture · Lecture 24
+24
+The life of one chip: five stops
+At every stop, someone pays. It is almost never the person holding the phone.
+1
+MONUSCO, CC BY-SA 2.0
+THE MINE
+DR Congo
+TAKES
+Cobalt, tin, tantalum, tungsten
+WHO PAYS
+Miners, including children
+2
+Wikimedia Commons
+THE FAB
+Taiwan
+TAKES
+Tonnes of ultra-pure water
+WHO PAYS
+Farmers during a drought
+3
+Wikimedia Commons
+THE DATA CENTRE
+Everywhere
+TAKES
+Electricity and cooling water
+WHO PAYS
+Towns in dry places
+4
+V. Campanato/ABr, CC BY 3.0 BR
+THE HIDDEN WORKERS
+Kenya
+TAKES
+People who clean the AI's data
+WHO PAYS
+Workers on $1–2 an hour
+5
+Jcaravanos, CC BY-SA 4.0
+THE DUMP
+Ghana
+TAKES
+Old phones, burned for copper
+WHO PAYS
+Children's lungs
+Computer architecture decides how much each stop has to give. That is why this belongs in our course.
+
+
+--- PAGE 12 ---
+CSA222 · Modern Computer Architecture · Lecture 24
+25
+S T O P 1 · T H E M I N E
+It starts with a hole in the ground
+Rubaya coltan mine, eastern DR Congo. Every dot is a person.
+Rubaya coltan mine, DR Congo (2014). Photo: MONUSCO, CC BY-SA 2.0.
+~ 3 of every 4
+kilograms of the world's cobalt are mined in DR Congo (2024). It is in 
+every phone and laptop battery.
+~ 40,000
+children work in mines in southern DR Congo (UNICEF estimate). Some 
+are as young as six.
+On the boards we studied
+Tin holds every solder joint. Tantalum makes the tiny capacitors 
+next to the chip. Coltan (tantalum ore) and tin are dug from mines 
+like this one.
+The US Department of Labor reports children mining tin, tantalum and tungsten ore in DR Congo.
+
+
+--- PAGE 13 ---
+These are the hands at the very start of our course.
+Left: children and adults at an artisanal mine in Kailo, DR Congo. Right: a miner holds wolframite, the ore of tungsten.
+Photos: Julien Harneis, CC BY-SA 2.0, Wikimedia Commons (2007).
+CSA222 · Modern Computer Architecture · Lecture 24
+26
+
+
+--- PAGE 14 ---
+CSA222 · Modern Computer Architecture · Lecture 24
+27
+S T O P 2 · T H E F A B
+Taiwan, 2021: chips or rice?
+Where most of the world's most advanced chips are made.
+Shimen Reservoir, Taiwan, almost empty, May 2021. Photo: Office of the President (Taiwan), CC BY 2.0.
+The worst drought in over 50 years
+In 2021, for the first time since 1964, no typhoon reached 
+Taiwan. Reservoirs dried up.
+74,000 ha
+of farmland had its irrigation shut off: about a fifth of Taiwan's 
+irrigated land.
+63,000 t
+of water a day for TSMC's Hsinchu fabs (2019). Enough for 4.6 
+lakh people at India's city standard of 135 L/day.
+"TSMC and those semiconductor guys, they don't feel any of this at all. We farmers 
+just want to be able to make an honest living."
+Tian Shou-shi, 63, rice farmer (Associated Press, 2021)
+TSMC trucked in water to keep its fabs running. Farmers were paid 
+compensation, and the government called it the least-bad choice. 
+Someone still lost a season.
+Every wafer is rinsed again and again in ultra-pure water between steps. A drought is a chip-design problem.
+
+
+--- PAGE 15 ---
+Stop 3 · The data centre: the power bill
+In Lecture 21 one chip hit a power wall. Now whole buildings do.
+CSA222 · Modern Computer Architecture · Lecture 24
+28
+415 TWh
+2024
+945 TWh
+2030 (projected)
+electricity used by the world's data centres (IEA, 2025)
+~1.5%
+of all the world's electricity went to data 
+centres in 2024
+≈ Japan
+the 2030 figure is about what all of Japan uses 
+in a year today
+Same physics, more zeros
+Power ∝ C × V² × f, for one chip or a million. 
+Every joule our tricks save also comes off the 
+grid.
+Cooling units on a data centre roof. Photo: Rsparks3, CC0.
+Training GPT-3, once (2020)
+10,000 GPUs for about 15 days
+1,287 MWh = 12.87 lakh units
+552 tonnes of CO₂ (Patterson et al., 2021)
+And that is before a single person asks it a question. Newer models are far larger.
+
+
+--- PAGE 16 ---
+CSA222 · Modern Computer Architecture · Lecture 24
+29
+S T O P 3 · T H E D A T A C E N T R E
+AI is thirsty
+Most data centres cool their servers by evaporating water. Evaporated water is gone from the local river.
+700,000 litres
+of fresh water evaporated to train GPT-3 once (estimate: Li et al., UC Riverside). That 
+is a year of drinking water for 640 people.
+23 billion litres
+evaporated in 2023 by one tech giant's own data centres, nearly 80% of it drinkable 
+water. Google says 31% of its fresh water came from water-scarce areas.
+4.2 – 6.6 billion m³
+of water AI could withdraw in 2027: more than 4 to 6 Denmarks use in a year, or half 
+the UK (Li et al.).
+Server racks. Wikimedia Commons.
+The Dalles, Oregon (USA)
+Google's data centre there uses over a quarter of the whole city's water. 
+The town learned this only after a local newspaper fought in court to 
+make the number public.
+Water use was long kept quiet. Researchers called it AI's "secret water footprint".
+
+
+--- PAGE 17 ---
+CSA222 · Modern Computer Architecture · Lecture 24
+30
+W H E N T H E D A T A C E N T R E C O M E S T O A D R Y P L A C E
+"Why is the water so salty?"
+A schoolchild asked Uruguay's President this in 2023.
+Paso Severino reservoir: June 2022 (left) vs June 2023 (right). Contains modified Copernicus Sentinel-2 data.
+Montevideo, 2023: the worst drought in 74 years. The main 
+reservoir fell to a few per cent of capacity.
+To keep taps running, salty estuary water was mixed into 
+drinking water. Many families could not afford bottled water.
+That same year, Google planned a data centre near the capital 
+that would use millions of litres a day. Protesters called it 
+"pillage".
+Google said the project was exploratory and it was revising the 
+design. In Chile, residents went to court in 2020; Google 
+committed to other cooling.
+Data centres go where land and power are cheap. Very often, that is exactly where water is already short.
+
+
+--- PAGE 18 ---
+Meanwhile, 2.1 billion people have no safe 
+drinking water
+A girl collects water in Kuria, Kenya (2026). Photo: Queen Asali, CC BY-SA 4.0.
+1 in 4 people
+on Earth lack safely managed drinking water. 106 million drink 
+straight from rivers, ponds and streams (WHO/UNICEF, 2025).
+250 million
+children in sub-Saharan Africa go to schools with no basic drinking 
+water. Only 46% of schools there have it (WHO/UNICEF, 2026).
+Girls at a well (Pharouqenr) and at a hand pump (Danjuma Anthony), Nigeria. CC BY-SA 4.0.
+Women and girls do most of this carrying. Many in sub-Saharan Africa spend 
+over 30 minutes every day just collecting water.
+CSA222 · Modern Computer Architecture · Lecture 24
+31
+
+
+--- PAGE 19 ---
+CSA222 · Modern Computer Architecture · Lecture 24
+32
+S T O P 4 · T H E H I D D E N W O R K E R S
+The people behind the "magic"
+AI does not run on chips alone. It runs on people the users never see.
+Kibera, Nairobi, Kenya. Photo: Valter Campanato/ABr, CC BY 3.0 BR.
+To make ChatGPT less toxic, OpenAI's contractor Sama hired workers in Kenya 
+(2021–22) to read and label tens of thousands of the internet's most disturbing 
+texts, so the AI could learn to refuse them.
+$1.32 – $2
+take-home pay per hour (TIME, 2023). 
+Sama says $1.46–$3.74.
+$12.50
+per hour, per worker: what OpenAI paid 
+Sama, says the contract TIME saw.
+"That was torture."
+A Sama worker, describing the job to TIME. All four workers TIME interviewed said 
+they were mentally scarred.
+OpenAI said it did not set the productivity targets, and that Sama managed the pay and the counselling.
+The cheapest part of the AI supply chain is a human being in a poorer country.
+
+
+--- PAGE 20 ---
+CSA222 · Modern Computer Architecture · Lecture 24
+33
+S T O P 5 · T H E D U M P
+Your old phone does not disappear
+It goes to someone's neighbourhood. Agbogbloshie, Accra, Ghana.
+Agbogbloshie, 2019. Photo: Muntaka Chasant, CC BY-SA 4.0.
+Left: Fairphone, CC BY-SA 2.0. Right: Muntaka Chasant, CC BY-SA 4.0.
+62 million t
+of e-waste in 2022. Only 22% 
+properly recycled (UN, 2024).
+18 million
+children and teens, some as young as 5, 
+work in industries that include waste 
+processing (WHO).
+Why children? WHO reports that parents often give them e-waste work because "their small hands are more dexterous". Burning cables to get the copper releases 
+lead and mercury, which can damage how a child's brain develops.
+By 2030: 82 million tonnes a year, if nothing changes. Up to 12.9 million women also work in informal waste.
+
+
+--- PAGE 21 ---
+Who profits, who pays
+Two numbers, in US dollars per year. Look at them side by side.
+CSA222 · Modern Computer Architecture · Lecture 24
+34
+Safe water and toilets for EVERY person on Earth
+$114 billion
+World Bank estimate of the yearly cost to reach the UN goal by 2030
+Spent by Amazon, Alphabet, Meta and Microsoft in 2025
+$410 billion
+on buildings and equipment, mostly AI data centres
+Planned by the same four companies for 2026
+$725 billion
+company guidance, early 2026
+≈ 6×
+One year of planned AI 
+building is about six years of 
+safe water for everyone.
+Not one villain. Rational choices 
+in a race worth trillions, where 
+water, children and Africa are not 
+on the spec sheet.
+Engineers write the spec sheet. What we leave off it, somebody else pays for.
+
+
+--- PAGE 22 ---
+So what is computer architecture really for?
+Not only the fastest chip. The question grows with every stop we visited.
+CSA222 · Modern Computer Architecture · Lecture 24
+35
+How fast?
+…per watt?
+…per litre?
+…per rupee?
+…per year of life?
+…for whom?
+Waste less energy per answer
+Specialised engines (TPU), LITTLE cores, less data movement. Moving 
+data costs more than the maths (Lecture 23).
+Cool without drinking the river
+Closed-loop cooling: Microsoft's 2024 design evaporates no water 
+for cooling, saving over 125 million litres per data centre per year.
+Build where water and clean power exist
+Choose sites by water stress, not only by cheap land and tax breaks.
+Make devices last
+Repairable, upgradable, long software support. Some phones now 
+promise 7 years of updates.
+Design for the ₹8,000 phone
+Efficient chips and lean software, so the poorest users are not locked 
+out.
+Pay and protect everyone in the chain
+Traceable minerals, safe recycling, fair pay and care for data workers.
+Architecture decides who the chip is fast FOR, and who pays for that speed. Every one of these is a decision you could make.
+
+
+--- PAGE 23 ---
+O N E M I N U T E O F S I L E N C E
+Who paid for the phone 
+in your pocket?
+Think of the five stops: the mine, the fab, the data centre, the hidden 
+workers, the dump. Then tell the person next to you one thing you 
+would design differently.
+The fastest chip is not the best chip. The best chip is 
+one the whole world can afford.
+A girl fetching water, South Sudan (2021). Photo: Lomoraronald, CC BY-SA 4.0.
+CSA222 · Modern Computer Architecture · Lecture 24
+36
+
+
+--- PAGE 24 ---
+PA R T 3
+3
+The whole course, 
+connected
+From one switch to a data centre. Let's see every 
+module as one machine, and the four ideas that kept 
+coming back.
+An 8-core Intel processor under a microscope. Photo: Fritzchens Fritz, CC0.
+
+
+--- PAGE 25 ---
+The whole stack: everything you built
+Each layer rests on the one below it. Read it from the bottom up.
+CSA222 · Modern Computer Architecture · Lecture 24
+29
+Transistors → logic gates
+AND, OR, NOT, NAND
+M1
+Arithmetic
+adders, multiplexers, the ALU
+M1–2
+Sequential logic
+flip-flops, registers, state machines
+M2
+Instruction set (ISA)
+the contract between software and hardware
+M3
+The CPU
+datapath, pipelining, branch prediction, out-of-order
+M4
+Memory
+caches, AMAT, virtual memory, TLB
+M5
+Parallelism
+multicore, coherence, consistency, SIMD, GPU, TPU
+M6
+Real systems
+phone chips, data centres, security, cost
+today
+each layer
+built on the
+one below
+You can now explain a 
+phone chip from the 
+transistor up. Very few 
+people can.
+Abstraction: each layer hides the messy details of the one below, so the layer above can stay simple.
+
+
+--- PAGE 26 ---
+CSA222 · Modern Computer Architecture · Lecture 24
+37
+The whole course in five sentences
+If you remember nothing else, remember these.
+01
+Every computation, however complex, comes down to Boolean logic: gates made of transistors.
+02
+A CPU is a disciplined machine that turns instructions into control signals, made fast by pipelining, prediction and 
+out-of-order execution.
+03
+The memory hierarchy exists because locality is real: programs reuse recent data and nearby addresses.
+04
+Parallelism comes in many shapes (cores, SIMD lanes, GPU threads, systolic arrays), each an answer to "how do I do more 
+per tick?"
+05
+Real chips are heterogeneous, imperfect and expensive to the planet. Architecture is never just technical.
+You started this course with a transistor. You finish it able to explain how a data centre thinks.
+
+
+--- PAGE 27 ---
+PA R T 4
+4
+What comes next
+This was the last lecture of the course, not the end of 
+the subject. If any part of it excited you, here is where 
+it leads.
+Inside a chip factory: robots moving wafers between machines. Wikimedia Commons.
+
+
+--- PAGE 28 ---
+Where the field is heading
+Five directions where the next ten years of jobs and research will come from.
+CSA222 · Modern Computer Architecture · Lecture 24
+39
+AI hardware
+GPUs, TPUs, phone 
+NPUs. Every company 
+wants faster, cheaper 
+chips for AI.
+builds on: Lecture 23
+Chiplets & 3D 
+stacking
+Building chips from 
+LEGO-like pieces, and 
+stacking memory right 
+on top (like HBM).
+builds on: memory, HBM
+Open hardware: 
+RISC-V
+A free, open instruction 
+set. Anyone can design 
+a CPU for it, with no 
+licence fee.
+builds on: Module 3 (ISA)
+Secure by design
+After Spectre, security 
+is a first-class design 
+goal, not an 
+afterthought.
+builds on: today
+Energy-efficient 
+computing
+Performance per watt is 
+the number that 
+matters now, from 
+phones to data centres.
+builds on: Lecture 21
+Notice that every one of these builds directly on something you studied this semester.
+
+
+--- PAGE 29 ---
+CSA222 · Modern Computer Architecture · Lecture 24
+40
+India's chip moment, and why it's yours
+For decades India designed chips for others. Now it is starting to build them too.
+~20%
+of the world's chip-design engineers already 
+work in India (MeitY)
+10
+semiconductor projects approved under the 
+India Semiconductor Mission (to Sept 2025)
+₹76,000 cr
+committed by the government to build India's 
+chip industry
+Vikram 3201 (2025)
+A 32-bit processor designed and made in India by ISRO's Semi-Conductor Laboratory, built for rockets 
+and spacecraft.
+Fabs and packaging plants
+Tata–PSMC's fab at Dholera and Micron's plant at Sanand in Gujarat, plus several chip-packaging units.
+Design centres next door
+Intel, AMD, NVIDIA, Qualcomm, Arm and Texas Instruments all design chips in Bengaluru and Hyderabad.
+
+
+--- PAGE 30 ---
+Six careers this course opens
+What each job does all day, and the one skill to start with.
+CSA222 · Modern Computer Architecture · Lecture 24
+41
+RTL design engineer
+Writes the hardware itself in Verilog / 
+SystemVerilog: ALUs, caches, pipelines.
+Start: Verilog on HDLBits
+Design verification
+Tries to break the design before it's 
+manufactured. India's largest chip-hiring area.
+Start: SystemVerilog testbenches
+Physical design
+Turns the design into a real layout of billions of 
+transistors that meets speed and power targets.
+Start: digital design basics, timing
+Performance architect
+Models future chips in software and decides how 
+big the caches, predictors and cores should be.
+Start: C++, a simulator like gem5
+GPU / AI systems engineer
+Makes AI and graphics code run fast on GPUs and 
+accelerators.
+Start: CUDA, memory-access patterns
+Hardware security
+Finds and fixes the next Spectre: side channels, 
+secure enclaves, attacks on chips.
+Start: caches + C + curiosity
+
+
+--- PAGE 31 ---
+CSA222 · Modern Computer Architecture · Lecture 24
+54
+F R O M A FA R
+U P C L O S E
+Wafers: Wikimedia Commons. Chip die: Fritzchens 
+Fritz, CC0.
+Excellence is beautiful from afar, but 
+brutal up close.
+Jean-Paul Sartre once wrote, "If a victory is told in detail, 
+one can no longer distinguish it from a defeat."
+And how strange: victory does not change what a man suffered, 
+only whether we praise his sacrifices as admirable or condemn 
+them as foolish.
+A wafer looks like a jewel. Up close, it is years of failed experiments, sleepless debugging and a 
+thousand tiny decisions that had to be right.
+
+
+--- PAGE 32 ---
+CSA222 · Modern Computer Architecture · Lecture 24
+55
+Before you go
+Twenty-four lectures ago, a computer was a box that ran your code. Now you know what is inside 
+it: switches, gates, a pipeline making guesses, caches quietly predicting what you'll need next.
+Today you also saw what is outside it: the miner, the farmer, the girl walking for water, the worker 
+in the smoke. Those are not someone else's problems. They are engineering problems still waiting 
+for their engineers.
+I won't pretend that path is easy. Excellence is beautiful from afar and brutal up close: the bug at 2 
+a.m., the idea that refuses to click, the test you fail before you pass. Told in detail, every victory 
+looks like a defeat. Walk that path anyway.
+The world does not need more people who can only use a chip. It needs people who can build one 
+that wastes less, lasts longer and reaches everyone. Beyond yourself, beyond our country, for the 
+whole planet.
+Some of you will be those engineers. Go and be one. My door, and my inbox, stay open.
+— Brijesh
+US Navy photo, public domain.
+
+
+--- PAGE 33 ---
+END OF CSA222 · MODERN COMPUTER ARCHITECTURE
+You built the whole thing.
+Now go build what comes next.
+24 lectures · 6 modules · one idea: simple rules, stacked carefully, build extraordinary machines.
+THANK YOU
+Questions? Always.  ·  Good luck in the exam, and beyond it.
+CSA222 · Modern Computer Architecture · Lecture 24
+46

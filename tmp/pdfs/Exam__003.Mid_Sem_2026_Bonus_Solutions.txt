@@ -1,0 +1,104 @@
+
+--- PAGE 1 ---
+MID SEM BONUS
+MCA | Mid Sem | Bonus | 2024 Batch  •  Test Date: Oct 12, 2026  •  Total Questions: 1
+QUESTION 1 OF 1
+Consider a single-cycle MIPS datapath. A processor operation uses register $t1 as the base address,
+adds a 16-bit signed offset of 0x4 to form the effective memory address, reads a 32-bit word from that
+memory location, and stores the retrieved data into register $t0 .
+Task: Complete the control-signal table for the single-cycle MIPS processor to execute the above operation.
+Single-Cycle MIPS Datapath — Active data path for Load Word (lw $t0, 4($t1)) highlighted in green.
+Correct Control-Signal Table
+Branch
+(Blank 1)
+MemtoReg
+(Blank 2)
+MemRead
+(Blank 3)
+MemWrite
+(Blank 4)
+ALUSrc
+(Blank 5)
+RegWrite
+(Blank 6)
+RegDst
+(Blank 7)
+0 (0.0)
+1 (1.0)
+1 (1.0)
+0 (0.0)
+1 (1.0)
+1 (1.0)
+0 (0.0)
+Step-by-Step Solution
+Identified MIPS Instruction: lw $t0, 4($t1) (Load Word — I-type instruction)
+Base register rs = $t1 , destination register rt = $t0 , and 16-bit signed immediate offset = 0x4 . 
+Control Signal
+Value
+Explanation
+Branch
+0
+This is a load instruction, not a branch ( beq ), so the PC advances normally to 
+PC + 4 .
+MemtoReg
+1
+Selects the 32-bit word read from Data Memory (input 1 of the MUX) to be
+written back into $t0 , rather than the ALU result.
+PC
+Instruction
+Memory
+Control
+[31-26]
+0
+1
+Registers
+Read reg 1
+Read reg 2
+Write reg
+Write data
+[25-21] ($t1)
+[20-16] ($t0)
+Sign
+Extend
+[15-0] (0x4)
+0
+1
+ALU
+Data
+Memory
+Address
+Read data
+1
+0
+Branch = 0
+MemtoReg = 1
+MemRead = 1
+MemWrite = 0
+ALUSrc = 1
+RegWrite = 1
+RegDst = 0
+
+
+--- PAGE 2 ---
+Control Signal
+Value
+Explanation
+MemRead
+1
+Enables reading from Data Memory at the effective address computed by the
+ALU ( $t1 + 4 ).
+MemWrite
+0
+No data is being written into memory (only read).
+ALUSrc
+1
+Selects the sign-extended 16-bit immediate offset ( 0x4 ) as the second ALU
+operand instead of Read Data 2.
+RegWrite
+1
+Enables writing the retrieved 32-bit word into the destination register ( $t0 ).
+RegDst
+0
+For I-type instructions like lw , the destination register is specified by rt (bits 
+[20-16] ), which corresponds to input 0 of the RegDst MUX.
+MID SEM BONUS • Computer Architecture (MIPS Single-Cycle Datapath) 

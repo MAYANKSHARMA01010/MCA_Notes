@@ -1,0 +1,1050 @@
+
+--- PAGE 1 ---
+MCA  ·  THE 5-STAGE PIPELINE
+Inside the Pipeline
+The full datapath with its four pipeline registers, and exactly what five 
+instructions carry through them
+IF/ID
+64 bits
+ID/EX
+147 bits
+EX/MEM
+107 bits
+MEM/WB
+71 bits
+
+
+--- PAGE 2 ---
+Why Every Instruction Carries Its Own Luggage
+Five instructions share one datapath at the same time. Each must take its information with it.
+Single-cycle (last lecture)
+One instruction at a time. The instruction memory holds that 
+instruction's 32 bits for the whole cycle, so every block can 
+look at them whenever it needs to.
+Pipelined (today)
+By the time lw reaches EX, the instruction memory is already 
+fetching the instruction two behind it. If EX looked there, it 
+would see the wrong instruction.
+Cycle 3: three different instructions in three stages
+IF
+sw
+ID
+add
+EX
+lw
+MEM
+–
+WB
+–
+So a register between every pair of stages hands each instruction's data and control to the next stage.
+MCA  ·  Inside the Pipeline
+2
+
+
+--- PAGE 3 ---
+The Four Pipeline Registers, Drawn to Scale
+Each is a row of flip-flops as wide as it needs to be. None of them is one of the 32 registers $0 to $31.
+IF/ID
+64 bits
+Instruction
+PC+4
+ID/EX
+147 bits
+ctrl 9
+PC+4
+rs value
+rt value
+immediate
+rt
+rd
+EX/MEM
+107 bits
+ctrl 5
+branch target
+ALU result
+rt value
+dst
+MEM/WB
+71 bits
+mem data
+ALU result
+dst
+Z = Zero flag (1 bit)   ·   c = control (2 bits)   ·   dst = destination register number (5 bits)
+389 bits
+of pipeline register in total: the whole 
+hardware cost of pipelining.
+The rule
+Each register holds exactly what the 
+stages after it still need. Notice the two 
+register numbers (rt, rd) become one 
+(dst) after EX picks the right one.
+MCA  ·  Inside the Pipeline
+3
+
+
+--- PAGE 4 ---
+Control Signals Travel With the Instruction
+Decoded once in ID, then each group is dropped after the stage that uses it.
+Group
+Signals
+Bits
+Used in
+EX
+RegDst, ALUOp (2 bits), ALUSrc
+4
+EX
+M
+Branch, MemRead, MemWrite
+3
+MEM
+WB
+RegWrite, MemtoReg
+2
+WB
+Total
+produced by the control unit in ID
+9
+Why not just send all 9 bits all the way?
+Because once a stage has used its signals, nothing later needs them. Carrying 
+them further would only make the registers wider. And IF/ID carries none at all: 
+the instruction has not been decoded yet.
+The control part of each register
+ID/EX
+WB
+M
+EX
+9 bits
+EX/MEM
+WB
+M
+5 bits
+MEM/WB
+WB
+2 bits
+EX is used up in the EX stage, M in the MEM stage. Only WB is left 
+for the end.
+MCA  ·  Inside the Pipeline
+4
+
+
+--- PAGE 5 ---
+The Pipelined Datapath
+Navy = data moving forward   ·   Blue = data going back left   ·   Dashed orange = control signal   ·   Orange top of each register = its control bits
+IF
+ID
+EX
+MEM
+WB
+IF/ID
+ID/EX
+EX/MEM
+MEM/WB
+Mux
+1
+0
+PC
+Instr.
+memory
+Add
+4
+PC+4
+branch target, from EX/MEM (MEM stage)
+PCSrc = Branch AND Zero, decided in MEM
+Control
+[31-26]
+[25-21]
+[20-16]
+[15-0]
+[20-16]  rt number
+[15-11]  rd number
+Registers
+Read reg 1
+Read reg 2
+Write reg
+Write data
+Read data 1
+Read data 2
+RegWrite ← from MEM/WB
+Sign
+extend
+WB M EX
+WB, M
+EX bits used here: RegDst, ALUOp, ALUSrc
+Shift left 2
+Add
+branch target
+funct = imm[5-0]
+write data
+Mux
+0
+1
+ALUSrc
+ALU
+Zero
+ALU result
+ALU ctrl
+ALUOp
+0
+1
+write reg
+RegDst
+WB
+Branch
+AND
+Data
+memory
+Address
+Write data
+Read data
+MemRead, MemWrite (M)
+MemtoReg
+RegWrite → ID
+Mux
+1
+0
+mem data
+ALU result
+write reg
+write data
+
+
+--- PAGE 6 ---
+Reading the Datapath, Stage by Stage
+Each stage reads only the register on its left, and writes only the register on its right.
+Stage
+Reads from
+Hardware used
+Writes into
+IF
+PC
+instruction memory, PC + 4 adder, PC mux
+IF/ID: instruction, PC+4
+ID
+IF/ID
+control unit, register file (read), sign extend
+ID/EX: 9 control bits, PC+4, rs value, rt value, immediate, rt number, rd number
+EX
+ID/EX
+ALU, ALU control, ALUSrc mux, RegDst mux, shift left 2, 
+branch adder
+EX/MEM: WB+M bits, branch target, Zero, ALU result, rt value, write reg number
+MEM
+EX/MEM
+data memory, Branch AND gate
+MEM/WB: WB bits, memory data, ALU result, write reg number
+WB
+MEM/WB
+MemtoReg mux
+the register file back in ID: write data, write reg number, RegWrite
+Two paths go backwards. MEM sends the branch target and PCSrc back to 
+the PC. WB sends the result back to the register file.
+One register file, two instructions. In the same cycle, ID reads it for one 
+instruction while WB writes it for another.
+MCA  ·  Inside the Pipeline
+6
+
+
+--- PAGE 7 ---
+Our Program: Five Instructions
+Chosen so no instruction uses another's result. No hazards today; those are next lecture.
+Address
+Instruction
+Machine code
+Colour
+0x00400000
+lw   $t0, 8($sp)
+0x8FA80008
+lw
+0x00400004
+add  $t1, $t2, $t3
+0x014B4820
+add
+0x00400008
+sw   $t4, 12($sp)
+0xAFAC000C
+sw
+0x0040000C
+sub  $t5, $t6, $t7
+0x01CF6822
+sub
+0x00400010
+beq  $s0, $s1, done
+0x12110003
+beq
+Starting values
+$sp = 1000     $t0 = 0
+$t2 = 10       $t3 = 20
+$t4 = 77
+$t6 = 50       $t7 = 15
+$s0 = 5        $s1 = 7
+Mem[1008] = 42
+Addresses are simplified to small numbers so we can follow them. Machine 
+code checked in MARS.
+The pipeline diagram: 5 instructions, 9 cycles
+C1
+C2
+C3
+C4
+C5
+C6
+C7
+C8
+C9
+lw
+IF
+ID
+EX
+MEM
+WB
+add
+IF
+ID
+EX
+MEM
+WB
+sw
+IF
+ID
+EX
+MEM
+WB
+sub
+IF
+ID
+EX
+MEM
+WB
+beq
+IF
+ID
+EX
+MEM
+WB
+MCA  ·  Inside the Pipeline
+7
+
+
+--- PAGE 8 ---
+Control Bits for Our Five Instructions
+The control unit sets these in ID, from the opcode. X = don't care, because RegWrite is 0.
+Instruction
+RegDst
+ALUOp
+ALUSrc
+Branch
+MemRead
+MemWrite
+RegWrite
+MemtoReg
+lw
+0
+00
+1
+0
+1
+0
+1
+1
+add
+1
+10
+0
+0
+0
+0
+1
+0
+sw
+X
+00
+1
+0
+0
+1
+0
+X
+sub
+1
+10
+0
+0
+0
+0
+1
+0
+beq
+X
+01
+0
+1
+0
+0
+0
+X
+EX group
+M group
+WB group
+add and sub have identical control bits. The ALU tells them apart later, from the funct field: 0x20 for add, 0x22 for sub.
+MCA  ·  Inside the Pipeline
+8
+
+
+--- PAGE 9 ---
+Instruction 1: lw   $t0, 8($sp)
+Load the word at address $sp + 8 into $t0.   Address 0x00400000  ·  machine code 0x8FA80008
+C1
+IF
+fetch 0x8FA80008 from 
+0x00400000
+C2
+ID
+decode; read $sp = 
+1000; sign-extend 8
+C3
+EX
+ALU: 1000 + 8 = 1008
+C4
+MEM
+read Mem[1008] = 42
+C5
+WB
+write 42 into $t0 
+(register 8)
+IF/ID
+64 bits
+end of C1 (IF)  →  read by ID
+instruction
+0x8FA80008
+PC+4
+0x00400004
+ID/EX
+147 bits
+end of C2 (ID)  →  read by EX
+WB ctrl
+1 1
+M ctrl
+0 1 0
+EX ctrl
+0 00 1
+PC+4
+0x00400004
+rs value
+1000 ($sp)
+rt value
+0 ($t0)
+immediate
+8
+rt number
+8
+rd number
+0
+EX/MEM
+107 bits
+end of C3 (EX)  →  read by MEM
+WB ctrl
+1 1
+M ctrl
+0 1 0
+branch target
+0x00400024
+Zero
+0
+ALU result
+1008
+rt value
+0
+write reg
+8
+MEM/WB
+71 bits
+end of C4 (MEM)  →  read by WB
+WB ctrl
+1 1
+mem data
+42
+ALU result
+1008
+write reg
+8
+Control bits in order:   WB = RegWrite, MemtoReg   ·   M = Branch, MemRead, MemWrite   ·   EX = RegDst, ALUOp, ALUSrc.   Grey = carried along but not used by this instruction.
+lw is the only instruction that uses every stage. Notice the destination register number, 8, travels all the way from ID to WB.
+MCA  ·  Inside the Pipeline
+9
+
+
+--- PAGE 10 ---
+Instruction 2: add  $t1, $t2, $t3
+Add $t2 and $t3, put the answer in $t1.   Address 0x00400004  ·  machine code 0x014B4820
+C2
+IF
+fetch 0x014B4820 from 
+0x00400004
+C3
+ID
+decode; read $t2 = 10, 
+$t3 = 20
+C4
+EX
+ALU sees funct 0x20: 
+10 + 20 = 30
+C5
+MEM
+nothing to do: passes 
+straight through
+C6
+WB
+write 30 into $t1 
+(register 9)
+IF/ID
+64 bits
+end of C2 (IF)  →  read by ID
+instruction
+0x014B4820
+PC+4
+0x00400008
+ID/EX
+147 bits
+end of C3 (ID)  →  read by EX
+WB ctrl
+1 0
+M ctrl
+0 0 0
+EX ctrl
+1 10 0
+PC+4
+0x00400008
+rs value
+10 ($t2)
+rt value
+20 ($t3)
+immediate
+0x00004820
+rt number
+11
+rd number
+9
+EX/MEM
+107 bits
+end of C4 (EX)  →  read by MEM
+WB ctrl
+1 0
+M ctrl
+0 0 0
+branch target
+0x00412088
+Zero
+0
+ALU result
+30
+rt value
+20
+write reg
+9
+MEM/WB
+71 bits
+end of C5 (MEM)  →  read by WB
+WB ctrl
+1 0
+mem data
+–
+ALU result
+30
+write reg
+9
+Control bits in order:   WB = RegWrite, MemtoReg   ·   M = Branch, MemRead, MemWrite   ·   EX = RegDst, ALUOp, ALUSrc.   Grey = carried along but not used by this instruction.
+add does nothing in MEM but still passes through it. Its 'immediate' is really rd, shamt and funct: the ALU control reads funct (0x20) from its low 6 
+bits.
+MCA  ·  Inside the Pipeline
+10
+
+
+--- PAGE 11 ---
+Instruction 3: sw   $t4, 12($sp)
+Store the value in $t4 into memory at address $sp + 12.   Address 0x00400008  ·  machine code 0xAFAC000C
+C3
+IF
+fetch 0xAFAC000C from 
+0x00400008
+C4
+ID
+decode; read $sp = 
+1000, $t4 = 77
+C5
+EX
+ALU: 1000 + 12 = 1012
+C6
+MEM
+write 77 into 
+Mem[1012]
+C7
+WB
+nothing: RegWrite = 0
+IF/ID
+64 bits
+end of C3 (IF)  →  read by ID
+instruction
+0xAFAC000C
+PC+4
+0x0040000C
+ID/EX
+147 bits
+end of C4 (ID)  →  read by EX
+WB ctrl
+0 X
+M ctrl
+0 0 1
+EX ctrl
+X 00 1
+PC+4
+0x0040000C
+rs value
+1000 ($sp)
+rt value
+77 ($t4)
+immediate
+12
+rt number
+12
+rd number
+0
+EX/MEM
+107 bits
+end of C5 (EX)  →  read by MEM
+WB ctrl
+0 X
+M ctrl
+0 0 1
+branch target
+0x0040003C
+Zero
+0
+ALU result
+1012
+rt value
+77
+write reg
+X
+MEM/WB
+71 bits
+end of C6 (MEM)  →  read by WB
+WB ctrl
+0 X
+mem data
+–
+ALU result
+1012
+write reg
+X
+Control bits in order:   WB = RegWrite, MemtoReg   ·   M = Branch, MemRead, MemWrite   ·   EX = RegDst, ALUOp, ALUSrc.   Grey = carried along but not used by this instruction.
+sw is the only instruction that needs the rt VALUE in MEM: it is the data being stored. Its WB stage is empty because RegWrite = 0.
+MCA  ·  Inside the Pipeline
+11
+
+
+--- PAGE 12 ---
+Instruction 4: sub  $t5, $t6, $t7
+Subtract $t7 from $t6, put the answer in $t5.   Address 0x0040000C  ·  machine code 0x01CF6822
+C4
+IF
+fetch 0x01CF6822 from 
+0x0040000C
+C5
+ID
+decode; read $t6 = 50, 
+$t7 = 15
+C6
+EX
+ALU sees funct 0x22: 
+50 − 15 = 35
+C7
+MEM
+nothing to do: passes 
+straight through
+C8
+WB
+write 35 into $t5 
+(register 13)
+IF/ID
+64 bits
+end of C4 (IF)  →  read by ID
+instruction
+0x01CF6822
+PC+4
+0x00400010
+ID/EX
+147 bits
+end of C5 (ID)  →  read by EX
+WB ctrl
+1 0
+M ctrl
+0 0 0
+EX ctrl
+1 10 0
+PC+4
+0x00400010
+rs value
+50 ($t6)
+rt value
+15 ($t7)
+immediate
+0x00006822
+rt number
+15
+rd number
+13
+EX/MEM
+107 bits
+end of C6 (EX)  →  read by MEM
+WB ctrl
+1 0
+M ctrl
+0 0 0
+branch target
+0x0041A098
+Zero
+0
+ALU result
+35
+rt value
+15
+write reg
+13
+MEM/WB
+71 bits
+end of C7 (MEM)  →  read by WB
+WB ctrl
+1 0
+mem data
+–
+ALU result
+35
+write reg
+13
+Control bits in order:   WB = RegWrite, MemtoReg   ·   M = Branch, MemRead, MemWrite   ·   EX = RegDst, ALUOp, ALUSrc.   Grey = carried along but not used by this instruction.
+Exactly the same control bits as add. The only difference is funct (0x22 instead of 0x20), which tells the ALU to subtract.
+MCA  ·  Inside the Pipeline
+12
+
+
+--- PAGE 13 ---
+Instruction 5: beq  $s0, $s1, done
+If $s0 equals $s1, jump 3 instructions ahead of PC+4.   Address 0x00400010  ·  machine code 0x12110003
+C5
+IF
+fetch 0x12110003 from 
+0x00400010
+C6
+ID
+decode; read $s0 = 5, 
+$s1 = 7
+C7
+EX
+5 − 7 = −2, so Zero = 0; 
+target = 0x00400020
+C8
+MEM
+Branch AND Zero = 1 
+AND 0 = 0: not taken
+C9
+WB
+nothing: RegWrite = 0
+IF/ID
+64 bits
+end of C5 (IF)  →  read by ID
+instruction
+0x12110003
+PC+4
+0x00400014
+ID/EX
+147 bits
+end of C6 (ID)  →  read by EX
+WB ctrl
+0 X
+M ctrl
+1 0 0
+EX ctrl
+X 01 0
+PC+4
+0x00400014
+rs value
+5 ($s0)
+rt value
+7 ($s1)
+immediate
+3
+rt number
+17
+rd number
+0
+EX/MEM
+107 bits
+end of C7 (EX)  →  read by MEM
+WB ctrl
+0 X
+M ctrl
+1 0 0
+branch target
+0x00400020
+Zero
+0
+ALU result
+−2
+rt value
+7
+write reg
+X
+MEM/WB
+71 bits
+end of C8 (MEM)  →  read by WB
+WB ctrl
+0 X
+mem data
+–
+ALU result
+−2
+write reg
+X
+Control bits in order:   WB = RegWrite, MemtoReg   ·   M = Branch, MemRead, MemWrite   ·   EX = RegDst, ALUOp, ALUSrc.   Grey = carried along but not used by this instruction.
+beq is the only instruction that uses PC+4, the branch target and Zero. It decides in MEM: the branch target is computed anyway, then thrown away.
+MCA  ·  Inside the Pipeline
+13
+
+
+--- PAGE 14 ---
+Snapshot: Cycle 5
+All five stages busy, five instructions at once. Each stage works on the instruction held in the register to its LEFT. Bars are coloured by the instruction they hold.
+IF  ·  fetching beq
+ID  ·  sub
+EX  ·  sw
+MEM  ·  add
+WB  ·  lw
+IF/ID
+ID/EX
+EX/MEM
+MEM/WB
+Mux
+1
+0
+PC
+Instr.
+memory
+Add
+4
+PC+4
+branch target, from EX/MEM (MEM stage)
+PCSrc = Branch AND Zero, decided in MEM
+Control
+[31-26]
+[25-21]
+[20-16]
+[15-0]
+[20-16]  rt number
+[15-11]  rd number
+Registers
+Read reg 1
+Read reg 2
+Write reg
+Write data
+Read data 1
+Read data 2
+RegWrite ← from MEM/WB
+Sign
+extend
+WB M EX
+WB, M
+EX bits used here: RegDst, ALUOp, ALUSrc
+Shift left 2
+Add
+branch target
+funct = imm[5-0]
+write data
+Mux
+0
+1
+ALUSrc
+ALU
+Zero
+ALU result
+ALU ctrl
+ALUOp
+0
+1
+write reg
+RegDst
+WB
+Branch
+AND
+Data
+memory
+Address
+Write data
+Read data
+MemRead, MemWrite (M)
+MemtoReg
+RegWrite → ID
+Mux
+1
+0
+mem data
+ALU result
+write reg
+write data
+
+
+--- PAGE 15 ---
+What Is Inside Each Register During Cycle 5
+Four registers, four different instructions, all at the same moment.
+IF/ID
+64 bits
+holding sub  →  used by ID
+instruction
+0x01CF6822
+PC+4
+0x00400010
+ID/EX
+147 bits
+holding sw  →  used by EX
+WB ctrl
+0 X
+M ctrl
+0 0 1
+EX ctrl
+X 00 1
+PC+4
+0x0040000C
+rs value
+1000 ($sp)
+rt value
+77 ($t4)
+immediate
+12
+rt number
+12
+rd number
+0
+EX/MEM
+107 bits
+holding add  →  used by MEM
+WB ctrl
+1 0
+M ctrl
+0 0 0
+branch target
+0x00412088
+Zero
+0
+ALU result
+30
+rt value
+20
+write reg
+9
+MEM/WB
+71 bits
+holding lw  →  used by WB
+WB ctrl
+1 1
+mem data
+42
+ALU result
+1008
+write reg
+8
+Control bits in order:   WB = RegWrite, MemtoReg   ·   M = Branch, MemRead, MemWrite   ·   EX = RegDst, ALUOp, ALUSrc.   Grey = carried along but not used by this instruction.
+What happens in cycle 5: ID decodes sub. EX adds 1000 + 12 for sw. MEM does nothing for add. WB writes 42 into register 8 for lw. And IF fetches beq 
+into IF/ID, ready for cycle 6.
+MCA  ·  Inside the Pipeline
+15
+
+
+--- PAGE 16 ---
+Which Instruction Is in Which Register, Cycle by Cycle
+Read across a row for one moment in time. Read down a column to watch one register.
+Cycle
+IF is fetching
+IF/ID holds
+ID/EX holds
+EX/MEM holds
+MEM/WB holds
+1
+lw
+–
+–
+–
+–
+2
+add
+lw
+–
+–
+–
+3
+sw
+add
+lw
+–
+–
+4
+sub
+sw
+add
+lw
+–
+5
+beq
+sub
+sw
+add
+lw
+6
+–
+beq
+sub
+sw
+add
+7
+–
+–
+beq
+sub
+sw
+8
+–
+–
+–
+beq
+sub
+9
+–
+–
+–
+–
+beq
+Cycle 5
+The only cycle where all four 
+registers and all five stages are 
+busy. That is the full pipeline.
+The diagonal
+Each colour moves one column 
+to the right every cycle: one 
+register further down the pipe. 
+After beq, nothing new is 
+fetched in this example.
+MCA  ·  Inside the Pipeline
+16
+
+
+--- PAGE 17 ---
+What to Remember
+1
+Each stage reads only the register on its left, and writes only the register on its right.
+2
+A pipeline register is a row of flip-flops as wide as needed: 64, 147, 107 and 71 bits.
+3
+Control is decoded once in ID and travels with its instruction, shrinking from 9 bits to 5 to 2.
+4
+Values are carried even when unused. The control bits decide what is actually used.
+5
+Two paths go backwards: the branch decision from MEM to the PC, and the result from WB to the register file.
+6
+At any moment, the four registers hold four different instructions.
